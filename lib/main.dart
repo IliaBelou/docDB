@@ -2,11 +2,11 @@
 
 
 import 'dart:developer';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:simple_sidebar/simple_sidebar.dart';
 import 'package:simple_sidebar/simple_sidebar_item.dart';
 import 'package:simple_sidebar/simple_sidebar_theme.dart';
+import 'package:docdb/theme.dart';
 
 void main() {
   runApp(const MainApp());
@@ -140,9 +140,106 @@ class _InOutDocPageState extends State<InOutDocPage> {
             )
             ),
       ),
-      body: const Center(
-        child: Text('Входящие и исходящие документы'),
-      ),
+      body: Column(
+  children: [
+    // ignore: prefer_const_constructors
+    InOutDocsDataTable(),
+    Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        TextButton(
+              onPressed: () {
+               
+              },
+              child: const Text(
+                'Добавить',
+                style: TextStyle(color: Colors.grey, fontSize: 15),
+              ),
+            ),
+        TextButton(
+              onPressed: () {
+               
+              },
+              child: const Text(
+                'Изменить',
+                style: TextStyle(color: Colors.grey, fontSize: 15),
+              ),
+            ),
+          TextButton(
+              onPressed: () {
+               
+              },
+              child: const Text(
+                'Удалить',
+                style: TextStyle(color: Colors.grey, fontSize: 15),
+              ),
+            ),
+      ],
+    ),
+  ],
+),
+
+    );
+  }
+}
+
+class InOutDocsDataTable extends StatelessWidget {
+  const InOutDocsDataTable({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DataTable(
+      columns: const <DataColumn>[
+        DataColumn(
+          label: Expanded(
+            child: Text(
+              'Name',
+              style: TextStyle(fontStyle: FontStyle.italic),
+            ),
+          ),
+        ),
+        DataColumn(
+          label: Expanded(
+            child: Text(
+              'Age',
+              style: TextStyle(fontStyle: FontStyle.italic),
+            ),
+          ),
+        ),
+        DataColumn(
+          label: Expanded(
+            child: Text(
+              'Role',
+              style: TextStyle(fontStyle: FontStyle.italic),
+            ),
+          ),
+        ),
+      ],
+      rows: const <DataRow>[
+        DataRow(
+          cells: <DataCell>[
+            DataCell(Text('Sarah')),
+            DataCell(Text('19')),
+            DataCell(Text('Student')),
+          ],
+        ),
+        DataRow(
+          cells: <DataCell>[
+            DataCell(Text('Janine')),
+            DataCell(Text('43')),
+            DataCell(Text('Professor')),
+          ],
+        ),
+        DataRow(
+          cells: <DataCell>[
+            DataCell(Text('William')),
+            DataCell(Text('27')),
+            DataCell(Text('Associate Professor')),
+          ],
+        ),
+      ],
     );
   }
 }

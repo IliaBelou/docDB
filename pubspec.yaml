@@ -7,6 +7,7 @@ environment:
   sdk: '>=2.19.2 <3.0.0'
 
 dependencies:
+  color: ^3.0.0
   flutter:
     sdk: flutter
   simple_sidebar: ^0.0.7
