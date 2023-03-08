@@ -4,6 +4,7 @@ import 'package:simple_sidebar/simple_sidebar.dart';
 import 'package:simple_sidebar/simple_sidebar_item.dart';
 import 'package:simple_sidebar/simple_sidebar_theme.dart';
 import 'package:docdb/src/theme.dart';
+import '/src/ui/document_table.dart';
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -261,7 +262,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
             ),
       ),
       body: const Center(
-        child: Text('Документы'),
+        child: DocumentTable(),
       ),
     );
   }

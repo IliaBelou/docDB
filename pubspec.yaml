@@ -10,7 +10,10 @@ dependencies:
   color: ^3.0.0
   flutter:
     sdk: flutter
+  logging: ^1.1.1
+  rxdart: ^0.27.7
   simple_sidebar: ^0.0.7
+  sqflite_common_ffi: ^2.2.1+1
 
 dev_dependencies:
   flutter_test:
