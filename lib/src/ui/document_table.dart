@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '/src/models/document.dart';
-import '/src/blocs/document_block.dart';
+import '../blocs/document_bloc.dart';
 import 'dart:async';
 
 
@@ -19,6 +19,8 @@ class _DocumentTableState extends State<DocumentTable> {
     setUpTimedFetch();
   }
 
+  bool _sortAscending = true;
+
   //Автообновление
  setUpTimedFetch() {
     Timer.periodic(Duration(milliseconds: 5000), (timer) {
@@ -36,23 +38,10 @@ class _DocumentTableState extends State<DocumentTable> {
         builder: (context, snapshot) {
           if (snapshot.hasData) {
             return DataTable(
-              columns: const [
-                DataColumn(label: Text('Номер')),
-                DataColumn(label: Text('Название')),
-                DataColumn(label: Text('Дата создания')),
-                DataColumn(label: Text('Владелец')),
-                DataColumn(label: Text('Версия')),
-              ],
-              rows: snapshot.hasData
-      ? snapshot.data!.map<DataRow>((Document document) {
-                return DataRow(cells: [
-                  DataCell(Text(document.documentId.toString())),
-                  DataCell(Text(document.name)),
-                  DataCell(Text(document.createDate)),
-                  DataCell(Text(document.documentOwner.toString())),
-                  DataCell(Text(document.docvers.toString())),
-                ]);
-              }).toList() : const <DataRow>[],
+              sortColumnIndex: 0,
+              sortAscending: _sortAscending,
+              columns: _documentTableCreateColumns(snapshot),
+              rows: _documentTableCreateRows(snapshot),
             );
           } else if (snapshot.hasError) {
             return Text(snapshot.error.toString());
@@ -62,5 +51,31 @@ class _DocumentTableState extends State<DocumentTable> {
         },
       ),
     );
+  }
+
+  List<DataRow> _documentTableCreateRows(AsyncSnapshot<List<Document>> snapshot) {
+    return snapshot.hasData
+    ? snapshot.data!.map<DataRow>((Document document) {
+              return DataRow(cells: [
+                DataCell(Text(document.documentId.toString())),
+                DataCell(Text(document.name)),
+                DataCell(Text(document.createDate)),
+                DataCell(Text(document.documentOwner)),
+                DataCell(Text(document.docvers)),
+              ]);
+            }).toList() : const <DataRow>[];
+  }
+
+  List<DataColumn> _documentTableCreateColumns(AsyncSnapshot<List<Document>> snapshot) {
+    return const [
+              DataColumn(
+                label: Text('Номер'),
+                numeric: true,
+                ),
+              DataColumn(label: Text('Название')),
+              DataColumn(label: Text('Дата создания')),
+              DataColumn(label: Text('Владелец')),
+              DataColumn(label: Text('Версия')),
+            ];
   }
 }
