@@ -8,6 +8,7 @@ class DocumentBloc {
   
   //3.Через поток и StreamBuilder<List<Document>> обновляется UI 
   Stream<List<Document>> get allDocuments => _documentFetcher.stream;
+  //Events
   //1.UI вызывает метод fetchAllDocuments для получения данных.
   fetchAllDocuments() async {
     List<Document> documentsModel = await _repository.getDataFromDbDocument();

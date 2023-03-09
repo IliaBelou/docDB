@@ -13,20 +13,20 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LoginDemo(),
+      home: LoginPage(),
     );
   }
 }
 
-class LoginDemo extends StatefulWidget {
-  const LoginDemo({super.key});
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
 
   @override
   // ignore: library_private_types_in_public_api
-  _LoginDemoState createState() => _LoginDemoState();
+  _LoginPageState createState() => _LoginPageState();
 }
 
-class _LoginDemoState extends State<LoginDemo> {
+class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,76 +36,117 @@ class _LoginDemoState extends State<LoginDemo> {
       ),
       body: SingleChildScrollView(
         child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(top: 60.0),
-              child: Center(
-                child: SizedBox(
-                    width: 200,
-                    height: 150,
-                    /*decoration: BoxDecoration(
-                        color: Colors.red,
-                        borderRadius: BorderRadius.circular(50.0)),*/
-                    child: Image.asset('assets/images/flutter-logo.png')),
-              ),
-            ),
-            const SizedBox(
-              height: 50,
-              width: 250,
-              child: Padding(
-                padding: EdgeInsets.only(
-                    left: 15.0, right: 15.0, top: 15, bottom: 0),
-                //padding: EdgeInsets.symmetric(horizontal: 15),
-                child: TextField(
-                  obscureText: true,
-                  decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      labelText: 'Сотрудник',
-                      hintText: 'Сидоров И.Н.'),
-                ),
-              ),
-            ),
-            const SizedBox(
-              height: 50,
-              width: 250,
-              child: Padding(
-                padding: EdgeInsets.only(
-                    left: 15.0, right: 15.0, top: 15, bottom: 0),
-                //padding: EdgeInsets.symmetric(horizontal: 15),
-                child: TextField(
-                  obscureText: true,
-                  decoration: InputDecoration(
-                      border: OutlineInputBorder(),
-                      labelText: 'Пароль',
-                      hintText: 'Введите пароль'),
-                ),
-              ),
-            ),
-            const SizedBox(
+          children: const <Widget>[
+            Logo(),
+            EmployeeTextInputField(),
+            PasswordTextInputField(),
+            SizedBox(
               height: 50,
               width: 250,
             ),
-            Container(
-              height: 50,
-              width: 250,
-              decoration: BoxDecoration(
-                  color: Colors.blue, borderRadius: BorderRadius.circular(20)),
-              child: TextButton(
-                onPressed: () {
-                  Navigator.push(
-                      context, MaterialPageRoute(builder: (_) => MyHomePage(title: 'title',)));
-                },
-                child: const Text(
-                  'Войти в систему',
-                  style: TextStyle(color: Colors.white, fontSize: 25),
-                ),
-              ),
-            ),
-            const SizedBox(
+            LoginButton(),
+            SizedBox(
               height: 130,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class LoginButton extends StatelessWidget {
+  const LoginButton({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 50,
+      width: 250,
+      decoration: BoxDecoration(
+          color: Colors.blue, borderRadius: BorderRadius.circular(20)),
+      child: TextButton(
+        onPressed: () {
+          Navigator.push(
+              context, MaterialPageRoute(builder: (_) => MyHomePage(title: 'title',)));
+        },
+        child: const Text(
+          'Войти в систему',
+          style: TextStyle(color: Colors.white, fontSize: 25),
+        ),
+      ),
+    );
+  }
+}
+
+class PasswordTextInputField extends StatelessWidget {
+  const PasswordTextInputField({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 50,
+      width: 250,
+      child: Padding(
+        padding: EdgeInsets.only(
+            left: 15.0, right: 15.0, top: 15, bottom: 0),
+        //padding: EdgeInsets.symmetric(horizontal: 15),
+        child: TextField(
+          obscureText: true,
+          decoration: InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'Пароль',
+              hintText: 'Введите пароль'),
+        ),
+      ),
+    );
+  }
+}
+
+class EmployeeTextInputField extends StatelessWidget {
+  const EmployeeTextInputField({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 50,
+      width: 250,
+      child: Padding(
+        padding: EdgeInsets.only(
+            left: 15.0, right: 15.0, top: 15, bottom: 0),
+        //padding: EdgeInsets.symmetric(horizontal: 15),
+        child: TextField(
+          obscureText: true,
+          decoration: InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'Сотрудник',
+              hintText: 'Сидоров И.Н.'),
+        ),
+      ),
+    );
+  }
+}
+
+class Logo extends StatelessWidget {
+  const Logo({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 60.0),
+      child: Center(
+        child: SizedBox(
+            width: 200,
+            height: 150,
+            child: Image.asset('assets/images/flutter-logo.png')),
       ),
     );
   }
