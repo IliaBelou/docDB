@@ -1,11 +1,11 @@
 import '/src/models/document.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import '/src/global.dart';
 
 class DocumentProvider {
     // Асинхронный запрос данных из базы
     Future<List<Document>> getDataFromDb() async {
-      String pathToDb = r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db';
-      
+    
       try {
         var databaseFactory = databaseFactoryFfi;
         var db = await databaseFactory.openDatabase(pathToDb);

@@ -5,7 +5,7 @@ import '/src/models/employee.dart';
 import '/src/resources/employee_provider.dart';
 
 class Repository {
-  // Repository class is the central point from where the data will flow to the BLOC
+  // Репозиторий обьединяет провайдеры данных. Также здесь пишем логику фильтрации/сортировки данных перед передачей в блок бизнес-логики (blocs).
   //Document
   final documentProvider = DocumentProvider();
 

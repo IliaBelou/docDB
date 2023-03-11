@@ -10,6 +10,7 @@ dependencies:
   color: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_bloc: ^8.1.2
   logging: ^1.1.1
   rxdart: ^0.27.7
   simple_sidebar: ^0.0.7

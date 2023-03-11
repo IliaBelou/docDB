@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '/src/models/document.dart';
-import '../blocs/document_bloc.dart';
+import '/src/bloc/document_bloc.dart';
 import 'dart:async';
 
 
