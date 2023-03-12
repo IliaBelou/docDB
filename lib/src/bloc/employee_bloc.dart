@@ -12,7 +12,7 @@ class EmployeeBloc {
   //1.UI вызывает метод fetchAllEmployees для получения данных.
   //Запрос таблицы пользователей
   fetchAllEmployees() async {
-    List<Employee> employeesModel = await _repository.getDataFromDbEmployee();
+    List<Employee> employeesModel = await _repository.getAllEmployees();
     //2.В поток добавляются данные, если запрос успешен.
     _employeeFetcher.sink.add(employeesModel);
   }

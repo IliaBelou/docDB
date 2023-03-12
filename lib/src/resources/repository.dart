@@ -9,10 +9,10 @@ class Repository {
   //Document
   final documentProvider = DocumentProvider();
 
-  Future<List<Document>> getDataFromDbDocument() => documentProvider.getDataFromDb();
+  Future<List<Document>> getAllDocuments() => documentProvider.getDataFromDb();
   //Employee
   final employeeProvider = EmployeeProvider();
 
-  Future<List<Employee>> getDataFromDbEmployee() => employeeProvider.getDataFromDb();
+  Future<List<Employee>> getAllEmployees() => employeeProvider.getDataFromDb();
 
 }

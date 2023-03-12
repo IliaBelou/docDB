@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:docdb/src/theme.dart';
-import 'presentation/loginPage/loginPage.dart';
+import 'view/loginPage/loginPage.dart';
 
 
 class MainApp extends StatelessWidget {

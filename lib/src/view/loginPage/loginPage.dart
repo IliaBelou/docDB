@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '/src/global.dart';
-import '/src/presentation/homePage/homePage.dart';
+import '/src/view/homePage/homePage.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});

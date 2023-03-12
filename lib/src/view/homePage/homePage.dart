@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:simple_sidebar/simple_sidebar.dart';
 import 'package:simple_sidebar/simple_sidebar_item.dart';
 import 'package:simple_sidebar/simple_sidebar_theme.dart';
-import '/src/presentation/inOutDocPage/InOutDocPage.dart';
-import '/src/presentation/documentsPage/DocumentsPage.dart';
-import '/src/presentation/eventsPage/EventsPage.dart';
-import '/src/presentation/employeePage/employeePage.dart';
+import '/src/view/inOutDocPage/InOutDocPage.dart';
+import '/src/view/documentsPage/DocumentsPage.dart';
+import '/src/view/eventsPage/EventsPage.dart';
+import '/src/view/employeePage/employeePage.dart';
 
 class MyHomePage extends StatefulWidget {
   final List<SimpleSidebarItem> sidebarItems = [

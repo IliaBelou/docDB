@@ -14,7 +14,7 @@ class DocumentBloc {
   //1.UI вызывает метод fetchAllDocuments для получения данных.
   fetchAllDocuments() async {
     try {
-        List<Document> documentsModel = await _repository.getDataFromDbDocument();
+        List<Document> documentsModel = await _repository.getAllDocuments();
         //2.В поток добавляются данные, если запрос завершился успешно
         _documentFetcher.sink.add(documentsModel);
     } catch (error) {
