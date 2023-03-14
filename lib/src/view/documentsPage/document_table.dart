@@ -1,50 +1,44 @@
 import 'package:flutter/material.dart';
 import '/src/models/document.dart';
-import '/src/bloc/document_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:async';
+import '/src/resources/repository.dart';
+import '/src/bloc/documents/bloc/document_table_bloc.dart';
 
 
-class DocumentTable extends StatefulWidget {
+class DocumentTable extends StatelessWidget  {
   const DocumentTable({super.key});
 
   @override
-  State<StatefulWidget> createState() {
-    return _DocumentTableState ();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => DocumentTableBloc(
+        dataRepository: context.read<Repository>(),
+      )..add(const DocumentTableGetAllDocsRequested()),
+      child: const DocumentTableView(),
+    );
   }
+
 }
 
-class _DocumentTableState extends State<DocumentTable> {
-  void initState() {
-    bloc.fetchAllDocuments();
-    setUpTimedFetch();
-  }
-
-  bool _sortAscending = true;
-
-  //Автообновление
- setUpTimedFetch() {
-    Timer.periodic(Duration(milliseconds: 5000), (timer) {
-      if (!mounted) return;
-        bloc.fetchAllDocuments();
-    });
-  }
+class DocumentTableView extends StatelessWidget {
+  const DocumentTableView({
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       // appBar: AppBar(title: Text('My Data Table')),
-      body: StreamBuilder<List<Document>>(
-        stream: bloc.allDocuments,
-        builder: (context, snapshot) {
-          if (snapshot.hasData) {
+      body: BlocBuilder<DocumentTableBloc,DocumentTableState>(
+        builder: (context, state) {
+          if (state.status == DocumentTableStatus.success) {
             return DataTable(
-              sortColumnIndex: 0,
-              sortAscending: _sortAscending,
-              columns: _documentTableCreateColumns(snapshot),
-              rows: _documentTableCreateRows(snapshot),
+              columns: _documentTableCreateColumns(state.documents),
+              rows: _documentTableCreateRows(state.documents),
             );
-          } else if (snapshot.hasError) {
-            return Text(snapshot.error.toString());
+          } else if (state.status == DocumentTableStatus.failure) {
+            return Text('error');
           } else {
             return Center(child: CircularProgressIndicator());
           }
@@ -53,9 +47,9 @@ class _DocumentTableState extends State<DocumentTable> {
     );
   }
 
-  List<DataRow> _documentTableCreateRows(AsyncSnapshot<List<Document>> snapshot) {
-    return snapshot.hasData
-    ? snapshot.data!.map<DataRow>((Document document) {
+    List<DataRow> _documentTableCreateRows(List<Document> documents) {
+    return documents.isNotEmpty
+    ? documents.map<DataRow>((Document document) {
               return DataRow(cells: [
                 DataCell(Text(document.documentId.toString())),
                 DataCell(Text(document.name)),
@@ -66,7 +60,7 @@ class _DocumentTableState extends State<DocumentTable> {
             }).toList() : const <DataRow>[];
   }
 
-  List<DataColumn> _documentTableCreateColumns(AsyncSnapshot<List<Document>> snapshot) {
+  List<DataColumn> _documentTableCreateColumns(List<Document> documents) {
     return const [
               DataColumn(
                 label: Text('Номер'),
