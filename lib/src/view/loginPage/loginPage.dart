@@ -1,17 +1,16 @@
-
 import 'package:flutter/material.dart';
+import '../../bloc/login/bloc/login_bloc.dart';
 import '/src/global.dart';
 import '/src/view/homePage/homePage.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class LoginPage extends StatefulWidget {
+class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
-  @override
-  // ignore: library_private_types_in_public_api
-  _LoginPageState createState() => _LoginPageState();
-}
+   static Route<void> route() {
+    return MaterialPageRoute<void>(builder: (_) => LoginPage());
+  }
 
-class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -103,18 +102,18 @@ class LoginButton extends StatelessWidget {
       width: 250,
       decoration: BoxDecoration(
           color: Colors.blue, borderRadius: BorderRadius.circular(20)),
-      child: TextButton(
-        onPressed: () {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => MyHomePage(
-                        title: 'title',
-                      )));
+      child: BlocListener<LoginBloc, LoginState>(
+        listener: (context, state) {
+          // TODO: implement listener
         },
-        child: const Text(
-          'Войти в систему',
-          style: TextStyle(color: Colors.white, fontSize: 25),
+        child: TextButton(
+          onPressed: () {
+          context.read<LoginBloc>().add(const LoginSubmitted());
+          },
+          child: const Text(
+            'Войти в систему',
+            style: TextStyle(color: Colors.white, fontSize: 25),
+          ),
         ),
       ),
     );
@@ -129,20 +128,30 @@ class PasswordTextInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 50,
-      width: 250,
-      child: Padding(
-        padding: EdgeInsets.only(left: 15.0, right: 15.0, top: 15, bottom: 0),
-        //padding: EdgeInsets.symmetric(horizontal: 15),
-        child: TextField(
-          obscureText: true,
-          decoration: InputDecoration(
-              border: OutlineInputBorder(),
-              labelText: 'Пароль',
-              hintText: 'Введите пароль'),
-        ),
-      ),
+    return BlocBuilder<LoginBloc, LoginState>(
+      builder: (context, state) {
+        return SizedBox(
+          height: 50,
+          width: 250,
+          child: Padding(
+            padding:
+                EdgeInsets.only(left: 15.0, right: 15.0, top: 15, bottom: 0),
+            //padding: EdgeInsets.symmetric(horizontal: 15),
+            child: TextField(
+              obscureText: true,
+              onChanged: (password) =>
+                  context.read<LoginBloc>().add(LoginPasswordChanged(password)),
+              decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: (state.status == LoginStatus.passwordError) ? 'Неверный пароль' : 'Пароль' ,
+                  hintText: 'Введите пароль',
+                  // errorText: (state.status == LoginStatus.passwordError) ? 'неверный пароль' : null,
+                  ),
+              onSubmitted: (str) => context.read<LoginBloc>().add(const LoginSubmitted()) ,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -155,20 +164,26 @@ class EmployeeTextInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 50,
-      width: 250,
-      child: Padding(
-        padding: EdgeInsets.only(left: 15.0, right: 15.0, top: 15, bottom: 0),
-        //padding: EdgeInsets.symmetric(horizontal: 15),
-        child: TextField(
-          obscureText: true,
-          decoration: InputDecoration(
-              border: OutlineInputBorder(),
-              labelText: 'Сотрудник',
-              hintText: 'Сидоров И.Н.'),
-        ),
-      ),
+    return BlocBuilder<LoginBloc, LoginState>(
+      builder: (context, state) {
+        return SizedBox(
+          height: 50,
+          width: 250,
+          child: Padding(
+            padding:
+            const EdgeInsets.only(left: 15.0, right: 15.0, top: 15, bottom: 0),
+            child: TextField(
+              obscureText: false,
+              onChanged: (username) =>
+                  context.read<LoginBloc>().add(LoginUsernameChanged(username)),
+              decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: (state.status == LoginStatus.employeeNotFound) ? 'Сотрудник не найден' : 'Сотрудник' ,
+                  hintText: 'Сидоров И.Н.'),
+            ),
+          ),
+        );
+      },
     );
   }
 }

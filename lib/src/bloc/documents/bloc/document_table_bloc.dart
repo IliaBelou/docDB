@@ -22,9 +22,9 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
 
   final Repository _dataRepository;
 
-
+  //Вызываем методы _dataRepository, и новые состояния Bloc через emit
   FutureOr<void> _onGetAllDocsRequested(DocumentTableGetAllDocsRequested event, Emitter<DocumentTableState> emit) async {
-
+    //TODO: обработать состояние failure
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
         List<Document> documentsModel = await _dataRepository.getAllDocuments();
         emit(state.copyWith(
@@ -34,6 +34,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   }
 
   FutureOr<void> _onDocumentDeleted(DocumentTableDeleted event, Emitter<DocumentTableState> emit) {
+
   }
 }
 

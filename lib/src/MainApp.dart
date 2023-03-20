@@ -1,36 +1,101 @@
 import 'dart:developer';
+import 'package:docdb/src/bloc/login/bloc/login_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:docdb/src/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'view/loginPage/loginPage.dart';
 import '/src/resources/repository.dart';
+import '/src/view/homePage/homePage.dart';
 
-class MainApp extends StatelessWidget {
+class MainApp extends StatefulWidget {
   const MainApp({super.key, required this.dataRepository});
 
   final Repository dataRepository;
 
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> {
   //Передаем репозиторий для всех виджетов с дереве AppView
   @override
   Widget build(BuildContext context) {
     return RepositoryProvider.value(
-      value: dataRepository,
-      child: const AppView(),
+      value: widget.dataRepository,
+      child: BlocProvider(
+        create: (context) => LoginBloc(dataRepository: widget.dataRepository),
+        child: const AppView(),
+      ),
     );
   }
 }
 
-class AppView extends StatelessWidget {
+class AppView extends StatefulWidget {
   const AppView({
     super.key,
   });
 
   @override
+  State<AppView> createState() => _AppViewState();
+}
+
+class _AppViewState extends State<AppView> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  NavigatorState get _navigator => _navigatorKey.currentState!;
+
+  @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
+      navigatorKey: _navigatorKey,
+      builder: (context, child) {
+        return BlocListener<LoginBloc,LoginState>(
+          listenWhen: (previous, current) =>
+                previous.status != current.status,
+          listener: (context,state){
+          switch (state.status) {
+            case LoginStatus.authenticated:
+              _navigator.pushAndRemoveUntil<void>(
+                  MyHomePage.route(),
+                  (route) => false,
+                );
+                break;
+            case LoginStatus.unauthenticated:
+               _navigator.pushAndRemoveUntil<void>(
+                  LoginPage.route(),
+                  (route) => false,
+                );
+                break;
+            case LoginStatus.unknown:
+              log("$state.status");
+              break;
+            case LoginStatus.isSubmissionInProgress:
+              log("$state.status");
+              break;
+          }         
+        },
+        child: child,
+        );
+      } ,
+      onGenerateRoute: (_) => SplashPage.route(),
+      home: LoginPage() ,
       //TODO: добавить theme и стили
       debugShowCheckedModeBanner: false,
-      home: LoginPage(),
+    );
+  }
+}
+
+class SplashPage extends StatelessWidget {
+  const SplashPage({super.key});
+
+  static Route<void> route() {
+    return MaterialPageRoute<void>(builder: (_) => const SplashPage());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }

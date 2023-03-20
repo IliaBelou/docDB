@@ -19,16 +19,31 @@ class DocumentTableState extends Equatable {
 
   // Iterable<Document> get filteredTodos => filter.applyAll(Document);
 
+// Метод позволяет создать копию объекта DocumentTableState с возможностью изменения некоторых полей.
+
+// DocumentTableStatus Function()? status и List<Document> Function()? documents являются необязательными параметрами, которые могут быть переданы методу. 
+// Они принимают функции, которые возвращают новые значения для соответствующих полей объекта DocumentTableState.
+
+// status() : this.status и documents() : this.documents - это условные операторы, которые проверяют, были ли переданы новые значения для 
+// соответствующих полей. Если было передано новое значение, то используется оно, иначе используется текущее значение поля.
+
+// Например, если вызвать метод copyWith() и передать новое значение для поля status, то будет создана копия объекта DocumentTableState, в которой 
+// поле status будет иметь новое значение. Если для поля documents новое значение не будет передано, то в копии объекта DocumentTableState оно будет 
+// равно текущему значению поля в исходном объекте.
+// Использование метода copyWith в паттерне BLoC позволяет создавать измененные копии объектов состояний (state) 
+// без необходимости создания новых экземпляров вручную каждый раз при изменении какого-либо поля состояния.
+
+// Вместо этого, с помощью copyWith можно создать новый экземпляр состояния с измененным полем, 
+// сохраняя при этом неизменными остальные поля. Это может помочь сделать код более читаемым и экономить память.
+//Т.е. если есть множество полей, и при изменении одного мы не создаем новый экземпляр и не копируем старые поля, которые не изменились
   DocumentTableState copyWith({
     DocumentTableStatus Function()? status,
     List<Document> Function()? documents,
-    // DocumentTableFilter Function()? filter,
     Document? Function()? lastDeletedDocument,
   }) {
     return DocumentTableState(
       status: status != null ? status() : this.status,
       documents: documents != null ? documents() : this.documents,
-      // filter: filter != null ? filter() : this.filter,
       lastDeletedDocument:
           lastDeletedDocument != null ? lastDeletedDocument() : this.lastDeletedDocument,
     );
@@ -39,7 +54,6 @@ class DocumentTableState extends Equatable {
   List<Object?> get props => [
         status,
         documents,
-        // filter,
         lastDeletedDocument,
       ];
 }

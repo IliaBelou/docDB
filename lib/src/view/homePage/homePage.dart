@@ -1,7 +1,9 @@
 
 import 'dart:developer';
 
+import 'package:docdb/src/bloc/login/bloc/login_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simple_sidebar/simple_sidebar.dart';
 import 'package:simple_sidebar/simple_sidebar_item.dart';
 import 'package:simple_sidebar/simple_sidebar_theme.dart';
@@ -11,6 +13,11 @@ import '/src/view/eventsPage/EventsPage.dart';
 import '/src/view/employeePage/employeePage.dart';
 
 class MyHomePage extends StatefulWidget {
+
+  static Route<void> route() {
+    return MaterialPageRoute<void>(builder: (_) => MyHomePage(title: 'заголовок',));
+  }
+
   final List<SimpleSidebarItem> sidebarItems = [
     SimpleSidebarItem(
         title: "Входящие/Исходящие",
@@ -29,6 +36,11 @@ class MyHomePage extends StatefulWidget {
         title: "Сотрудники",
         iconFront: Icons.people,
         child: const Center(child: EmployersPage())),
+    SimpleSidebarItem(
+        title: "Выход",
+        iconFront: Icons.logout, child: const LogOut()
+        ),
+        
   ];
   final String title;
 
@@ -36,6 +48,19 @@ class MyHomePage extends StatefulWidget {
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class LogOut extends StatelessWidget {
+  const LogOut({
+    super.key,
+  });
+
+  
+  @override
+  Widget build(BuildContext context) {
+    context.read<LoginBloc>().add(LoginOut());
+    return const Text( 'выход');
+  }
 }
 
 class _MyHomePageState extends State<MyHomePage> {

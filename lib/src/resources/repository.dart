@@ -13,6 +13,6 @@ class Repository {
   //Employee
   final employeeProvider = EmployeeProvider();
 
-  Future<List<Employee>> getAllEmployees() => employeeProvider.getDataFromDb();
-
+  Future<List<Employee>> getEmployee(String employeeName) => employeeProvider.getEmployeesByName(employeeName);
+  Future<List<Employee>> setEmployeePasswordHash(String employeeName,String passwordHash) => employeeProvider.setPasswordHashByName(employeeName,passwordHash);
 }
