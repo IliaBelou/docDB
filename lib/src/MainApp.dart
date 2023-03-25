@@ -1,7 +1,6 @@
 import 'dart:developer';
 import 'package:docdb/src/bloc/login/bloc/login_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:docdb/src/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'view/loginPage/loginPage.dart';
 import '/src/resources/repository.dart';
@@ -50,6 +49,9 @@ class _AppViewState extends State<AppView> {
       navigatorKey: _navigatorKey,
       builder: (context, child) {
         return BlocListener<LoginBloc,LoginState>(
+          //BlocListener следит за состоянием(см. файл login_state) LoginBloc и если оно изменилось, то осуществляет переход на другую страницу
+          //Состояние LoginBloc включает в себя status(статус) и employee(сотрудник), при вводе в поля "сотрудник"  и "пароль" данных
+          //состояние LoginBloc меняется, поэтому чтобы у нас не было лишних переходов, ограничиваемся только изменением status
           listenWhen: (previous, current) =>
                 previous.status != current.status,
           listener: (context,state){
@@ -70,6 +72,12 @@ class _AppViewState extends State<AppView> {
               log("$state.status");
               break;
             case LoginStatus.isSubmissionInProgress:
+              log("$state.status");
+              break;
+            case LoginStatus.passwordError:
+              log("$state.status");
+              break;
+            case LoginStatus.employeeNotFound:
               log("$state.status");
               break;
           }         

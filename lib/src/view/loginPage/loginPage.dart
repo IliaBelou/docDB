@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../bloc/login/bloc/login_bloc.dart';
 import '/src/global.dart';
-import '/src/view/homePage/homePage.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginPage extends StatelessWidget {
@@ -68,12 +67,15 @@ class _ProjectDropDownMenuState extends State<ProjectDropDownMenu> {
                   if (value == "ИСБУ-23900")
                     {
                       pathToDb =
-                          r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db'
+                          r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db',
+                      projectName = r'ИСБУ-23900'
+
                     }
                   else
                     {
                       pathToDb =
-                          r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db'
+                          r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db',
+                      projectName = r'ИСБУ-НК'
                     }
                 },
               )),
@@ -135,14 +137,13 @@ class PasswordTextInputField extends StatelessWidget {
           width: 250,
           child: Padding(
             padding:
-                EdgeInsets.only(left: 15.0, right: 15.0, top: 15, bottom: 0),
-            //padding: EdgeInsets.symmetric(horizontal: 15),
+                const EdgeInsets.only(left: 15.0, right: 15.0, top: 15, bottom: 0),
             child: TextField(
               obscureText: true,
               onChanged: (password) =>
                   context.read<LoginBloc>().add(LoginPasswordChanged(password)),
               decoration: InputDecoration(
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                   labelText: (state.status == LoginStatus.passwordError) ? 'Неверный пароль' : 'Пароль' ,
                   hintText: 'Введите пароль',
                   // errorText: (state.status == LoginStatus.passwordError) ? 'неверный пароль' : null,
@@ -177,7 +178,7 @@ class EmployeeTextInputField extends StatelessWidget {
               onChanged: (username) =>
                   context.read<LoginBloc>().add(LoginUsernameChanged(username)),
               decoration: InputDecoration(
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                   labelText: (state.status == LoginStatus.employeeNotFound) ? 'Сотрудник не найден' : 'Сотрудник' ,
                   hintText: 'Сидоров И.Н.'),
             ),

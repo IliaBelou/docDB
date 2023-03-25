@@ -8,7 +8,8 @@ class DocumentTableState extends Equatable {
     this.status = DocumentTableStatus.initial,
     this.documents = const [],
     // this.filter = DocumentTableFilter.all,
-    this.lastDeletedDocument,
+    this.lastDeletedDocument, 
+    this.documentsSelected = const [],
   });
 
   // Какие параметры хранит состояние
@@ -16,6 +17,8 @@ class DocumentTableState extends Equatable {
   final List<Document> documents;
   // final DocumentTableFilter filter;
   final Document? lastDeletedDocument;
+  final List<Document> documentsSelected;
+
 
   // Iterable<Document> get filteredTodos => filter.applyAll(Document);
 
@@ -40,12 +43,14 @@ class DocumentTableState extends Equatable {
     DocumentTableStatus Function()? status,
     List<Document> Function()? documents,
     Document? Function()? lastDeletedDocument,
+    List<Document> Function()? documentsSelected,
   }) {
     return DocumentTableState(
       status: status != null ? status() : this.status,
       documents: documents != null ? documents() : this.documents,
       lastDeletedDocument:
           lastDeletedDocument != null ? lastDeletedDocument() : this.lastDeletedDocument,
+      documentsSelected: documentsSelected != null ? documentsSelected() : this.documentsSelected,
     );
   }
 
@@ -55,5 +60,6 @@ class DocumentTableState extends Equatable {
         status,
         documents,
         lastDeletedDocument,
+        documentsSelected,
       ];
 }

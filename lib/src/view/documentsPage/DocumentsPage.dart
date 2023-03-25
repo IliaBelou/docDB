@@ -4,6 +4,8 @@ import 'document_table.dart';
 import '/src/bloc/documents/bloc/document_table_bloc.dart';
 import '/src/resources/repository.dart';
 import '../../widgets/desktop_drag_document_widget.dart';
+import 'package:cross_file/cross_file.dart';
+import 'document_add_form.dart';
 
 //Разделение на Page и View является хорошей практикой при построении приложений, основанных на паттерне Bloc во Flutter.
 // Page отвечает за создание блока и обработку событий в блоке. Он также может содержать другие блоки, виджеты и элементы пользовательского интерфейса. 
@@ -29,8 +31,21 @@ class DocumentView extends StatelessWidget {
     super.key,
   });
 
+
+  
   @override
   Widget build(BuildContext context) {
+
+    void showAddDocumentDialog(List<XFile> files) {
+      debugPrint("showAddDocumentDialog");
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+            return DocumentAddDialog(files);
+      },
+    );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Документы'),
@@ -47,8 +62,8 @@ class DocumentView extends StatelessWidget {
                 const SizedBox(height: 10,),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: const [
-                    SizedBox(height:100,width:100,child: ExampleDragTarget()),
+                  children: [
+                    SizedBox(height:100,width:100,child: ExampleDragTarget(onDragDoneDialog: showAddDocumentDialog )),
                   ],
                 ),
           ],

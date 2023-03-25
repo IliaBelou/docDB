@@ -6,7 +6,9 @@ import 'package:cross_file/cross_file.dart';
 
 
 class ExampleDragTarget extends StatefulWidget {
-  const ExampleDragTarget({Key? key}) : super(key: key);
+  const ExampleDragTarget({Key? key, required this.onDragDoneDialog}) : super(key: key);
+
+  final Function(List<XFile>) onDragDoneDialog;
 
   @override
   _ExampleDragTargetState createState() => _ExampleDragTargetState();
@@ -22,36 +24,11 @@ class _ExampleDragTargetState extends State<ExampleDragTarget> {
   @override
   Widget build(BuildContext context) {
     return DropTarget(
-      onDragDone: (detail) async {
-        setState(() {
-          _list.addAll(detail.files);
-        });
-
-        debugPrint('onDragDone:');
-        for (final file in detail.files) {
-          debugPrint('  ${file.path} ${file.name}'
-              '  ${await file.lastModified()}'
-              '  ${await file.length()}'
-              '  ${file.mimeType}');
-        }
-      },
-      onDragUpdated: (details) {
-        setState(() {
-          offset = details.localPosition;
-        });
-      },
-      onDragEntered: (detail) {
-        setState(() {
-          _dragging = true;
-          offset = detail.localPosition;
-        });
-      },
-      onDragExited: (detail) {
-        setState(() {
-          _dragging = false;
-          offset = null;
-        });
-      },
+      //Обработчики callback-функций
+      onDragDone: onDragDoneHandler,
+      onDragUpdated: onDragUpdatedHandler,
+      onDragEntered: onDragEnteredHandler,
+      onDragExited: onDragExitedHandler,
       child: DottedBorder(
           color: Colors.black,
           radius: const Radius.elliptical(30, 30),
@@ -64,30 +41,51 @@ class _ExampleDragTargetState extends State<ExampleDragTarget> {
           height: 100,
           width: 100,
           color: _dragging ? Colors.blue.withOpacity(0.4) : Colors.white,
-          child: Stack(
-            children: [
-              if (_list.isEmpty)
-                Center(
-                  child: Column(mainAxisAlignment:MainAxisAlignment.center ,children: const [
-                    Text('Добавить документ',textAlign: TextAlign.center,style: TextStyle(color: Colors.black45),),
-                    SizedBox(height: 10,),
-                    Icon(Icons.add_box_rounded)
-                  ],),
-                  )
-              else
-                Text(_list.map((e) => e.path).join("\n")),
-              if (offset != null)
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Text(
-                    '$offset',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                )
-            ],
-          ),
+          child: Center(
+            child: Column(mainAxisAlignment:MainAxisAlignment.center ,children: const [
+              Text('Добавить документ',textAlign: TextAlign.center,style: TextStyle(color: Colors.black45),),
+              SizedBox(height: 10,),
+              Icon(Icons.add_box_rounded)
+            ],),
+            ),
         ),
       ),
     );
   }
+
+  void onDragExitedHandler(detail) {
+      setState(() {
+        _dragging = false;
+        // offset = null;
+      });
+    }
+
+  void onDragEnteredHandler(detail) {
+      setState(() {
+        _dragging = true;
+        // offset = detail.localPosition;
+      });
+    }
+
+  void onDragUpdatedHandler(details) {
+      setState(() {
+        // offset = details.localPosition;
+      });
+    }
+
+  void onDragDoneHandler(detail) async {
+      setState(() {
+        _list.clear();
+        _list.addAll(detail.files);
+      });
+  
+      debugPrint('onDragDone:');
+      for (final file in detail.files) {
+        debugPrint('  ${file.path} ${file.name}'
+            '  ${await file.lastModified()}'
+            '  ${await file.length()}'
+            '  ${file.mimeType}');
+      }
+      widget.onDragDoneDialog(_list);
+    }
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:docdb/src/models/document.dart';
-import 'package:meta/meta.dart';
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
 
@@ -18,6 +17,8 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
           // Перечисляем ивенты
     on<DocumentTableGetAllDocsRequested>(_onGetAllDocsRequested);
     on<DocumentTableDeleted>(_onDocumentDeleted);
+    on<DocumentTableDocSelected>(_onDocumentTableDocSelected);
+    on<DocumentTableDocUnSelected>(_onDocumentTableDocUnSelected);
   }
 
   final Repository _dataRepository;
@@ -35,6 +36,22 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
 
   FutureOr<void> _onDocumentDeleted(DocumentTableDeleted event, Emitter<DocumentTableState> emit) {
 
+  }
+
+  FutureOr<void> _onDocumentTableDocSelected(DocumentTableDocSelected event, Emitter<DocumentTableState> emit) {
+    if (!state.documentsSelected.contains(event.doc)) {
+      List<Document> docs = List.from(state.documentsSelected);
+      docs.add(event.doc);
+      emit(state.copyWith(documentsSelected: () => docs));
+    }
+  }
+
+  FutureOr<void> _onDocumentTableDocUnSelected(DocumentTableDocUnSelected event, Emitter<DocumentTableState> emit) {
+      if (state.documentsSelected.contains(event.doc)) {
+        List<Document> docs = List.from(state.documentsSelected);
+        docs.remove(event.doc);
+      emit(state.copyWith(documentsSelected: () => docs));
+    }
   }
 }
 

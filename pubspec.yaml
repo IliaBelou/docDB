@@ -8,11 +8,15 @@ environment:
 
 dependencies:
   color: ^3.0.0
+  cross_file: ^0.3.3+4
   crypto: ^3.0.2
+  desktop_drop: ^0.4.1
+  dotted_border: ^2.0.0+3
   equatable: ^2.0.5
   flutter:
     sdk: flutter
   flutter_bloc: ^8.1.2
+  intl: ^0.18.0
   logging: ^1.1.1
   rxdart: ^0.27.7
   simple_sidebar: ^0.0.7

@@ -12,6 +12,18 @@ class DocumentTableGetAllDocsRequested extends DocumentTableEvent {
   const DocumentTableGetAllDocsRequested();
 }
 
+class DocumentTableDocSelected extends DocumentTableEvent {
+  const DocumentTableDocSelected(this.doc);
+
+  final Document doc;
+}
+
+class DocumentTableDocUnSelected extends DocumentTableEvent {
+  const DocumentTableDocUnSelected(this.doc);
+
+  final Document doc;
+}
+
 class DocumentTableDeleted extends DocumentTableEvent {
   const DocumentTableDeleted(this.document);
 

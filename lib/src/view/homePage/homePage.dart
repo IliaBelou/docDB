@@ -2,6 +2,7 @@
 import 'dart:developer';
 
 import 'package:docdb/src/bloc/login/bloc/login_bloc.dart';
+import 'package:docdb/src/global.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:simple_sidebar/simple_sidebar.dart';
@@ -58,7 +59,7 @@ class LogOut extends StatelessWidget {
   
   @override
   Widget build(BuildContext context) {
-    context.read<LoginBloc>().add(LoginOut());
+    context.read<LoginBloc>().add(const LoginOut());
     return const Text( 'выход');
   }
 }
@@ -85,7 +86,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   unselectedTextColor: Colors.grey,
                   selectedIconColor: Colors.white,
                   unselectedIconColor: Colors.grey),
-              titleText: "Проект xxx",
+              titleText: projectName,
               titleImage: const Icon(Icons.public),
               initialExpanded: false,
               sidebarItems: widget.sidebarItems,
