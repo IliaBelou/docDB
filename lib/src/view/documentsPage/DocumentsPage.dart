@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'document_table.dart';
 import '/src/bloc/documents/bloc/document_table_bloc.dart';
 import '/src/resources/repository.dart';
+import '../../widgets/desktop_drag_document_widget.dart';
 
 //Разделение на Page и View является хорошей практикой при построении приложений, основанных на паттерне Bloc во Flutter.
 // Page отвечает за создание блока и обработку событий в блоке. Он также может содержать другие блоки, виджеты и элементы пользовательского интерфейса. 
@@ -39,8 +40,19 @@ class DocumentView extends StatelessWidget {
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(30))),
       ),
-      body: const Center(
-        child: DocumentTable(),
+      body: Center(
+        child: Column(
+          children: [
+                const Expanded(child: DocumentTable()),
+                const SizedBox(height: 10,),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: const [
+                    SizedBox(height:100,width:100,child: ExampleDragTarget()),
+                  ],
+                ),
+          ],
+        )
       ),
     );
   }
