@@ -1,5 +1,6 @@
 import 'dart:async';
 import '/src/models/document.dart';
+import '/src/models/document_version.dart';
 import '/src/resources/document_provider.dart';
 import '/src/models/employee.dart';
 import '/src/resources/employee_provider.dart';
@@ -9,7 +10,12 @@ class Repository {
   //Document
   final documentProvider = DocumentProvider();
 
-  Future<List<Document>> getAllDocuments() => documentProvider.getDataFromDb();
+  Future<List<Document>> getAllDocuments() => documentProvider.getAllDocuments();
+  Future<bool> checkDocumentExist(String documentName) => documentProvider.checkDocumentExist(documentName);
+  Future<Document> getDocument(String documentName) => documentProvider.getDocument(documentName);
+  Future<DocumentVersion> getDocumentLatestVersion(String documentName) => documentProvider.getDocumentLatestVersion(documentName);
+  Future<void> addDocument(Document document) => documentProvider.addDocument(document);
+  Future<void> addDocumentVersion( DocumentVersion documentVersion) => documentProvider.addDocumentVersion(documentVersion);
   //Employee
   final employeeProvider = EmployeeProvider();
 

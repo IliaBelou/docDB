@@ -33,12 +33,5 @@ class DocumentTableDeleted extends DocumentTableEvent {
   List<Object> get props => [document];
 }
 
-// class DocumentTableFilterChanged extends DocumentTableEvent {
-//   const DocumentTableFilterChanged(this.filter);
 
-//   final DocumentTableFilter filter;
-
-//   @override
-//   List<Object> get props => [filter];
-// }
 

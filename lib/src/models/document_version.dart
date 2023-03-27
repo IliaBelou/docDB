@@ -1,0 +1,75 @@
+import 'package:equatable/equatable.dart';
+// Модель для документа
+//использование final для полей  и const конструкторов делает класс immutable(неизменяемым)
+class DocumentVersion extends Equatable {
+  final int _docversId;
+  final String _createDate;
+  final String _name ;
+  final String _version;
+  final int _approvedFlag;
+  final String _approvedEmployeeName;
+  final String _path;
+  final int _parentDocversId;
+  final String _info;
+
+  int get docversId => _docversId;
+  String get createDate => _createDate;
+  String get name => _name;
+  String get version => _version;
+  int get approvedFlag => _approvedFlag;
+  String get approvedEmployeeName => _approvedEmployeeName;
+  String get path => _path;
+  int get parentDocversId => _parentDocversId;
+  String get info => _info;
+
+
+  const DocumentVersion(this._docversId, 
+                  this._createDate, 
+                  this._name,
+                  this._version,
+                  this._approvedFlag,
+                  this._approvedEmployeeName,
+                  this._path,
+                  this._parentDocversId,
+                  this._info);
+
+   factory DocumentVersion.fromMap(Map<String, dynamic> map) {
+    return DocumentVersion(map['docvers_id'], 
+    map['create_date'], 
+    map['document_id'], 
+    map['version'],
+    map['approved_flag'],
+    map['approved_employee_id'],
+    map['path'],
+    map['parent_docvers_id'],
+    map['info']);
+  }
+
+  DocumentVersion copyWith({
+    int? docversId,
+    String? createDate,
+    String? name,
+    String? version,
+    int? approvedFlag,  
+    String? approvedEmployeeName,
+    String? path,
+    int? parentDocversId,
+    String? info,
+  }) {
+    return DocumentVersion(
+      docversId ?? this.docversId,
+      createDate ?? this.createDate,
+      name ?? this.name,
+      version ?? this.version,
+      approvedFlag ?? this.approvedFlag,
+      approvedEmployeeName ?? this.approvedEmployeeName,
+      path ?? this.path,
+      parentDocversId ?? this.parentDocversId,
+      info ?? this.info,
+    );
+  }
+
+  @override
+  List<Object> get props => [_docversId, _createDate,_name, _version,_approvedFlag,_approvedEmployeeName,_path,_parentDocversId,_info];
+
+}

@@ -31,8 +31,6 @@ class DocumentView extends StatelessWidget {
     super.key,
   });
 
-
-  
   @override
   Widget build(BuildContext context) {
 

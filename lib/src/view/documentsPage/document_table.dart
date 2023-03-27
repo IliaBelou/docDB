@@ -69,10 +69,10 @@ class DocumentTableView extends StatelessWidget {
             return DataRow(
               cells: [
                 DataCell(Text(document.documentId.toString())),
-                DataCell(Text(document.name)),
-                DataCell(Text(document.createDate)),
-                DataCell(Text(document.documentOwner)),
-                DataCell(Text(document.docvers)),
+                DataCell(Text(document.name ?? '')),
+                DataCell(Text(document.createDate ?? '')),
+                DataCell(Text(document.documentOwner ?? '')),
+                DataCell(Text(document.docvers ?? '' )),
             ],selected: state.documentsSelected.contains(document),
               onSelectChanged:  (bool? selected) {
                 if (selected == true ) {

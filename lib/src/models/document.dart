@@ -2,22 +2,45 @@ import 'package:equatable/equatable.dart';
 // Модель для документа
 //использование final для полей  и const конструкторов делает класс immutable(неизменяемым)
 class Document extends Equatable {
-  final int _documentId ;
-  final String _name;
-  final String _createDate;
-  final String _documentOwner;
-  final String _docvers;
+  const Document({required this.documentId, 
+                  required this.name, 
+                  required this.createDate,
+                  required this.documentOwner,
+                  required this.docvers,
+                  required this.parentDocumentId,});
 
-  int get documentId => _documentId;
-  String get name => _name;
-  String get createDate => _createDate;
-  String get documentOwner => _documentOwner;
-  String get docvers => _docvers;
-
-  const Document(this._documentId, this._name, this._createDate,this._documentOwner,this._docvers);
-
+  final int? documentId ;
+  final String? name;
+  final String? createDate;
+  final String? documentOwner;
+  final String? docvers;
+  final int? parentDocumentId;
+  
    factory Document.fromMap(Map<String, dynamic> map) {
-    return Document(map['document_id'], map['name'], map['create_date'], map['Employee_name'],map['version']);
+    return Document(documentId: map['document_id'], 
+    name: map['name'],
+    createDate: map['create_date'],
+    documentOwner: map['Employee_name'],
+    docvers: map['version'],
+    parentDocumentId: map['parent_document_id']);
+  }
+
+Document copyWith({
+    int? documentId,
+    String?  name,
+    String?  createDate,
+    String?  documentOwner,
+    String?  docvers,
+    int? parentDocumentId,
+  }) {
+    return Document(
+      documentId: documentId ?? this.documentId,
+      name: name ?? this.name,
+      createDate: createDate ?? this.createDate,
+      documentOwner: documentOwner ?? this.documentOwner,
+      docvers: docvers ?? this.docvers,
+      parentDocumentId: parentDocumentId ?? this.parentDocumentId,
+    );
   }
 // Код является реализацией метода props из класса Equatable, который используется для определения того, какие поля класса являются равными друг другу.
 // В данном случае, метод props возвращает список объектов, который содержит значения полей _documentId, _name, _createDate, _documentOwner,_docvers. 
@@ -40,6 +63,6 @@ class Document extends Equatable {
 // также в props указываем поля, по которым будем проводить сравнение.
 //Т.е. через Equtable убираем ненужные перестроения виджета (без него, даже если получили одинаковые данные, hashcode внутри все равно изменится и будет запущена перестройка )
   @override
-  List<Object> get props => [_documentId, _name, _createDate, _documentOwner,_docvers];
+  List<Object?> get props => [documentId, name, createDate, documentOwner,docvers,parentDocumentId];
 
 }

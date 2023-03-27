@@ -7,7 +7,7 @@ class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
    static Route<void> route() {
-    return MaterialPageRoute<void>(builder: (_) => LoginPage());
+    return MaterialPageRoute<void>(builder: (_) => const LoginPage());
   }
 
   @override

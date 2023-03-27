@@ -30,6 +30,14 @@ class DocumentTableState extends Equatable {
 // status() : this.status и documents() : this.documents - это условные операторы, которые проверяют, были ли переданы новые значения для 
 // соответствующих полей. Если было передано новое значение, то используется оно, иначе используется текущее значение поля.
 
+//Испольвание copyWith в таком виде выглядит так:
+// emit(state.copyWith(
+//           status:() => DocumentTableStatus.success,
+//           documents: () => documentsModel,
+//         ));
+// где () => DocumentTableStatus.success ананонимная функция, которая возвращает ocumentTableStatus.success
+
+//Такое построение CopyWith позволяет передавать null в поля в качестве аргумента(в этом случае новое значение копии сделанной CopyWith будет равна старой)
 // Например, если вызвать метод copyWith() и передать новое значение для поля status, то будет создана копия объекта DocumentTableState, в которой 
 // поле status будет иметь новое значение. Если для поля documents новое значение не будет передано, то в копии объекта DocumentTableState оно будет 
 // равно текущему значению поля в исходном объекте.
