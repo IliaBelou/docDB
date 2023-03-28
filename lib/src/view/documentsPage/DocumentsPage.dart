@@ -5,7 +5,7 @@ import '/src/bloc/documents/bloc/document_table_bloc.dart';
 import '/src/resources/repository.dart';
 import '../../widgets/desktop_drag_document_widget.dart';
 import 'package:cross_file/cross_file.dart';
-import 'document_add_form.dart';
+import 'document_edit_form.dart';
 
 //Разделение на Page и View является хорошей практикой при построении приложений, основанных на паттерне Bloc во Flutter.
 // Page отвечает за создание блока и обработку событий в блоке. Он также может содержать другие блоки, виджеты и элементы пользовательского интерфейса. 

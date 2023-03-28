@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'package:docdb/src/bloc/login/bloc/login_bloc.dart';
+import 'package:docdb/src/bloc/login/login_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'view/loginPage/loginPage.dart';

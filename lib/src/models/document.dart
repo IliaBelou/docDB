@@ -7,14 +7,14 @@ class Document extends Equatable {
                   required this.createDate,
                   required this.documentOwner,
                   required this.docvers,
-                  required this.parentDocumentId,});
+                  required this.parentDocumentName,});
 
   final int? documentId ;
   final String? name;
   final String? createDate;
   final String? documentOwner;
   final String? docvers;
-  final int? parentDocumentId;
+  final String? parentDocumentName;
   
    factory Document.fromMap(Map<String, dynamic> map) {
     return Document(documentId: map['document_id'], 
@@ -22,7 +22,7 @@ class Document extends Equatable {
     createDate: map['create_date'],
     documentOwner: map['Employee_name'],
     docvers: map['version'],
-    parentDocumentId: map['parent_document_id']);
+    parentDocumentName: map['parent_document_name']);
   }
 
 Document copyWith({
@@ -31,7 +31,7 @@ Document copyWith({
     String?  createDate,
     String?  documentOwner,
     String?  docvers,
-    int? parentDocumentId,
+    String? parentDocumentName,
   }) {
     return Document(
       documentId: documentId ?? this.documentId,
@@ -39,7 +39,7 @@ Document copyWith({
       createDate: createDate ?? this.createDate,
       documentOwner: documentOwner ?? this.documentOwner,
       docvers: docvers ?? this.docvers,
-      parentDocumentId: parentDocumentId ?? this.parentDocumentId,
+      parentDocumentName: parentDocumentName ?? this.parentDocumentName,
     );
   }
 // Код является реализацией метода props из класса Equatable, который используется для определения того, какие поля класса являются равными друг другу.
@@ -63,6 +63,6 @@ Document copyWith({
 // также в props указываем поля, по которым будем проводить сравнение.
 //Т.е. через Equtable убираем ненужные перестроения виджета (без него, даже если получили одинаковые данные, hashcode внутри все равно изменится и будет запущена перестройка )
   @override
-  List<Object?> get props => [documentId, name, createDate, documentOwner,docvers,parentDocumentId];
+  List<Object?> get props => [documentId, name, createDate, documentOwner,docvers,parentDocumentName];
 
 }

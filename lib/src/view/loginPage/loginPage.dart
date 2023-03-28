@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../bloc/login/bloc/login_bloc.dart';
+import '../../bloc/login/login_bloc.dart';
 import '/src/global.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

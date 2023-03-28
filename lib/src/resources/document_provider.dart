@@ -15,7 +15,7 @@ class DocumentProvider {
                 document.create_date,
                 employee.Employee_name,
                 docvers.version,
-                document.parent_document_id
+                document.parent_document_name
               FROM document
                   left join employee ON document.employee_id = employee.employee_id
                   left join docvers on document.docvers_id = docvers.docvers_id''';
@@ -102,10 +102,10 @@ class DocumentProvider {
         create_date,
         employee_id,
         docvers_id,
-        parent_document_id
+        parent_document_name
     )
 Values (
-         '${document.name}','${document.createDate}',(SELECT e.employee_id From employee e  Where e.Employee_name = '${document.documentOwner}'),0,'${document.parentDocumentId}')''';
+         '${document.name}','${document.createDate}',(SELECT e.employee_id From employee e  Where e.Employee_name = '${document.documentOwner}'),0,'${document.parentDocumentName}')''';
       final List<Map<String, dynamic>> maps = await db
           .rawQuery(
               rawQuery)

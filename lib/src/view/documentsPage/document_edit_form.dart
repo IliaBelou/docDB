@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:intl/intl.dart';
-import '/src/bloc/documents/document_add_form/bloc/document_add_form_bloc.dart';
+import '/src/bloc/documents/document_edit_form/bloc/document_edit_form_bloc.dart';
+import '/src/bloc/login/login_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '/src/resources/repository.dart';
 
@@ -47,16 +48,17 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => DocumentAddFormBloc(
+      create: (context) => DocumentEditFormBloc(
         dataRepository: context.read<Repository>(),
-      )..add(const DocumentAddFormInit())
-      ..add(DocumentAddFormIsDocExistRequested(widget._files[0].name))
-      ..add(DocumentAddFormDocNameChanged(widget._files[0].name))
-      ..add(DocumentAddFormPathChanged(widget._files[0].path)),
-      ..add(DocumentAddForm)
-      child: BlocBuilder<DocumentAddFormBloc, DocumentAddFormState>(
+      )..add(const DocumentEditFormInit())
+      ..add(DocumentEditFormIsDocExist(widget._files[0].name))
+      ..add(DocumentEditFormDocNameChanged(widget._files[0].name))
+      ..add(DocumentEditFormDocVersionPathChanged(widget._files[0].path))
+      ..add(DocumentEditFormDocCreateDateChanged(_lastModifiedController.text))
+      ..add(DocumentEditFormDocOwnerChanged((context.read<LoginBloc>().state.employee.name ?? ''))),
+      child: BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
         builder: (context, state) {
-          if (state.status == DocumentAddFormStatus.documentAdd) {
+          if (state.status == DocumentEditFormStatus.documentAdd) {
             return AlertDialog(
             title: const Text('Добавить документ'),
             content: Column(
@@ -66,32 +68,28 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
                   controller: _nameController,
                   decoration: const InputDecoration(labelText: 'Имя документа'),
                   onChanged: (docName) =>
-                    context.read<DocumentAddFormBloc>().add(DocumentAddFormDocNameChanged(docName)),
-                ),
-                TextField(
-                  controller: _fileController,
-                  decoration: const InputDecoration(labelText: 'Ссылка'),
-                  onChanged: (docPath) =>
-                    context.read<DocumentAddFormBloc>().add(DocumentAddFormPathChanged(docPath)),
+                    context.read<DocumentEditFormBloc>().add(DocumentEditFormDocNameChanged(docName)),
                 ),
                 TextField(
                   controller: _lastModifiedController,
                   readOnly: true,
                   decoration: const InputDecoration(
                       labelText: 'Дата последнего изменения'),
-                  onChanged: (docPath) =>
-                    context.read<DocumentAddFormBloc>().add(DocumentAddFormPathChanged(docPath)),
+                  onChanged: (docCreateDate) =>
+                    context.read<DocumentEditFormBloc>().add(DocumentEditFormDocCreateDateChanged(docCreateDate)),
                 ),
                 TextField(
                   controller: _inheritsFromController,
                   decoration:
                       const InputDecoration(labelText: 'Наследует документ'),
-                  onChanged: (value) => _inheritsFromController.text = value,
+                  onChanged: (docParentName) =>
+                    context.read<DocumentEditFormBloc>().add(DocumentEditFormDocParentNameChanged(docParentName)),
                 ),
                 TextField(
                   controller: _versionController,
                   decoration: const InputDecoration(labelText: 'Версия'),
-                  onChanged: (value) => _versionController.text = value,
+                  onChanged: (docVersion) =>
+                    context.read<DocumentEditFormBloc>().add(DocumentEditFormDocVersionChanged(docVersion)),
                 ),
               ],
             ),
@@ -104,16 +102,17 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
                 child: const Text('Сохранить'),
                 onPressed: () {
                   // Действия при сохранении данных
-                  Navigator.of(context).pop();
+                  context.read<DocumentEditFormBloc>().add(const DocumentEditFormAddDoc());
+                  // Navigator.of(context).pop();
                 },
               ),
             ],
           );
-          }else if (state.status == DocumentAddFormStatus.documentVersionAdd) {
-            return const AlertDialog();
-          }else if (state.status == DocumentAddFormStatus.sending) {
+          }else if (state.status == DocumentEditFormStatus.documentVersionAdd) {
+            return const AlertDialog(title: Text('Добавить версию' ));
+          }else if (state.status == DocumentEditFormStatus.sending) {
             return const Center(child: CircularProgressIndicator());
-          }else if (state.status == DocumentAddFormStatus.failure) {
+          }else if (state.status == DocumentEditFormStatus.failure) {
             return const Text('error');
           }else {
             return const AlertDialog();

@@ -73,6 +73,7 @@ class DocumentTableView extends StatelessWidget {
                 DataCell(Text(document.createDate ?? '')),
                 DataCell(Text(document.documentOwner ?? '')),
                 DataCell(Text(document.docvers ?? '' )),
+                DataCell(Text(document.parentDocumentName ?? '' )),
             ],selected: state.documentsSelected.contains(document),
               onSelectChanged:  (bool? selected) {
                 if (selected == true ) {
@@ -96,6 +97,7 @@ class DocumentTableView extends StatelessWidget {
       DataColumn(label: Text('Дата создания')),
       DataColumn(label: Text('Владелец')),
       DataColumn(label: Text('Версия')),
+      DataColumn(label: Text('Наследует')),
     ];
   }
 }
