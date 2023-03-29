@@ -128,17 +128,17 @@ Values (
         version,
         approved_flag,
         approved_emloyee_id,
-        "path",
+        path,
         parent_docvers_id,
         info
     )
 Values (
          '${documentVersion.createDate}',(SELECT d.document_id  From document d  Where d.name  = '${documentVersion.name}' ),
           '${documentVersion.version}',
-           '${documentVersion.approvedFlag}',
-            '${documentVersion.approvedEmployeeName}' ,
+           ${documentVersion.approvedFlag},
+            (SELECT employee_id FROM employee Where Employee_name = '${documentVersion.approvedEmployeeName}') ,
              '${documentVersion.path}',
-             '${documentVersion.parentDocversId}',
+             (SELECT parent_docvers_id FROM docvers Where version = '${documentVersion.parentVersion}') ,
              '${documentVersion.info}')''';
       final List<Map<String, dynamic>> maps = await db
           .rawQuery(

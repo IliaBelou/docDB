@@ -19,8 +19,12 @@ class DocumentEditFormAddDoc extends DocumentEditFormEvent {
 }
 
 class DocumentEditFormAddDocVersion extends DocumentEditFormEvent {
-  const DocumentEditFormAddDocVersion();
+  const DocumentEditFormAddDocVersion(this.pathToNewDocVersionFile);
 
+  final String pathToNewDocVersionFile;
+  
+  @override
+  List<Object> get props => [pathToNewDocVersionFile];
 }
 
 class DocumentEditFormGetDoc extends DocumentEditFormEvent {
@@ -72,13 +76,49 @@ class DocumentEditFormDocParentNameChanged extends DocumentEditFormEvent {
 }
 
 
-class DocumentEditFormDocVersionChanged extends DocumentEditFormEvent {
-  const DocumentEditFormDocVersionChanged(this.docVersion);
+class DocumentEditFormDocVersionVersionChanged extends DocumentEditFormEvent {
+  const DocumentEditFormDocVersionVersionChanged(this.docVersion);
 
   final String docVersion;
 
   @override
   List<Object> get props => [docVersion];
+}
+
+class DocumentEditFormDocVersionCreateDateChanged extends DocumentEditFormEvent {
+  const DocumentEditFormDocVersionCreateDateChanged(this.createDate);
+
+  final String createDate;
+
+  @override
+  List<Object> get props => [createDate];
+}
+
+class DocumentEditFormDocVersionParentChanged extends DocumentEditFormEvent {
+  const DocumentEditFormDocVersionParentChanged(this.parentDocVersion);
+
+  final String parentDocVersion;
+
+  @override
+  List<Object> get props => [parentDocVersion];
+}
+
+class DocumentEditFormDocVersionInfoChanged extends DocumentEditFormEvent {
+  const DocumentEditFormDocVersionInfoChanged(this.docVersionInfo);
+
+  final String docVersionInfo;
+
+  @override
+  List<Object> get props => [docVersionInfo];
+}
+
+class DocumentEditFormDocVersionDocNameChanged extends DocumentEditFormEvent {
+  const DocumentEditFormDocVersionDocNameChanged(this.docVersionDocName);
+
+  final String docVersionDocName;
+
+  @override
+  List<Object> get props => [docVersionDocName];
 }
 
 class DocumentEditFormDocOwnerChanged extends DocumentEditFormEvent {

@@ -9,7 +9,7 @@ class DocumentVersion extends Equatable {
   final int _approvedFlag;
   final String _approvedEmployeeName;
   final String _path;
-  final int _parentDocversId;
+  final String _parentVersion;
   final String _info;
 
   int get docversId => _docversId;
@@ -19,7 +19,7 @@ class DocumentVersion extends Equatable {
   int get approvedFlag => _approvedFlag;
   String get approvedEmployeeName => _approvedEmployeeName;
   String get path => _path;
-  int get parentDocversId => _parentDocversId;
+  String get parentVersion => _parentVersion;
   String get info => _info;
 
 
@@ -30,7 +30,7 @@ class DocumentVersion extends Equatable {
                   this._approvedFlag,
                   this._approvedEmployeeName,
                   this._path,
-                  this._parentDocversId,
+                  this._parentVersion,
                   this._info);
 
    factory DocumentVersion.fromMap(Map<String, dynamic> map) {
@@ -41,7 +41,7 @@ class DocumentVersion extends Equatable {
     map['approved_flag'],
     map['approved_employee_id'],
     map['path'],
-    map['parent_docvers_id'],
+    map['parent_docvers'],
     map['info']);
   }
 
@@ -53,7 +53,7 @@ class DocumentVersion extends Equatable {
     int? approvedFlag,  
     String? approvedEmployeeName,
     String? path,
-    int? parentDocversId,
+    String? parentVersion,
     String? info,
   }) {
     return DocumentVersion(
@@ -64,12 +64,12 @@ class DocumentVersion extends Equatable {
       approvedFlag ?? this.approvedFlag,
       approvedEmployeeName ?? this.approvedEmployeeName,
       path ?? this.path,
-      parentDocversId ?? this.parentDocversId,
+      parentVersion ?? this.parentVersion,
       info ?? this.info,
     );
   }
 
   @override
-  List<Object> get props => [_docversId, _createDate,_name, _version,_approvedFlag,_approvedEmployeeName,_path,_parentDocversId,_info];
+  List<Object> get props => [_docversId, _createDate,_name, _version,_approvedFlag,_approvedEmployeeName,_path,_parentVersion,_info];
 
 }

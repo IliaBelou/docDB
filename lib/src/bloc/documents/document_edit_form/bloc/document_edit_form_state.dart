@@ -15,7 +15,7 @@ class DocumentEditFormState extends Equatable {
   const DocumentEditFormState({
     this.status = DocumentEditFormStatus.initial,
     this.document = const Document(documentId: 0,name: '',createDate: '',documentOwner: '',docvers: '',parentDocumentName: ''),
-    this.docVersion = const DocumentVersion(0, "_createDate", "name", "_version", 0, "_approvedEmployeeId", "_path", 0, "_info")
+    this.docVersion = const DocumentVersion(0, "_createDate", "name", "_version", 0, "_approvedEmployeeId", "_path", '', "_info")
   });
 
   // Какие параметры хранит состояние
