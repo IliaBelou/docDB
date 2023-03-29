@@ -30,9 +30,13 @@ class DocumentEditFormBloc
         _onDocumentEditFormDocVersionPathChanged);
     on<DocumentEditFormDocCreateDateChanged>(
         _onDocumentEditFormDocCreateDateChanged);
-    on<DocumentEditFormDocVersionChanged>(_onDocumentEditFormdocVersionChanged);
+    on<DocumentEditFormDocVersionVersionChanged>(_onDocumentEditFormdocVersionChanged);
+    on<DocumentEditFormDocVersionCreateDateChanged>(onDocumentEditFormDocVersionCreateDateChanged);
     on<DocumentEditFormDocParentNameChanged>(
         _onDocumentEditFormDocParentNameChanged);
+    on<DocumentEditFormDocVersionInfoChanged>(_onDocumentEditFormDocVersionInfoChanged);
+    on<DocumentEditFormDocVersionParentChanged>(_onDocumentEditFormDocVersionParentChanged);
+    on<DocumentEditFormDocVersionDocNameChanged>(_onDocumentEditFormDocVersionDocNameChanged);
     on<DocumentEditFormDocOwnerChanged>(_onDocumentEditFormDocOwnerChanged);
     on<DocumentEditFormInit>(_onDocumentEditFormInit);
   }
@@ -41,6 +45,9 @@ class DocumentEditFormBloc
 
   FutureOr<void> _onDocumentEditFormIsDocExist(DocumentEditFormIsDocExist event,
       Emitter<DocumentEditFormState> emit) async {
+       emit(state.copyWith(
+        status: () => DocumentEditFormStatus.sending,
+      ));  
     if (await _dataRepository.checkDocumentExist(event.docName)) {
       emit(state.copyWith(
         status: () => DocumentEditFormStatus.documentVersionAdd,
@@ -72,6 +79,7 @@ class DocumentEditFormBloc
   FutureOr<void> _onDocumentEditFormAddDocVersion(
       DocumentEditFormAddDocVersion event,
       Emitter<DocumentEditFormState> emit) async {
+        
     await _dataRepository.addDocumentVersion(state.docVersion);
   }
 
@@ -107,10 +115,10 @@ class DocumentEditFormBloc
   }
 
   FutureOr<void> _onDocumentEditFormdocVersionChanged(
-      DocumentEditFormDocVersionChanged event,
+      DocumentEditFormDocVersionVersionChanged event,
       Emitter<DocumentEditFormState> emit) {
     emit(state.copyWith(
-      document: () => state.document.copyWith(docvers: event.docVersion),
+      docVersion: () => state.docVersion.copyWith(version: event.docVersion),
     ));
   }
 
@@ -133,6 +141,30 @@ class DocumentEditFormBloc
       Emitter<DocumentEditFormState> emit) {
     emit(state.copyWith(
       document: () => state.document.copyWith(documentOwner: event.docOwner),
+    ));
+  }
+
+  FutureOr<void> onDocumentEditFormDocVersionCreateDateChanged(DocumentEditFormDocVersionCreateDateChanged event, Emitter<DocumentEditFormState> emit) {
+        emit(state.copyWith(
+      docVersion: () => state.docVersion.copyWith(createDate: event.createDate),
+    ));
+  }
+
+  FutureOr<void> _onDocumentEditFormDocVersionInfoChanged(DocumentEditFormDocVersionInfoChanged event, Emitter<DocumentEditFormState> emit) {
+            emit(state.copyWith(
+      docVersion: () => state.docVersion.copyWith(info: event.docVersionInfo),
+    ));
+  }
+
+  FutureOr<void> _onDocumentEditFormDocVersionParentChanged(DocumentEditFormDocVersionParentChanged event, Emitter<DocumentEditFormState> emit) {
+                emit(state.copyWith(
+      docVersion: () => state.docVersion.copyWith(parentVersion: event.parentDocVersion),
+    ));
+  }
+
+  FutureOr<void> _onDocumentEditFormDocVersionDocNameChanged(DocumentEditFormDocVersionDocNameChanged event, Emitter<DocumentEditFormState> emit) {
+                    emit(state.copyWith(
+      docVersion: () => state.docVersion.copyWith(name: event.docVersionDocName),
     ));
   }
 }
