@@ -30,13 +30,18 @@ class DocumentEditFormBloc
         _onDocumentEditFormDocVersionPathChanged);
     on<DocumentEditFormDocCreateDateChanged>(
         _onDocumentEditFormDocCreateDateChanged);
-    on<DocumentEditFormDocVersionVersionChanged>(_onDocumentEditFormdocVersionChanged);
-    on<DocumentEditFormDocVersionCreateDateChanged>(onDocumentEditFormDocVersionCreateDateChanged);
+    on<DocumentEditFormDocVersionVersionChanged>(
+        _onDocumentEditFormdocVersionChanged);
+    on<DocumentEditFormDocVersionCreateDateChanged>(
+        onDocumentEditFormDocVersionCreateDateChanged);
     on<DocumentEditFormDocParentNameChanged>(
         _onDocumentEditFormDocParentNameChanged);
-    on<DocumentEditFormDocVersionInfoChanged>(_onDocumentEditFormDocVersionInfoChanged);
-    on<DocumentEditFormDocVersionParentChanged>(_onDocumentEditFormDocVersionParentChanged);
-    on<DocumentEditFormDocVersionDocNameChanged>(_onDocumentEditFormDocVersionDocNameChanged);
+    on<DocumentEditFormDocVersionInfoChanged>(
+        _onDocumentEditFormDocVersionInfoChanged);
+    on<DocumentEditFormDocVersionParentChanged>(
+        _onDocumentEditFormDocVersionParentChanged);
+    on<DocumentEditFormDocVersionDocNameChanged>(
+        _onDocumentEditFormDocVersionDocNameChanged);
     on<DocumentEditFormDocOwnerChanged>(_onDocumentEditFormDocOwnerChanged);
     on<DocumentEditFormInit>(_onDocumentEditFormInit);
   }
@@ -45,9 +50,9 @@ class DocumentEditFormBloc
 
   FutureOr<void> _onDocumentEditFormIsDocExist(DocumentEditFormIsDocExist event,
       Emitter<DocumentEditFormState> emit) async {
-       emit(state.copyWith(
-        status: () => DocumentEditFormStatus.sending,
-      ));  
+    emit(state.copyWith(
+      status: () => DocumentEditFormStatus.sending,
+    ));
     if (await _dataRepository.checkDocumentExist(event.docName)) {
       emit(state.copyWith(
         status: () => DocumentEditFormStatus.documentVersionAdd,
@@ -79,7 +84,6 @@ class DocumentEditFormBloc
   FutureOr<void> _onDocumentEditFormAddDocVersion(
       DocumentEditFormAddDocVersion event,
       Emitter<DocumentEditFormState> emit) async {
-        
     await _dataRepository.addDocumentVersion(state.docVersion);
   }
 
@@ -129,11 +133,17 @@ class DocumentEditFormBloc
 
   FutureOr<void> _onDocumentEditFormDocParentNameChanged(
       DocumentEditFormDocParentNameChanged event,
-      Emitter<DocumentEditFormState> emit) {
+      Emitter<DocumentEditFormState> emit) async {
+    List<Document> filteredByNameDocuments = await _dataRepository.getDocuments(
+        byNameContainsString: event.docParentName);
+    List<String> docParentNameOptionsNewValue = [];
+    for (var doc in filteredByNameDocuments) {
+      docParentNameOptionsNewValue.add(doc.name ?? '');
+    }
     emit(state.copyWith(
-      document: () =>
-          state.document.copyWith(parentDocumentName: event.docParentName),
-    ));
+        document: () =>
+            state.document.copyWith(parentDocumentName: event.docParentName),
+        docParentNameOptions: () => docParentNameOptionsNewValue));
   }
 
   FutureOr<void> _onDocumentEditFormDocOwnerChanged(
@@ -144,27 +154,37 @@ class DocumentEditFormBloc
     ));
   }
 
-  FutureOr<void> onDocumentEditFormDocVersionCreateDateChanged(DocumentEditFormDocVersionCreateDateChanged event, Emitter<DocumentEditFormState> emit) {
-        emit(state.copyWith(
+  FutureOr<void> onDocumentEditFormDocVersionCreateDateChanged(
+      DocumentEditFormDocVersionCreateDateChanged event,
+      Emitter<DocumentEditFormState> emit) {
+    emit(state.copyWith(
       docVersion: () => state.docVersion.copyWith(createDate: event.createDate),
     ));
   }
 
-  FutureOr<void> _onDocumentEditFormDocVersionInfoChanged(DocumentEditFormDocVersionInfoChanged event, Emitter<DocumentEditFormState> emit) {
-            emit(state.copyWith(
+  FutureOr<void> _onDocumentEditFormDocVersionInfoChanged(
+      DocumentEditFormDocVersionInfoChanged event,
+      Emitter<DocumentEditFormState> emit) {
+    emit(state.copyWith(
       docVersion: () => state.docVersion.copyWith(info: event.docVersionInfo),
     ));
   }
 
-  FutureOr<void> _onDocumentEditFormDocVersionParentChanged(DocumentEditFormDocVersionParentChanged event, Emitter<DocumentEditFormState> emit) {
-                emit(state.copyWith(
-      docVersion: () => state.docVersion.copyWith(parentVersion: event.parentDocVersion),
+  FutureOr<void> _onDocumentEditFormDocVersionParentChanged(
+      DocumentEditFormDocVersionParentChanged event,
+      Emitter<DocumentEditFormState> emit) {
+    emit(state.copyWith(
+      docVersion: () =>
+          state.docVersion.copyWith(parentVersion: event.parentDocVersion),
     ));
   }
 
-  FutureOr<void> _onDocumentEditFormDocVersionDocNameChanged(DocumentEditFormDocVersionDocNameChanged event, Emitter<DocumentEditFormState> emit) {
-                    emit(state.copyWith(
-      docVersion: () => state.docVersion.copyWith(name: event.docVersionDocName),
+  FutureOr<void> _onDocumentEditFormDocVersionDocNameChanged(
+      DocumentEditFormDocVersionDocNameChanged event,
+      Emitter<DocumentEditFormState> emit) {
+    emit(state.copyWith(
+      docVersion: () =>
+          state.docVersion.copyWith(name: event.docVersionDocName),
     ));
   }
 }

@@ -1,4 +1,12 @@
 {
     "cmake.sourceDirectory": "${workspaceFolder}/linux",
-    "sqltools.useNodeRuntime": true
+    "sqltools.useNodeRuntime": true,
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "driver": "SQLite",
+            "name": "dbSqlite",
+            "database": "C:\\VS projects\\Flutter\\DBs\\SQlite\\docDB\\doc_dbDatabase.db"
+        }
+    ]
 }

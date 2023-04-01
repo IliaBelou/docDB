@@ -29,10 +29,12 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget._files[0].name);
     _fileController = TextEditingController(text: widget._files[0].path);
-    widget._files[0].lastModified().then((value) => (lastEdit = DateFormat(dateAndTimeFormat).format(value)));
+    widget._files[0].lastModified().then(
+        (value) => (lastEdit = DateFormat(dateAndTimeFormat).format(value)));
     _inheritsFromController = TextEditingController(text: 'Наследует от');
     _versionController = TextEditingController(text: 'версия');
-    _docCreateTimeController = TextEditingController(text: DateFormat(dateAndTimeFormat).format(DateTime.now()));
+    _docCreateTimeController = TextEditingController(
+        text: DateFormat(dateAndTimeFormat).format(DateTime.now()));
   }
 
   @override
@@ -54,7 +56,8 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
         ..add(DocumentEditFormIsDocExist(widget._files[0].name))
         ..add(DocumentEditFormDocNameChanged(widget._files[0].name))
         ..add(DocumentEditFormDocVersionDocNameChanged(widget._files[0].name))
-        ..add(DocumentEditFormDocCreateDateChanged(_docCreateTimeController.text))
+        ..add(
+            DocumentEditFormDocCreateDateChanged(_docCreateTimeController.text))
         ..add(DocumentEditFormDocVersionCreateDateChanged(lastEdit))
         ..add(DocumentEditFormDocOwnerChanged(
             (context.read<LoginBloc>().state.employee.name ?? ''))),
@@ -64,12 +67,14 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
             return AddDocumentForm(
                 nameController: _nameController,
                 lastModifiedController: _docCreateTimeController,
-                inheritsFromController: _inheritsFromController
-                );
+                inheritsFromController: _inheritsFromController);
           } else if (state.status ==
               DocumentEditFormStatus.documentVersionAdd) {
-                context.read<DocumentEditFormBloc>().add(DocumentEditFormDocVersionCreateDateChanged(lastEdit));
-              return AddDocumentVersionForm(path: widget._files[0].path ,  lastModified: lastEdit );
+            context
+                .read<DocumentEditFormBloc>()
+                .add(DocumentEditFormDocVersionCreateDateChanged(lastEdit));
+            return AddDocumentVersionForm(
+                path: widget._files[0].path, lastModified: lastEdit);
           } else if (state.status == DocumentEditFormStatus.sending) {
             return const Center(child: CircularProgressIndicator());
           } else if (state.status == DocumentEditFormStatus.failure) {
@@ -99,51 +104,101 @@ class AddDocumentForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Добавить документ'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Имя документа'),
-            onChanged: (docName) => context
-                .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocNameChanged(docName)),
+    return BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
+      builder: (context, state) {
+        return AlertDialog(
+          title: const Text('Добавить документ'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(labelText: 'Имя документа'),
+                onChanged: (docName) => context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormDocNameChanged(docName)),
+              ),
+              TextField(
+                controller: _lastModifiedController,
+                decoration:
+                    const InputDecoration(labelText: 'Дата регистрации'),
+                onChanged: (docCreateDate) => context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormDocCreateDateChanged(docCreateDate)),
+              ),
+              Autocomplete<String>(
+                onSelected: (docParentName) => context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormDocParentNameChanged(docParentName)),
+                optionsBuilder: (TextEditingValue textEditingValue) {
+                  context.read<DocumentEditFormBloc>().add(
+                      DocumentEditFormDocParentNameChanged(
+                          textEditingValue.text));
+                  if (textEditingValue.text == '') {
+                    return const Iterable<String>.empty();
+                  }
+                  return state.docParentNameOptions;
+                },
+                optionsViewBuilder: (BuildContext context,
+                    AutocompleteOnSelected<String> onSelected,
+                    Iterable<String> options) {
+                  return Align(
+                    alignment: Alignment.topLeft,
+                    child: Material(
+                      elevation: 4.0,
+                      child: SizedBox(
+                        height: 200.0,
+                        width: 300.0,
+                        child: ListView(
+                          padding: EdgeInsets.zero,
+                          children: ListTile.divideTiles(
+                            context: context,
+                            tiles: state.docParentNameOptions
+                                .map((option) => ListTile(
+                                      title: Text(option),
+                                      onTap: () {
+                                        onSelected(option);
+                                      },
+                                    )),
+                          ).toList(),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                fieldViewBuilder: (BuildContext context,
+                    TextEditingController textEditingController,
+                    FocusNode focusNode,
+                    VoidCallback onFieldSubmitted) {
+                  return TextFormField(
+                    controller: textEditingController,
+                    focusNode: focusNode,
+                    onFieldSubmitted: (_) => onFieldSubmitted(),
+                    decoration:
+                        const InputDecoration(labelText: 'Наследует документ'),
+                  );
+                },
+              )
+            ],
           ),
-          TextField(
-            controller: _lastModifiedController,
-            decoration:
-                const InputDecoration(labelText: 'Дата регистрации'),
-            onChanged: (docCreateDate) => context
-                .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocCreateDateChanged(docCreateDate)),
-          ),
-          TextField(
-            controller: _inheritsFromController,
-            decoration: const InputDecoration(labelText: 'Наследует документ'),
-            onChanged: (docParentName) => context
-                .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocParentNameChanged(docParentName)),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          child: const Text('Отмена'),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        TextButton(
-          child: const Text('Сохранить'),
-          onPressed: () {
-            // Действия при сохранении данных
-            context
-                .read<DocumentEditFormBloc>()
-                .add(const DocumentEditFormAddDoc());
-            // Navigator.of(context).pop();
-          },
-        ),
-      ],
+          actions: [
+            TextButton(
+              child: const Text('Отмена'),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            TextButton(
+              child: const Text('Сохранить'),
+              onPressed: () {
+                // Действия при сохранении данных
+                context
+                    .read<DocumentEditFormBloc>()
+                    .add(const DocumentEditFormAddDoc());
+                // Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -153,9 +208,9 @@ class AddDocumentVersionForm extends StatelessWidget {
     super.key,
     required String path,
     required String lastModified,
-  })  :  _path = path,
+  })  : _path = path,
         _lastModifiedController = TextEditingController(text: lastModified);
-        
+
   final String _path;
   TextEditingController? _infoController;
   final TextEditingController _lastModifiedController;
@@ -172,18 +227,20 @@ class AddDocumentVersionForm extends StatelessWidget {
           TextField(
             controller: _lastModifiedController,
             readOnly: true,
-            decoration:
-                const InputDecoration(labelText: 'Версия документа от'),
+            decoration: const InputDecoration(labelText: 'Версия документа от'),
             onChanged: (docCreateDate) => context
                 .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocVersionCreateDateChanged(docCreateDate)),
+                .add(
+                    DocumentEditFormDocVersionCreateDateChanged(docCreateDate)),
           ),
           TextField(
             controller: _inheritsFromController,
-            decoration: const InputDecoration(labelText: 'Наследует версию документ'),
+            decoration:
+                const InputDecoration(labelText: 'Наследует версию документ'),
             onChanged: (docVersionParentName) => context
                 .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocVersionParentChanged(docVersionParentName)),
+                .add(DocumentEditFormDocVersionParentChanged(
+                    docVersionParentName)),
           ),
           TextField(
             controller: _versionController,
@@ -203,13 +260,17 @@ class AddDocumentVersionForm extends StatelessWidget {
       ),
       actions: [
         TextButton(
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        TextButton(
           child: const Text('Сохранить'),
           onPressed: () {
             // Действия при сохранении данных
             context
                 .read<DocumentEditFormBloc>()
                 .add(DocumentEditFormAddDocVersion(_path));
-             Navigator.of(context).pop();
+            Navigator.of(context).pop();
           },
         ),
       ],
