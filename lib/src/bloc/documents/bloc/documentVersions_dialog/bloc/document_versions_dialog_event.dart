@@ -1,0 +1,15 @@
+part of 'document_versions_dialog_bloc.dart';
+
+abstract class DocumentVersionDialogEvent extends Equatable {
+  const DocumentVersionDialogEvent();
+
+  @override
+  List<Object> get props => [];
+}
+
+class DocumentVersionDialogGetDocumentVersions
+    extends DocumentVersionDialogEvent {
+  const DocumentVersionDialogGetDocumentVersions(this.docName);
+
+  final String docName;
+}

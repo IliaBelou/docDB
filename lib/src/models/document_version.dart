@@ -2,25 +2,25 @@ import 'package:equatable/equatable.dart';
 // Модель для документа
 //использование final для полей  и const конструкторов делает класс immutable(неизменяемым)
 class DocumentVersion extends Equatable {
-  final int _docversId;
-  final String _createDate;
-  final String _name ;
-  final String _version;
-  final int _approvedFlag;
-  final String _approvedEmployeeName;
-  final String _path;
-  final String _parentVersion;
-  final String _info;
+  final int? _docversId;
+  final String? _createDate;
+  final String? _name ;
+  final String? _version;
+  final int? _approvedFlag;
+  final String? _approvedEmployeeName;
+  final String? _path;
+  final String? _parentVersion;
+  final String? _info;
 
-  int get docversId => _docversId;
-  String get createDate => _createDate;
-  String get name => _name;
-  String get version => _version;
-  int get approvedFlag => _approvedFlag;
-  String get approvedEmployeeName => _approvedEmployeeName;
-  String get path => _path;
-  String get parentVersion => _parentVersion;
-  String get info => _info;
+  int? get docversId => _docversId;
+  String? get createDate => _createDate;
+  String? get name => _name;
+  String? get version => _version;
+  int? get approvedFlag => _approvedFlag;
+  String? get approvedEmployeeName => _approvedEmployeeName;
+  String? get path => _path;
+  String? get parentVersion => _parentVersion;
+  String? get info => _info;
 
 
   const DocumentVersion(this._docversId, 
@@ -36,10 +36,10 @@ class DocumentVersion extends Equatable {
    factory DocumentVersion.fromMap(Map<String, dynamic> map) {
     return DocumentVersion(map['docvers_id'], 
     map['create_date'], 
-    map['document_id'], 
+    map['document_name'], 
     map['version'],
     map['approved_flag'],
-    map['approved_employee_id'],
+    map['approved_employee_name'],
     map['path'],
     map['parent_docvers'],
     map['info']);
@@ -70,6 +70,6 @@ class DocumentVersion extends Equatable {
   }
 
   @override
-  List<Object> get props => [_docversId, _createDate,_name, _version,_approvedFlag,_approvedEmployeeName,_path,_parentVersion,_info];
+  List<Object?> get props => [_docversId, _createDate,_name, _version,_approvedFlag,_approvedEmployeeName,_path,_parentVersion,_info];
 
 }

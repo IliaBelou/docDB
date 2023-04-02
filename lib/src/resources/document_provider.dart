@@ -5,33 +5,28 @@ import '/src/global.dart';
 import 'package:intl/src/intl/date_format.dart';
 
 class DocumentProvider {
-
   // Получить документы из базы
-  Future<List<Document>> getDocuments( 
+  Future<List<Document>> getDocuments(
       {String? byNameContainsString = '',
-      DateTime? byDateAfter  ,
+      DateTime? byDateAfter,
       DateTime? byDateBefore,
       int? maxDocsInRequest}) async {
     try {
       int maxDocsInRequestQuery = maxDocsInRequest ?? 30;
-      String byDateAfterString = DateFormat(dateAndTimeFormat).format(byDateAfter ?? DateTime(2023,1,1,1,1));
-      String byDateBeforeString = DateFormat(dateAndTimeFormat).format(byDateBefore ??  DateTime.now());
+      String byDateAfterString = DateFormat(dateAndTimeFormat)
+          .format(byDateAfter ?? DateTime(2023, 1, 1, 1, 1));
+      String byDateBeforeString =
+          DateFormat(dateAndTimeFormat).format(byDateBefore ?? DateTime.now());
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(pathToDb);
-      String whereQuery = ''' where document.name like '$byNameContainsString%'  
-      AND document.create_date >= date('$byDateAfterString')
-      AND document.create_date < date('$byDateBeforeString')
+      String whereQuery =
+          ''' where document_model.name like '$byNameContainsString%'  
+      AND document_model.create_date >= DATETIME('$byDateAfterString')
+      AND document_model.create_date < DATETIME('$byDateBeforeString')
       Limit $maxDocsInRequestQuery
       ''';
-      String rawQuery = '''SELECT document.document_id,
-                document.name,
-                document.create_date,
-                employee.Employee_name,
-                docvers.version,
-                document.parent_document_name
-              FROM document
-                  left join employee ON document.employee_id = employee.employee_id
-                  left join docvers on document.docvers_id = docvers.docvers_id
+      String rawQuery = '''SELECT *
+              FROM document_model
               $whereQuery ''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
@@ -83,6 +78,40 @@ class DocumentProvider {
     }
   }
 
+  // Получить версии документа
+  Future<List<DocumentVersion>> getDocumentVersions(String documentName,
+      {String? byNameContainsString = '',
+      int? maxDocsInRequest,
+      bool? getLatestByDate}) async {
+    try {
+      int maxDocsInRequestQuery = maxDocsInRequest ?? 30;
+      String whereQuery = ''' 
+      where document_name =  '$documentName'
+      AND version like '$byNameContainsString%' ''';
+      if (getLatestByDate == true) {
+        whereQuery = '$whereQuery AND create_date = (Select MAX(create_date) from docvers_model';
+      }
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(pathToDb);
+
+      var rawQuery = '''
+          Select * 
+          From docvers_model
+          $whereQuery
+          Limit $maxDocsInRequestQuery
+        ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return List.generate(maps.length, (i) {
+        return DocumentVersion.fromMap(maps[i]);
+      });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
   // Получить последнюю версию документа
   Future<DocumentVersion> getDocumentLatestVersion(String documentName) async {
     try {
@@ -126,8 +155,9 @@ Values (
     }
   }
 
-  Future<void> addDocumentVersion(DocumentVersion documentVersion) async {
+  Future<void> addDocumentVersion(DocumentVersion documentVersion, Future<String> pathToFile) async {
     try {
+      String pathToFileStr = await pathToFile;
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(pathToDb);
 
@@ -146,7 +176,7 @@ Values (
           '${documentVersion.version}',
            ${documentVersion.approvedFlag},
             (SELECT employee_id FROM employee Where Employee_name = '${documentVersion.approvedEmployeeName}') ,
-             '${documentVersion.path}',
+             '$pathToFileStr',
              (SELECT parent_docvers_id FROM docvers Where version = '${documentVersion.parentVersion}') ,
              '${documentVersion.info}')''';
       final List<Map<String, dynamic>> maps =

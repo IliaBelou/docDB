@@ -21,6 +21,7 @@ dependencies:
   rxdart: ^0.27.7
   simple_sidebar: ^0.0.7
   sqflite_common_ffi: ^2.2.1+1
+  url_launcher: ^6.1.10
 
 dev_dependencies:
   flutter_test:

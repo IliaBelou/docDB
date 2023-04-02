@@ -1,31 +1,43 @@
 part of 'document_table_bloc.dart';
 
-
+// Класс состояния в архитектуре Flutter Bloc
 enum DocumentTableStatus { initial, loading, success, failure }
 
 class DocumentTableState extends Equatable {
+  //Конструктор 
   const DocumentTableState({
     this.status = DocumentTableStatus.initial,
     this.documents = const [],
-    // this.filter = DocumentTableFilter.all,
     this.lastDeletedDocument, 
     this.documentsSelected = const [],
+    this.documentsVersionOfSelectedDoc = const [],
   });
 
   // Какие параметры хранит состояние
   final DocumentTableStatus status;
   final List<Document> documents;
-  // final DocumentTableFilter filter;
   final Document? lastDeletedDocument;
   final List<Document> documentsSelected;
+  final List<DocumentVersion> documentsVersionOfSelectedDoc; 
 
+//////////////////////////////////////////////CopyWith//////////////////////////////////////////////////////////
+// Q: Зачем нужен метод CopyWith?
+// A: Метод позволяет создать копию объекта DocumentTableState с возможностью изменения только нужных полей, не трогая значения остальных полей.
+//    Т.е. мы избавляем от необходимости вручную создавать новый класс, и копировать туда старые значения полей, которые мы не меняем.
 
-  // Iterable<Document> get filteredTodos => filter.applyAll(Document);
+// Q: Почему функция принимает в качестве аргументов функцию  - DocumentTableStatus Function()? status, что значит знак вопроса и скобки {} 
+// A: Параметры заклюенные в {} являются необязательными, знак вопроса означает, что значение параметра может принимать NULL.
+//  DocumentTableStatus Function()? status и List<Document> Function()? documents являются необязательными параметрами, которые могут быть переданы методу. 
+//  Они принимают функции, которые возвращают новые значения для соответствующих полей объекта DocumentTableState.
 
-// Метод позволяет создать копию объекта DocumentTableState с возможностью изменения некоторых полей.
-
-// DocumentTableStatus Function()? status и List<Document> Function()? documents являются необязательными параметрами, которые могут быть переданы методу. 
-// Они принимают функции, которые возвращают новые значения для соответствующих полей объекта DocumentTableState.
+// Q: Как выглядит вызов CopyWith  в таком виде?
+// A: 
+//  Испольвание copyWith в таком виде выглядит так:
+//  emit(state.copyWith(
+//           status:() => DocumentTableStatus.success,
+//           documents: () => documentsModel,
+//         ));
+// где () => DocumentTableStatus.success ананонимная функция, которая возвращает documentTableStatus.success
 
 // status() : this.status и documents() : this.documents - это условные операторы, которые проверяют, были ли переданы новые значения для 
 // соответствующих полей. Если было передано новое значение, то используется оно, иначе используется текущее значение поля.
@@ -52,6 +64,7 @@ class DocumentTableState extends Equatable {
     List<Document> Function()? documents,
     Document? Function()? lastDeletedDocument,
     List<Document> Function()? documentsSelected,
+    List<DocumentVersion> Function()? documentsVersionOfSelectedDoc,
   }) {
     return DocumentTableState(
       status: status != null ? status() : this.status,
@@ -59,15 +72,17 @@ class DocumentTableState extends Equatable {
       lastDeletedDocument:
           lastDeletedDocument != null ? lastDeletedDocument() : this.lastDeletedDocument,
       documentsSelected: documentsSelected != null ? documentsSelected() : this.documentsSelected,
+      documentsVersionOfSelectedDoc: documentsVersionOfSelectedDoc != null ? documentsVersionOfSelectedDoc() : this.documentsVersionOfSelectedDoc,
     );
   }
 
-  
+  // Код является реализацией метода props из класса Equatable, который используется для определения того, какие поля класса являются равными друг другу.
   @override
   List<Object?> get props => [
         status,
         documents,
         lastDeletedDocument,
         documentsSelected,
+        documentsVersionOfSelectedDoc,
       ];
 }

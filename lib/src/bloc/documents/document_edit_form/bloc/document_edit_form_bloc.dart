@@ -84,6 +84,7 @@ class DocumentEditFormBloc
   FutureOr<void> _onDocumentEditFormAddDocVersion(
       DocumentEditFormAddDocVersion event,
       Emitter<DocumentEditFormState> emit) async {
+        
     await _dataRepository.addDocumentVersion(state.docVersion);
   }
 
@@ -172,11 +173,19 @@ class DocumentEditFormBloc
 
   FutureOr<void> _onDocumentEditFormDocVersionParentChanged(
       DocumentEditFormDocVersionParentChanged event,
-      Emitter<DocumentEditFormState> emit) {
+      Emitter<DocumentEditFormState> emit) async {
+
+    List<DocumentVersion> filteredByDocVersion = await _dataRepository
+        .getDocumentVersions(state.document.name ?? '',byNameContainsString : event.parentDocVersion);
+
+    List<String> docVersionParentOptionsNewValue = [];
+    for (var docVersion in filteredByDocVersion) {
+      docVersionParentOptionsNewValue.add(docVersion.version ?? '');
+    }
     emit(state.copyWith(
-      docVersion: () =>
-          state.docVersion.copyWith(parentVersion: event.parentDocVersion),
-    ));
+        docVersion: () =>
+            state.docVersion.copyWith(parentVersion: event.parentDocVersion),
+        docVersionParentOptions: () => docVersionParentOptionsNewValue));
   }
 
   FutureOr<void> _onDocumentEditFormDocVersionDocNameChanged(

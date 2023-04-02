@@ -60,7 +60,8 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
             DocumentEditFormDocCreateDateChanged(_docCreateTimeController.text))
         ..add(DocumentEditFormDocVersionCreateDateChanged(lastEdit))
         ..add(DocumentEditFormDocOwnerChanged(
-            (context.read<LoginBloc>().state.employee.name ?? ''))),
+            (context.read<LoginBloc>().state.employee.name ?? '')))
+        ..add(DocumentEditFormDocVersionPathChanged(widget._files[0].path)),
       child: BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
         builder: (context, state) {
           if (state.status == DocumentEditFormStatus.documentAdd) {
@@ -219,61 +220,111 @@ class AddDocumentVersionForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Добавить версию документа'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _lastModifiedController,
-            readOnly: true,
-            decoration: const InputDecoration(labelText: 'Версия документа от'),
-            onChanged: (docCreateDate) => context
-                .read<DocumentEditFormBloc>()
-                .add(
-                    DocumentEditFormDocVersionCreateDateChanged(docCreateDate)),
+    return BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
+      builder: (context, state) {
+        return AlertDialog(
+          title: const Text('Добавить версию документа'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _lastModifiedController,
+                readOnly: true,
+                decoration:
+                    const InputDecoration(labelText: 'Версия документа от'),
+                onChanged: (docCreateDate) => context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormDocVersionCreateDateChanged(
+                        docCreateDate)),
+              ),
+              Autocomplete<String>(
+                onSelected: (docVersionParentName) => context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormDocVersionParentChanged(
+                        docVersionParentName)),
+                optionsBuilder: (TextEditingValue textEditingValue) {
+                  context.read<DocumentEditFormBloc>().add(
+                      DocumentEditFormDocVersionParentChanged(
+                          textEditingValue.text));
+                  if (textEditingValue.text == '') {
+                    return const Iterable<String>.empty();
+                  }
+                  return state.docVersionParentOptions;
+                },
+                optionsViewBuilder: (BuildContext context,
+                    AutocompleteOnSelected<String> onSelected,
+                    Iterable<String> options) {
+                  return Align(
+                    alignment: Alignment.topLeft,
+                    child: Material(
+                      elevation: 4.0,
+                      child: SizedBox(
+                        height: 200.0,
+                        width: 300.0,
+                        child: ListView(
+                          padding: EdgeInsets.zero,
+                          children: ListTile.divideTiles(
+                            context: context,
+                            tiles: state.docVersionParentOptions
+                                .map((option) => ListTile(
+                                      title: Text(option),
+                                      onTap: () {
+                                        onSelected(option);
+                                      },
+                                    )),
+                          ).toList(),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                fieldViewBuilder: (BuildContext context,
+                    TextEditingController textEditingController,
+                    FocusNode focusNode,
+                    VoidCallback onFieldSubmitted) {
+                  return TextFormField(
+                    controller: textEditingController,
+                    focusNode: focusNode,
+                    onFieldSubmitted: (_) => onFieldSubmitted(),
+                    decoration:
+                        const InputDecoration(labelText: 'Наследует версию документ'),
+                  );
+                },
+              ),
+              TextField(
+                controller: _versionController,
+                decoration: const InputDecoration(labelText: 'Версия'),
+                onChanged: (docVersion) => context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormDocVersionVersionChanged(docVersion)),
+              ),
+              TextField(
+                controller: _infoController,
+                decoration: const InputDecoration(labelText: 'Примечание'),
+                onChanged: (docVersioninfo) => context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormDocVersionInfoChanged(docVersioninfo)),
+              ),
+            ],
           ),
-          TextField(
-            controller: _inheritsFromController,
-            decoration:
-                const InputDecoration(labelText: 'Наследует версию документ'),
-            onChanged: (docVersionParentName) => context
-                .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocVersionParentChanged(
-                    docVersionParentName)),
-          ),
-          TextField(
-            controller: _versionController,
-            decoration: const InputDecoration(labelText: 'Версия'),
-            onChanged: (docVersion) => context
-                .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocVersionVersionChanged(docVersion)),
-          ),
-          TextField(
-            controller: _infoController,
-            decoration: const InputDecoration(labelText: 'Примечание'),
-            onChanged: (docVersioninfo) => context
-                .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormDocVersionInfoChanged(docVersioninfo)),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          child: const Text('Отмена'),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        TextButton(
-          child: const Text('Сохранить'),
-          onPressed: () {
-            // Действия при сохранении данных
-            context
-                .read<DocumentEditFormBloc>()
-                .add(DocumentEditFormAddDocVersion(_path));
-            Navigator.of(context).pop();
-          },
-        ),
-      ],
+          actions: [
+            TextButton(
+              child: const Text('Отмена'),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            TextButton(
+              child: const Text('Сохранить'),
+              onPressed: () {
+                // Действия при сохранении данных
+                context
+                    .read<DocumentEditFormBloc>()
+                    .add(DocumentEditFormAddDocVersion(_path));
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }

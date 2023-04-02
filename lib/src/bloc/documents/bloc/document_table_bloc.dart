@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:docdb/src/models/document.dart';
+import 'package:docdb/src/models/document_version.dart';
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
 
@@ -19,6 +20,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     on<DocumentTableDeleted>(_onDocumentDeleted);
     on<DocumentTableDocSelected>(_onDocumentTableDocSelected);
     on<DocumentTableDocUnSelected>(_onDocumentTableDocUnSelected);
+    on<DocumentTableGetDocumentVersions>(_onDocumentTableGetDocumentVersions);
   }
 
   final Repository _dataRepository;
@@ -52,6 +54,11 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         docs.remove(event.doc);
       emit(state.copyWith(documentsSelected: () => docs));
     }
+  }
+
+  FutureOr<void> _onDocumentTableGetDocumentVersions(DocumentTableGetDocumentVersions event, Emitter<DocumentTableState> emit) async {
+    List<DocumentVersion> documentVesions = await _dataRepository.getDocumentVersions(event.docName);
+    emit(state.copyWith(documentsVersionOfSelectedDoc:  () => documentVesions));
   }
 }
 

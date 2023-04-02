@@ -16,7 +16,8 @@ class DocumentEditFormState extends Equatable {
     this.status = DocumentEditFormStatus.initial,
     this.document = const Document(documentId: 0,name: '',createDate: '',documentOwner: '',docvers: '',parentDocumentName: ''),
     this.docVersion = const DocumentVersion(0, "_createDate", "name", "_version", 0, "_approvedEmployeeId", "_path", '', "_info"),
-    this.docParentNameOptions = const []
+    this.docParentNameOptions = const [],
+    this.docVersionParentOptions = const [],
   });
 
   // Какие параметры хранит состояние
@@ -24,6 +25,7 @@ class DocumentEditFormState extends Equatable {
   final Document document;
   final DocumentVersion docVersion;
   final List<String> docParentNameOptions;
+  final List<String> docVersionParentOptions;
  
 
   DocumentEditFormState copyWith({
@@ -31,12 +33,14 @@ class DocumentEditFormState extends Equatable {
     Document Function()? document,
     DocumentVersion Function()? docVersion,
     List<String> Function()? docParentNameOptions,
+    List<String> Function()? docVersionParentOptions,
   }) {
     return DocumentEditFormState(
       status: status != null ? status() : this.status,
       document: document != null ? document() : this.document,
       docVersion: docVersion != null ? docVersion() : this.docVersion,
-      docParentNameOptions: docParentNameOptions != null ? docParentNameOptions() : this.docParentNameOptions
+      docParentNameOptions: docParentNameOptions != null ? docParentNameOptions() : this.docParentNameOptions,
+      docVersionParentOptions: docVersionParentOptions != null ? docVersionParentOptions() : this.docVersionParentOptions
     );
   }
 
@@ -44,6 +48,8 @@ class DocumentEditFormState extends Equatable {
   List<Object?> get props => [
         status,
         document,
-        docVersion
+        docVersion,
+        docParentNameOptions,
+        docVersionParentOptions
       ];
 }

@@ -1,0 +1,38 @@
+
+import 'dart:io';
+
+class FileRepository {
+
+  const FileRepository({required this.pathToRepository});
+  final String pathToRepository;
+  
+  Future<String> addFile(String? pathToFile, String? version) async {
+    if ((pathToFile == null) | (version == null)) {
+      return 'path or version not provided';
+    }
+    // Получаем имя файла с расширением из полного пути к файлу.
+    final fileNameWithExtension = (pathToFile ?? '').split(r'\').last;
+
+    // Получаем имя файла без расширения.
+    final fileName = fileNameWithExtension.split('.').first;
+
+    // Проверяем, есть ли папка с именем как fileName в директории pathToRepository.
+    final directory = Directory('$pathToRepository${fileNameWithExtension.replaceFirstMapped('.', (match) => '_')}');
+    if (!await directory.exists()) {
+      // Если папки не существует, создаем ее.
+      await directory.create(recursive: true);
+    }
+
+    // Копируем файл в папку и переименовываем как fileName + version.
+    final newFileName = '$fileName$version.${fileNameWithExtension.split('.').last}';
+    final newPathToFile = '${directory.path}\\$newFileName';
+    await File(pathToFile ?? '').copy(newPathToFile);
+
+    // Возвращаем новое имя файла.
+    return newPathToFile.replaceFirst(pathToRepository, '');
+  }
+
+  String getFileRepoPath() {
+    return pathToRepository;
+  }
+}

@@ -4,13 +4,17 @@ import '/src/models/document_version.dart';
 import '/src/resources/document_provider.dart';
 import '/src/models/employee.dart';
 import '/src/resources/employee_provider.dart';
+import '/src/resources/files_repository.dart';
+import '/src/global.dart';
 
 class Repository {
   // Репозиторий обьединяет провайдеры данных. Также здесь пишем логику фильтрации/сортировки данных перед передачей в блок бизнес-логики (blocs).
   //Document
   final documentProvider = DocumentProvider();
+  final _filesRepository = const FileRepository(pathToRepository: fileFolder);
 
   Future<List<Document>> getAllDocuments() => documentProvider.getDocuments();
+
   Future<List<Document>> getDocuments(
           {String? byNameContainsString,
           DateTime? byDateAfter,
@@ -21,16 +25,41 @@ class Repository {
           byDateAfter: byDateAfter,
           byDateBefore: byDateAfter,
           maxDocsInRequest: maxDocsInRequest);
+          
   Future<bool> checkDocumentExist(String documentName) =>
       documentProvider.checkDocumentExist(documentName);
+
   Future<Document> getDocument(String documentName) =>
       documentProvider.getDocument(documentName);
-  Future<DocumentVersion> getDocumentLatestVersion(String documentName) =>
-      documentProvider.getDocumentLatestVersion(documentName);
+
   Future<void> addDocument(Document document) =>
       documentProvider.addDocument(document);
+  //DocumentVersion
   Future<void> addDocumentVersion(DocumentVersion documentVersion) =>
-      documentProvider.addDocumentVersion(documentVersion);
+      documentProvider.addDocumentVersion(
+          documentVersion,
+          _filesRepository.addFile(
+              documentVersion.path, documentVersion.version));
+
+  Future<List<DocumentVersion>> getDocumentVersions(String documentName,
+      {String? byNameContainsString = '',
+      int? maxDocsInRequest,
+      bool? getLatestByDate}) async {
+    List<DocumentVersion> listWithoutBaseRepoPath =
+        await documentProvider.getDocumentVersions(documentName,
+            byNameContainsString: byNameContainsString,
+            maxDocsInRequest: maxDocsInRequest,
+            getLatestByDate: getLatestByDate);
+
+    for (var i = 0; i < listWithoutBaseRepoPath.length; i++) {
+      var element = listWithoutBaseRepoPath[i];
+      DocumentVersion newElement = element.copyWith(
+          path: "${_filesRepository.getFileRepoPath()}${element.path}");
+      listWithoutBaseRepoPath[i] = newElement;
+    }
+    return listWithoutBaseRepoPath;
+  }
+
   //Employee
   final employeeProvider = EmployeeProvider();
 
@@ -39,4 +68,6 @@ class Repository {
   Future<List<Employee>> setEmployeePasswordHash(
           String employeeName, String passwordHash) =>
       employeeProvider.setPasswordHashByName(employeeName, passwordHash);
+  //File Repository
+  String getFileRepoPath() => _filesRepository.getFileRepoPath();
 }

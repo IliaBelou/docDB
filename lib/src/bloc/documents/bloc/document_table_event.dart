@@ -33,5 +33,12 @@ class DocumentTableDeleted extends DocumentTableEvent {
   List<Object> get props => [document];
 }
 
+class DocumentTableGetDocumentVersions extends DocumentTableEvent {
+  const DocumentTableGetDocumentVersions(this.docName);
+
+  final String docName;
+}
+
+
 
 
