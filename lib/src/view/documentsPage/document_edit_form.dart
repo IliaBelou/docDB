@@ -30,11 +30,11 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
     _nameController = TextEditingController(text: widget._files[0].name);
     _fileController = TextEditingController(text: widget._files[0].path);
     widget._files[0].lastModified().then(
-        (value) => (lastEdit = DateFormat(dateAndTimeFormat).format(value)));
+        (value) => (lastEdit = DateFormat(config.dateAndTimeFormat).format(value)));
     _inheritsFromController = TextEditingController(text: 'Наследует от');
     _versionController = TextEditingController(text: 'версия');
     _docCreateTimeController = TextEditingController(
-        text: DateFormat(dateAndTimeFormat).format(DateTime.now()));
+        text: DateFormat(config.dateAndTimeFormat).format(DateTime.now()));
   }
 
   @override

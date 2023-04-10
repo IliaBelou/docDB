@@ -13,12 +13,12 @@ class DocumentProvider {
       int? maxDocsInRequest}) async {
     try {
       int maxDocsInRequestQuery = maxDocsInRequest ?? 30;
-      String byDateAfterString = DateFormat(dateAndTimeFormat)
+      String byDateAfterString = DateFormat(config.dateAndTimeFormat)
           .format(byDateAfter ?? DateTime(2023, 1, 1, 1, 1));
       String byDateBeforeString =
-          DateFormat(dateAndTimeFormat).format(byDateBefore ?? DateTime.now());
+          DateFormat(config.dateAndTimeFormat).format(byDateBefore ?? DateTime.now());
       var databaseFactory = databaseFactoryFfi;
-      var db = await databaseFactory.openDatabase(pathToDb);
+      var db = await databaseFactory.openDatabase(config.pathToDb);
       String whereQuery =
           ''' where document_model.name like '$byNameContainsString%'  
       AND document_model.create_date >= DATETIME('$byDateAfterString')
@@ -44,7 +44,7 @@ class DocumentProvider {
   Future<bool> checkDocumentExist(String documentName) async {
     try {
       var databaseFactory = databaseFactoryFfi;
-      var db = await databaseFactory.openDatabase(pathToDb);
+      var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery =
           'SELECT EXISTS(SELECT * FROM document d  WHERE name = \'$documentName\') As value  ';
@@ -62,7 +62,7 @@ class DocumentProvider {
   Future<Document> getDocument(String documentName) async {
     try {
       var databaseFactory = databaseFactoryFfi;
-      var db = await databaseFactory.openDatabase(pathToDb);
+      var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery =
           'SELECT document.document_id,document.name,document.create_date,employee.Employee_name , docvers.version, document.parent_document_id from document left join employee ON  document.employee_id = employee.employee_id left join docvers on document.docvers_id = docvers.docvers_id Where WHERE name = \'$documentName\'  ';
@@ -92,7 +92,7 @@ class DocumentProvider {
         whereQuery = '$whereQuery AND create_date = (Select MAX(create_date) from docvers_model';
       }
       var databaseFactory = databaseFactoryFfi;
-      var db = await databaseFactory.openDatabase(pathToDb);
+      var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery = '''
           Select * 
@@ -116,7 +116,7 @@ class DocumentProvider {
   Future<DocumentVersion> getDocumentLatestVersion(String documentName) async {
     try {
       var databaseFactory = databaseFactoryFfi;
-      var db = await databaseFactory.openDatabase(pathToDb);
+      var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery =
           'SELECT d.docvers_id ,d.create_date ,d2.name ,d.version ,d.approved_flag ,d.approved_emloyee_id ,d."path" ,d.parent_docvers_id ,d.info from docvers d Left join document d2 On d.document_id = d2.document_id WHERE  d2.name = \'$documentName\'';
@@ -136,7 +136,7 @@ class DocumentProvider {
   Future<void> addDocument(Document document) async {
     try {
       var databaseFactory = databaseFactoryFfi;
-      var db = await databaseFactory.openDatabase(pathToDb);
+      var db = await databaseFactory.openDatabase(config.pathToDb);
       var rawQuery = '''INSERT into document (
         name,
         create_date,
@@ -159,7 +159,7 @@ Values (
     try {
       String pathToFileStr = await pathToFile;
       var databaseFactory = databaseFactoryFfi;
-      var db = await databaseFactory.openDatabase(pathToDb);
+      var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery = '''INSERT into docvers (
         create_date,

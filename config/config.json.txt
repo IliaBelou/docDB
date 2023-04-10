@@ -1,0 +1,10 @@
+{
+  "projectName": "ИСБУ-23900",
+  "pathToDb": "C:\\VS projects\\Flutter\\DBs\\SQlite\\docDB\\doc_dbDatabase.db",
+  "pathToDb1": "C:\\VS projects\\Flutter\\DBs\\SQlite\\docDB\\doc_dbDatabase.db",
+  "projectName1": "ИСБУ-23900",
+  "pathToDb2": "C:\\VS projects\\Flutter\\DBs\\SQlite\\docDB\\doc_dbDatabase.db",
+  "projectName2": "ИСБУ-НК",
+  "dateAndTimeFormat": "yyyy-MM-dd HH:mm:ss",
+  "fileFolder": "C:\\VS projects\\Flutter\\DocDB\\files\\" 
+}

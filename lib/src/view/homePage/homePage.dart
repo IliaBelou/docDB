@@ -86,7 +86,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   unselectedTextColor: Colors.grey,
                   selectedIconColor: Colors.white,
                   unselectedIconColor: Colors.grey),
-              titleText: projectName,
+              titleText: config.projectName,
               titleImage: const Icon(Icons.public),
               initialExpanded: false,
               sidebarItems: widget.sidebarItems,

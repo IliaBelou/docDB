@@ -66,16 +66,16 @@ class _ProjectDropDownMenuState extends State<ProjectDropDownMenu> {
                   this.value = value,
                   if (value == "ИСБУ-23900")
                     {
-                      pathToDb =
-                          r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db',
-                      projectName = r'ИСБУ-23900'
+                      config.pathToDb =
+                         config.pathToDb1 ,
+                      config.projectName = config.projectName1
 
                     }
                   else
                     {
-                      pathToDb =
-                          r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db',
-                      projectName = r'ИСБУ-НК'
+                      config.pathToDb =
+                          config.pathToDb2,
+                      config.projectName = config.projectName2
                     }
                 },
               )),

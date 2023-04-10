@@ -8,7 +8,7 @@ class EmployeeProvider {
       
       try {
         var databaseFactory = databaseFactoryFfi;
-        var db = await databaseFactory.openDatabase(pathToDb);
+        var db = await databaseFactory.openDatabase(config.pathToDb);
 
       final List<Map<String, dynamic>> maps = await db.rawQuery('Select employee.Employee_name ,employee.role ,employee.PasswordHash From employee Where employee.Employee_name = \'$employeeName\' '
       ).whenComplete(() => db.close());
@@ -26,7 +26,7 @@ class EmployeeProvider {
       
       try {
         var databaseFactory = databaseFactoryFfi;
-        var db = await databaseFactory.openDatabase(pathToDb);
+        var db = await databaseFactory.openDatabase(config.pathToDb);
 
       final List<Map<String, dynamic>> maps = await db.rawQuery('UPDATE employee Set PasswordHash = \'$passwordHash\' where Employee_name = \'$employeeName\' '
       ).whenComplete(() => db.close());
