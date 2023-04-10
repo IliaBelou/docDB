@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:docdb/src/global.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '/src/models/employee.dart';
@@ -29,6 +30,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         List<Employee> employees = await _dataRepository.getEmployee(state.employee.name!);
         if (employees.isNotEmpty) {
           if (employees.first.passwordHash == state.employee.passwordHash) {
+            config.lastLoginName = employees.first.name ?? '';
+            config.toFile();
             emit(state.copyWith(status: () => LoginStatus.authenticated));
           } else {
             if (employees.first.passwordHash == (0).toString()) {

@@ -7,7 +7,7 @@ import '/src/global.dart';
 void main() async {
   //TODO: вынести репозиторий в отдельный package
   //Репозиторий
-  config = await Config.fromFile();
+  config = await config.fromFile();
   final dataRepository = Repository();
   runApp(MainApp(dataRepository: dataRepository,));
 }

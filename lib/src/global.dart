@@ -12,6 +12,7 @@ class Config {
   String projectName2;
   String dateAndTimeFormat ; //= 'yyyy-MM-dd HH:mm:ss'
   String fileFolder ; //= r'C:\VS projects\Flutter\DocDB\files\'
+  String? lastLoginName;
 
   Config({
     this.projectName = '',
@@ -22,6 +23,7 @@ class Config {
     this.projectName2 = '',
     this.dateAndTimeFormat = '',
     this.fileFolder = '',
+    this.lastLoginName = '',
   });
 
 
@@ -35,14 +37,33 @@ class Config {
       projectName2: json['projectName2'],
       dateAndTimeFormat: json['dateAndTimeFormat'],
       fileFolder: json['fileFolder'],
+      lastLoginName: json['lastLoginName'],
     );
   }
 
-  static Future<Config> fromFile() async {
-    print(Directory.current);
+  Map<String, dynamic> toJson() {
+    return {'pathToDb': pathToDb,
+     'projectName': projectName,
+     'pathToDb1': pathToDb1,
+     'projectName1': projectName1,
+     'pathToDb2': pathToDb2,
+     'projectName2': projectName2,
+     'dateAndTimeFormat': dateAndTimeFormat,
+     'fileFolder': fileFolder,
+     'lastLoginName': lastLoginName ?? '',
+     };
+  }
+
+  Future<Config> fromFile() async {
     final file = File(r'config\config.json.txt');
     final jsonString = await file.readAsString();
     final jsonMap = json.decode(jsonString);
     return Config.fromJson(jsonMap);
+  }
+
+  Future<void> toFile() async {
+    final file = File(r'config\config.json.txt');
+     final jsonData = jsonEncode(toJson());
+    await file.writeAsString(jsonData);
   }
 }

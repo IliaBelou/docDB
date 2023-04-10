@@ -19,19 +19,19 @@ class LoginPage extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Column(
-          children: const <Widget>[
-            Logo(),
-            EmployeeTextInputField(),
-            PasswordTextInputField(),
-            SizedBox(
+          children: <Widget>[
+            const Logo(),
+            EmployeeTextInputField(nameController: TextEditingController(text:config.lastLoginName ),),
+            const PasswordTextInputField(),
+            const SizedBox(
               height: 25,
             ),
-            ProjectDropDownMenu(),
-            SizedBox(
+            const ProjectDropDownMenu(),
+            const SizedBox(
               height: 25,
             ),
-            LoginButton(),
-            SizedBox(
+            const LoginButton(),
+            const SizedBox(
               height: 130,
             ),
           ],
@@ -159,9 +159,15 @@ class PasswordTextInputField extends StatelessWidget {
 
 //Окно ввода пользователя
 class EmployeeTextInputField extends StatelessWidget {
-  const EmployeeTextInputField({
+  EmployeeTextInputField({
     super.key,
+    required this.nameController
   });
+  TextEditingController nameController;
+
+  void initState() {
+    nameController.text = config.lastLoginName ?? '';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +180,7 @@ class EmployeeTextInputField extends StatelessWidget {
             padding:
             const EdgeInsets.only(left: 15.0, right: 15.0, top: 15, bottom: 0),
             child: TextField(
+              controller: nameController,
               obscureText: false,
               onChanged: (username) =>
                   context.read<LoginBloc>().add(LoginUsernameChanged(username)),
