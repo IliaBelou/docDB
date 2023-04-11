@@ -25,7 +25,7 @@ class Repository {
           byDateAfter: byDateAfter,
           byDateBefore: byDateAfter,
           maxDocsInRequest: maxDocsInRequest);
-          
+
   Future<bool> checkDocumentExist(String documentName) =>
       documentProvider.checkDocumentExist(documentName);
 
@@ -34,7 +34,13 @@ class Repository {
 
   Future<void> addDocument(Document document) =>
       documentProvider.addDocument(document);
+
+  Future<void> deleteDocument(String documentName) =>
+      documentProvider.deleteDocument(documentName);
   //DocumentVersion
+  Future<void> deleteDocumentVersions(String documentName) =>
+      documentProvider.deleteDocumentVersions(documentName);
+
   Future<void> addDocumentVersion(DocumentVersion documentVersion) =>
       documentProvider.addDocumentVersion(
           documentVersion,
@@ -70,4 +76,5 @@ class Repository {
       employeeProvider.setPasswordHashByName(employeeName, passwordHash);
   //File Repository
   String getFileRepoPath() => _filesRepository.getFileRepoPath();
+  Future<void> deleteDocumentFolder(String documentName) => _filesRepository.deleteDocument(documentName);
 }

@@ -1,11 +1,9 @@
-
 import 'dart:io';
 
 class FileRepository {
-
   const FileRepository({required this.pathToRepository});
   final String pathToRepository;
-  
+
   Future<String> addFile(String? pathToFile, String? version) async {
     if ((pathToFile == null) | (version == null)) {
       return 'path or version not provided';
@@ -17,19 +15,33 @@ class FileRepository {
     final fileName = fileNameWithExtension.split('.').first;
 
     // Проверяем, есть ли папка с именем как fileName в директории pathToRepository.
-    final directory = Directory('$pathToRepository${fileNameWithExtension.replaceFirstMapped('.', (match) => '_')}');
+    final directory = Directory(
+        '$pathToRepository${fileNameWithExtension.replaceFirstMapped('.', (match) => '_')}');
     if (!await directory.exists()) {
       // Если папки не существует, создаем ее.
       await directory.create(recursive: true);
     }
 
     // Копируем файл в папку и переименовываем как fileName + version.
-    final newFileName = '$fileName$version.${fileNameWithExtension.split('.').last}';
+    final newFileName =
+        '$fileName$version.${fileNameWithExtension.split('.').last}';
     final newPathToFile = '${directory.path}\\$newFileName';
     await File(pathToFile ?? '').copy(newPathToFile);
 
     // Возвращаем новое имя файла.
     return newPathToFile.replaceFirst(pathToRepository, '');
+  }
+
+  Future<void> deleteDocument(String documentName) async {
+    final documentFolderName =
+        '${documentName.split('.').first}_${documentName.split('.').last}';
+    final directory = Directory('$pathToRepository$documentFolderName');
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
+      print('Directory $documentFolderName deleted');
+    } else {
+      print('Directory $documentFolderName not found');
+    }
   }
 
   String getFileRepoPath() {

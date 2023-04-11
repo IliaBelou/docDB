@@ -36,8 +36,16 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         ));
   }
 
-  FutureOr<void> _onDocumentDeleted(DocumentTableDeleted event, Emitter<DocumentTableState> emit) {
-
+  FutureOr<void> _onDocumentDeleted(DocumentTableDeleted event, Emitter<DocumentTableState> emit) async {
+    emit(state.copyWith(status: () => DocumentTableStatus.loading));
+    await _dataRepository.deleteDocumentVersions(event.document.name ?? ' ');
+    await _dataRepository.deleteDocument(event.document.name ?? ' ');
+    await _dataRepository.deleteDocumentFolder(event.document.name ?? ' ');
+    List<Document> documentsModel = await _dataRepository.getAllDocuments();
+        emit(state.copyWith(
+          status:() => DocumentTableStatus.success,
+          documents: () => documentsModel,
+        ));
   }
 
   FutureOr<void> _onDocumentTableDocSelected(DocumentTableDocSelected event, Emitter<DocumentTableState> emit) {

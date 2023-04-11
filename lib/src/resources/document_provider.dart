@@ -15,8 +15,8 @@ class DocumentProvider {
       int maxDocsInRequestQuery = maxDocsInRequest ?? 30;
       String byDateAfterString = DateFormat(config.dateAndTimeFormat)
           .format(byDateAfter ?? DateTime(2023, 1, 1, 1, 1));
-      String byDateBeforeString =
-          DateFormat(config.dateAndTimeFormat).format(byDateBefore ?? DateTime.now());
+      String byDateBeforeString = DateFormat(config.dateAndTimeFormat)
+          .format(byDateBefore ?? DateTime.now());
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
       String whereQuery =
@@ -57,6 +57,48 @@ class DocumentProvider {
       throw Exception(e);
     }
   }
+  Future<void> deleteDocumentVersions(String documentName) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery = '''DELETE FROM docvers
+WHERE docvers_id IN (
+        Select docvers.docvers_id
+        FROM docvers
+        Where docvers.document_id = (
+                Select document_id
+                From document d
+                where d.name = '$documentName'
+            )
+    )
+''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<void> deleteDocument(String documentName) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery = '''
+DELETE FROM document
+WHERE document.name = '$documentName'
+''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
 
   // Получить документ по имени
   Future<Document> getDocument(String documentName) async {
@@ -89,7 +131,8 @@ class DocumentProvider {
       where document_name =  '$documentName'
       AND version like '$byNameContainsString%' ''';
       if (getLatestByDate == true) {
-        whereQuery = '$whereQuery AND create_date = (Select MAX(create_date) from docvers_model';
+        whereQuery =
+            '$whereQuery AND create_date = (Select MAX(create_date) from docvers_model';
       }
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
@@ -155,7 +198,8 @@ Values (
     }
   }
 
-  Future<void> addDocumentVersion(DocumentVersion documentVersion, Future<String> pathToFile) async {
+  Future<void> addDocumentVersion(
+      DocumentVersion documentVersion, Future<String> pathToFile) async {
     try {
       String pathToFileStr = await pathToFile;
       var databaseFactory = databaseFactoryFfi;

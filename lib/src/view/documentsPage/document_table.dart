@@ -90,6 +90,11 @@ class DocumentTableView extends StatelessWidget {
                         'Показать историю',
                         style: TextStyle(color: Colors.black45, fontSize: 16),
                       ))),
+                  DataCell(const Icon(Icons.delete_sweep), onTap: () {
+                    context
+                        .read<DocumentTableBloc>()
+                        .add(DocumentTableDeleted(document));
+                  })
                 ],
                 selected: state.documentsSelected.contains(document),
                 onSelectChanged: (bool? selected) {
@@ -119,6 +124,7 @@ class DocumentTableView extends StatelessWidget {
       DataColumn(label: Text('Версия')),
       DataColumn(label: Text('Наследует')),
       DataColumn(label: Text('История версий')),
+      DataColumn(label: Text('Удалить'))
     ];
   }
 }
@@ -220,7 +226,10 @@ class DocumentVersionList extends StatelessWidget {
               actions: [
                 Center(
                   child: TextButton(
-                    child: const Text('Выйти',style: TextStyle(fontSize: 16),),
+                    child: const Text(
+                      'Выйти',
+                      style: TextStyle(fontSize: 16),
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
