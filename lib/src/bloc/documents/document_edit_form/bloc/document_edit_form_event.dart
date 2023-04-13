@@ -66,6 +66,15 @@ class DocumentEditFormDocCreateDateChanged extends DocumentEditFormEvent {
   List<Object> get props => [docCreateDate];
 }
 
+class DocumentEditFormDocExpectedCompletionDateChanged extends DocumentEditFormEvent {
+  const DocumentEditFormDocExpectedCompletionDateChanged(this.docExpectedCompetionDate);
+
+  final String docExpectedCompetionDate;
+
+  @override
+  List<Object> get props => [docExpectedCompetionDate];
+}
+
 class DocumentEditFormDocParentNameChanged extends DocumentEditFormEvent {
   const DocumentEditFormDocParentNameChanged(this.docParentName);
 

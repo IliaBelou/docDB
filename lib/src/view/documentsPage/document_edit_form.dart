@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:cross_file/cross_file.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '/src/bloc/documents/document_edit_form/bloc/document_edit_form_bloc.dart';
 import '/src/bloc/login/login_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '/src/resources/repository.dart';
 import '/src/global.dart';
+import '/src/widgets/date_picker_text_field.dart';
+import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class DocumentAddDialog extends StatefulWidget {
   List<XFile> _files;
@@ -29,8 +32,8 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget._files[0].name);
     _fileController = TextEditingController(text: widget._files[0].path);
-    widget._files[0].lastModified().then(
-        (value) => (lastEdit = DateFormat(config.dateAndTimeFormat).format(value)));
+    widget._files[0].lastModified().then((value) =>
+        (lastEdit = DateFormat(config.dateAndTimeFormat).format(value)));
     _inheritsFromController = TextEditingController(text: 'Наследует от');
     _versionController = TextEditingController(text: 'версия');
     _docCreateTimeController = TextEditingController(
@@ -61,7 +64,9 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
         ..add(DocumentEditFormDocVersionCreateDateChanged(lastEdit))
         ..add(DocumentEditFormDocOwnerChanged(
             (context.read<LoginBloc>().state.employee.name ?? '')))
-        ..add(DocumentEditFormDocVersionPathChanged(widget._files[0].path)),
+        ..add(DocumentEditFormDocVersionPathChanged(widget._files[0].path))
+        ..add(DocumentEditFormDocExpectedCompletionDateChanged(
+            DateFormat(config.dateAndTimeFormat).format(DateTime.now()))),
       child: BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
         builder: (context, state) {
           if (state.status == DocumentEditFormStatus.documentAdd) {
@@ -90,7 +95,7 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
 }
 
 class AddDocumentForm extends StatelessWidget {
-  const AddDocumentForm({
+  AddDocumentForm({
     super.key,
     required TextEditingController nameController,
     required TextEditingController lastModifiedController,
@@ -102,9 +107,17 @@ class AddDocumentForm extends StatelessWidget {
   final TextEditingController _nameController;
   final TextEditingController _lastModifiedController;
   final TextEditingController _inheritsFromController;
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
+    //callback functions
+    void onDatePicked(DateTime dateAndTime) {
+      context.read<DocumentEditFormBloc>().add(
+          DocumentEditFormDocExpectedCompletionDateChanged(
+              DateFormat(config.dateAndTimeFormat).format(dateAndTime)));
+    }
+
     return BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
       builder: (context, state) {
         return AlertDialog(
@@ -114,19 +127,25 @@ class AddDocumentForm extends StatelessWidget {
             children: [
               TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Имя документа'),
+                decoration: const InputDecoration(
+                  labelText: 'Имя документа',
+                  icon: Icon(Icons.file_open),
+                ),
                 onChanged: (docName) => context
                     .read<DocumentEditFormBloc>()
                     .add(DocumentEditFormDocNameChanged(docName)),
               ),
               TextField(
                 controller: _lastModifiedController,
-                decoration:
-                    const InputDecoration(labelText: 'Дата регистрации'),
+                decoration: const InputDecoration(
+                  labelText: 'Дата регистрации',
+                  icon: Icon(Icons.calendar_today),
+                ),
                 onChanged: (docCreateDate) => context
                     .read<DocumentEditFormBloc>()
                     .add(DocumentEditFormDocCreateDateChanged(docCreateDate)),
               ),
+              DatePickerTextField(onDatePicked: onDatePicked),
               Autocomplete<String>(
                 onSelected: (docParentName) => context
                     .read<DocumentEditFormBloc>()
@@ -175,8 +194,10 @@ class AddDocumentForm extends StatelessWidget {
                     controller: textEditingController,
                     focusNode: focusNode,
                     onFieldSubmitted: (_) => onFieldSubmitted(),
-                    decoration:
-                        const InputDecoration(labelText: 'Наследует документ'),
+                    decoration: const InputDecoration(
+                      labelText: 'Наследует документ',
+                      icon: Icon(Icons.file_open),
+                    ),
                   );
                 },
               )
@@ -217,6 +238,7 @@ class AddDocumentVersionForm extends StatelessWidget {
   final TextEditingController _lastModifiedController;
   TextEditingController? _inheritsFromController;
   TextEditingController? _versionController;
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -286,14 +308,21 @@ class AddDocumentVersionForm extends StatelessWidget {
                     controller: textEditingController,
                     focusNode: focusNode,
                     onFieldSubmitted: (_) => onFieldSubmitted(),
-                    decoration:
-                        const InputDecoration(labelText: 'Наследует версию документ'),
+                    decoration: const InputDecoration(
+                        labelText: 'Наследует версию документ'),
                   );
                 },
               ),
-              TextField(
+              TextFormField(
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Введите версию';
+                  }
+                  return null;
+                },
                 controller: _versionController,
-                decoration: const InputDecoration(labelText: 'Версия'),
+                decoration: const InputDecoration(
+                    labelText: 'Версия', hintText: '0.0.0'),
                 onChanged: (docVersion) => context
                     .read<DocumentEditFormBloc>()
                     .add(DocumentEditFormDocVersionVersionChanged(docVersion)),

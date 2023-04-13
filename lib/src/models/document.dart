@@ -7,7 +7,9 @@ class Document extends Equatable {
                   required this.createDate,
                   required this.documentOwner,
                   required this.docvers,
-                  required this.parentDocumentName,});
+                  required this.parentDocumentName,
+                  required this.expectedCompletionDate,
+                  });
 
   final int? documentId ;
   final String? name;
@@ -15,6 +17,7 @@ class Document extends Equatable {
   final String? documentOwner;
   final String? docvers;
   final String? parentDocumentName;
+  final String? expectedCompletionDate;
   
    factory Document.fromMap(Map<String, dynamic> map) {
     return Document(documentId: map['document_id'], 
@@ -22,7 +25,8 @@ class Document extends Equatable {
     createDate: map['create_date'],
     documentOwner: map['Employee_name'],
     docvers: map['version'],
-    parentDocumentName: map['parent_document_name']);
+    parentDocumentName: map['parent_document_name'],
+    expectedCompletionDate: map['expected_Completion_date']);
   }
 
 Document copyWith({
@@ -32,6 +36,7 @@ Document copyWith({
     String?  documentOwner,
     String?  docvers,
     String? parentDocumentName,
+    String? expectedCompletionDate,
   }) {
     return Document(
       documentId: documentId ?? this.documentId,
@@ -40,6 +45,7 @@ Document copyWith({
       documentOwner: documentOwner ?? this.documentOwner,
       docvers: docvers ?? this.docvers,
       parentDocumentName: parentDocumentName ?? this.parentDocumentName,
+      expectedCompletionDate: expectedCompletionDate ?? this.expectedCompletionDate,
     );
   }
 // Код является реализацией метода props из класса Equatable, который используется для определения того, какие поля класса являются равными друг другу.
@@ -63,6 +69,6 @@ Document copyWith({
 // также в props указываем поля, по которым будем проводить сравнение.
 //Т.е. через Equtable убираем ненужные перестроения виджета (без него, даже если получили одинаковые данные, hashcode внутри все равно изменится и будет запущена перестройка )
   @override
-  List<Object?> get props => [documentId, name, createDate, documentOwner,docvers,parentDocumentName];
+  List<Object?> get props => [documentId, name, createDate, documentOwner,docvers,parentDocumentName,expectedCompletionDate];
 
 }

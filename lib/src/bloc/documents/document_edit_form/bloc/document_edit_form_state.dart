@@ -14,7 +14,7 @@ enum DocumentEditFormStatus { initial, documentAdd, documentVersionAdd, sending,
 class DocumentEditFormState extends Equatable {
   const DocumentEditFormState({
     this.status = DocumentEditFormStatus.initial,
-    this.document = const Document(documentId: 0,name: '',createDate: '',documentOwner: '',docvers: '',parentDocumentName: ''),
+    this.document = const Document(documentId: 0,name: '',createDate: '',documentOwner: '',docvers: '',parentDocumentName: '',expectedCompletionDate: ''),
     this.docVersion = const DocumentVersion(0, "_createDate", "name", "_version", 0, "_approvedEmployeeId", "_path", '', "_info"),
     this.docParentNameOptions = const [],
     this.docVersionParentOptions = const [],

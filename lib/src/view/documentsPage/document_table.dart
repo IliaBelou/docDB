@@ -44,6 +44,7 @@ class DocumentTableView extends StatelessWidget {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.vertical,
                   child: DataTable(
+                    columnSpacing: 20,
                     columns: _documentTableCreateColumns(state.documents),
                     rows: _documentTableCreateRows(
                         state.documents, context, state),
@@ -71,8 +72,26 @@ class DocumentTableView extends StatelessWidget {
             return DataRow(
                 cells: [
                   DataCell(Text(document.documentId.toString())),
-                  DataCell(Text(document.name ?? '')),
+                  DataCell(SizedBox(
+                      width: 200,
+                      child: Tooltip(
+                        message: document.name ?? '',
+                        child: Text(
+                          document.name ?? '',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ))),
                   DataCell(Text(document.createDate ?? '')),
+                  DataCell(Text(
+                    document.expectedCompletionDate ?? '',
+                    style: TextStyle(
+                        color: (DateTime.parse(
+                                    document.expectedCompletionDate ??
+                                        (document.createDate ?? ''))
+                                .isAfter(DateTime.now())
+                            ? Colors.blue
+                            : Colors.red)),
+                  )),
                   DataCell(Text(document.documentOwner ?? '')),
                   DataCell(Text(document.docvers ?? '')),
                   DataCell(Text(document.parentDocumentName ?? '')),
@@ -118,8 +137,9 @@ class DocumentTableView extends StatelessWidget {
         label: Text('Номер'),
         numeric: true,
       ),
-      DataColumn(label: Text('Название')),
-      DataColumn(label: Text('Дата создания')),
+      DataColumn(label: Expanded(child: Text('Название',textAlign: TextAlign.center))),
+      DataColumn(label: Text('Дата регистрации')),
+      DataColumn(label: Text('Дата выполнения')),
       DataColumn(label: Text('Владелец')),
       DataColumn(label: Text('Версия')),
       DataColumn(label: Text('Наследует')),

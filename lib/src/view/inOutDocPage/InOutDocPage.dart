@@ -23,106 +23,11 @@ class _InOutDocPageState extends State<InOutDocPage> {
             )
             ),
       ),
-      body: Column(
-  children: [
-    // ignore: prefer_const_constructors
-    InOutDocsDataTable(),
-    Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        TextButton(
-              onPressed: () {
-               
-              },
-              child: const Text(
-                'Добавить',
-                style: TextStyle(color: Colors.grey, fontSize: 15),
-              ),
-            ),
-        TextButton(
-              onPressed: () {
-               
-              },
-              child: const Text(
-                'Изменить',
-                style: TextStyle(color: Colors.grey, fontSize: 15),
-              ),
-            ),
-          TextButton(
-              onPressed: () {
-               
-              },
-              child: const Text(
-                'Удалить',
-                style: TextStyle(color: Colors.grey, fontSize: 15),
-              ),
-            ),
-      ],
-    ),
-  ],
-),
+      body: const Center(
+        child: Text('Входящие/Исходящие'),
+      ),
 
     );
   }
 }
 
-class InOutDocsDataTable extends StatelessWidget {
-  const InOutDocsDataTable({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return DataTable(
-      columns: const <DataColumn>[
-        DataColumn(
-          label: Expanded(
-            child: Text(
-              'Name',
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-          ),
-        ),
-        DataColumn(
-          label: Expanded(
-            child: Text(
-              'Age',
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-          ),
-        ),
-        DataColumn(
-          label: Expanded(
-            child: Text(
-              'Role',
-              style: TextStyle(fontStyle: FontStyle.italic),
-            ),
-          ),
-        ),
-      ],
-      rows: const <DataRow>[
-        DataRow(
-          cells: <DataCell>[
-            DataCell(Text('Sarah')),
-            DataCell(Text('19')),
-            DataCell(Text('Student')),
-          ],
-        ),
-        DataRow(
-          cells: <DataCell>[
-            DataCell(Text('Janine')),
-            DataCell(Text('43')),
-            DataCell(Text('Professor')),
-          ],
-        ),
-        DataRow(
-          cells: <DataCell>[
-            DataCell(Text('William')),
-            DataCell(Text('27')),
-            DataCell(Text('Associate Professor')),
-          ],
-        ),
-      ],
-    );
-  }
-}

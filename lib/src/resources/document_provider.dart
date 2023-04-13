@@ -57,6 +57,7 @@ class DocumentProvider {
       throw Exception(e);
     }
   }
+
   Future<void> deleteDocumentVersions(String documentName) async {
     try {
       var databaseFactory = databaseFactoryFfi;
@@ -185,10 +186,11 @@ WHERE document.name = '$documentName'
         create_date,
         employee_id,
         docvers_id,
-        parent_document_name
+        parent_document_name,
+        expected_Completion_date
     )
 Values (
-         '${document.name}','${document.createDate}',(SELECT e.employee_id From employee e  Where e.Employee_name = '${document.documentOwner}'),0,'${document.parentDocumentName}')''';
+         '${document.name}','${document.createDate}',(SELECT e.employee_id From employee e  Where e.Employee_name = '${document.documentOwner}'),0,'${document.parentDocumentName}','${document.expectedCompletionDate}')''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {

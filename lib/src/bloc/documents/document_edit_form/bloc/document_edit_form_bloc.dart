@@ -44,6 +44,7 @@ class DocumentEditFormBloc
         _onDocumentEditFormDocVersionDocNameChanged);
     on<DocumentEditFormDocOwnerChanged>(_onDocumentEditFormDocOwnerChanged);
     on<DocumentEditFormInit>(_onDocumentEditFormInit);
+    on<DocumentEditFormDocExpectedCompletionDateChanged>(_onDocumentEditFormDocExpectedCompletionDateChanged);
   }
 
   final Repository _dataRepository;
@@ -194,6 +195,12 @@ class DocumentEditFormBloc
     emit(state.copyWith(
       docVersion: () =>
           state.docVersion.copyWith(name: event.docVersionDocName),
+    ));
+  }
+
+  FutureOr<void> _onDocumentEditFormDocExpectedCompletionDateChanged(DocumentEditFormDocExpectedCompletionDateChanged event, Emitter<DocumentEditFormState> emit) {
+        emit(state.copyWith(
+      document: () => state.document.copyWith(expectedCompletionDate: event.docExpectedCompetionDate),
     ));
   }
 }
