@@ -49,8 +49,8 @@ class DocumentTableView extends StatelessWidget {
                     rows: _documentTableCreateRows(
                         state.documents, context, state),
                     // Возможность выбора строк
-                    showCheckboxColumn: true,
-                    onSelectAll: (isSelectedAll) {},
+                    //showCheckboxColumn: true,
+                    //onSelectAll: (isSelectedAll) {},
                   ),
                 ),
               );
@@ -71,7 +71,9 @@ class DocumentTableView extends StatelessWidget {
         ? documents.map<DataRow>((Document document) {
             return DataRow(
                 cells: [
+                  // Номер
                   DataCell(Text(document.documentId.toString())),
+                  // Название
                   DataCell(SizedBox(
                       width: 200,
                       child: Tooltip(
@@ -81,7 +83,9 @@ class DocumentTableView extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ))),
+                  // Дата регистрации
                   DataCell(Text(document.createDate ?? '')),
+                  // Дата выполнения
                   DataCell(Text(
                     document.expectedCompletionDate ?? '',
                     style: TextStyle(
@@ -90,8 +94,27 @@ class DocumentTableView extends StatelessWidget {
                                         (document.createDate ?? ''))
                                 .isAfter(DateTime.now())
                             ? Colors.blue
-                            : Colors.red)),
+                            : (document.isCompleted == false ? Colors.red : Colors.green))),
                   )),
+                  // Выполнено
+                  DataCell(TextButton(
+                      onPressed: () {
+                       context
+                        .read<DocumentTableBloc>()
+                        .add(DocumentTableFieldChanged((document.name ?? ''), 'isCompleted', (document.isCompleted == false ? '1' : '0') ));
+                      },
+                      child: Text(
+                      (document.isCompleted == false
+                            ? 'Не выполнено'
+                            : 'Выполнено'),
+                      style: TextStyle(
+                        color: Colors.white,
+                        backgroundColor: document.isCompleted == false
+                            ? Colors.blue
+                            : Colors.green,
+                      ),
+                    ))),
+                  // Владелец
                   DataCell(Text(document.documentOwner ?? '')),
                   DataCell(Text(document.docvers ?? '')),
                   DataCell(Text(document.parentDocumentName ?? '')),
@@ -115,7 +138,7 @@ class DocumentTableView extends StatelessWidget {
                         .add(DocumentTableDeleted(document));
                   })
                 ],
-                selected: state.documentsSelected.contains(document),
+                /*selected: state.documentsSelected.contains(document),
                 onSelectChanged: (bool? selected) {
                   if (selected == true) {
                     context
@@ -126,25 +149,28 @@ class DocumentTableView extends StatelessWidget {
                         .read<DocumentTableBloc>()
                         .add(DocumentTableDocUnSelected(document));
                   }
-                });
+                }*/);
           }).toList()
         : const <DataRow>[];
   }
 
   List<DataColumn> _documentTableCreateColumns(List<Document> documents) {
-    return const [
-      DataColumn(
+    return [
+      const DataColumn(
         label: Text('Номер'),
         numeric: true,
       ),
-      DataColumn(label: Expanded(child: Text('Название',textAlign: TextAlign.center))),
-      DataColumn(label: Text('Дата регистрации')),
-      DataColumn(label: Text('Дата выполнения')),
-      DataColumn(label: Text('Владелец')),
-      DataColumn(label: Text('Версия')),
-      DataColumn(label: Text('Наследует')),
-      DataColumn(label: Text('История версий')),
-      DataColumn(label: Text('Удалить'))
+      const DataColumn(
+          label:
+              Expanded(child: Text('Название', textAlign: TextAlign.center))),
+      DataColumn(label: const Text('Дата регистрации'),onSort: (columnIndex, ascending) => {}),
+      const DataColumn(label: Text('Дата выполнения')),
+      const DataColumn(label: Text('Выполнено')),
+      const DataColumn(label: Text('Владелец')),
+      const DataColumn(label: Text('Версия')),
+      const DataColumn(label: Text('Наследует')),
+      const DataColumn(label: Text('История версий')),
+      const DataColumn(label: Text('Удалить'))
     ];
   }
 }
