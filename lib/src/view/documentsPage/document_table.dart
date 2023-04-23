@@ -18,15 +18,18 @@ class DocumentTable extends StatelessWidget {
       create: (context) => DocumentTableBloc(
         dataRepository: context.read<Repository>(),
       )..add(const DocumentTableGetAllDocsRequested()),
-      child: const DocumentTableView(),
+      child: DocumentTableView(),
     );
   }
 }
 
 class DocumentTableView extends StatelessWidget {
-  const DocumentTableView({
+  DocumentTableView({
     super.key,
   });
+
+  int? columnIndexvalue = 0;
+  bool sortAscending = true;
 
   @override
   Widget build(BuildContext context) {
@@ -39,20 +42,80 @@ class DocumentTableView extends StatelessWidget {
         body: BlocBuilder<DocumentTableBloc, DocumentTableState>(
           builder: (context, state) {
             if (state.status == DocumentTableStatus.success) {
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.vertical,
-                  child: DataTable(
-                    columnSpacing: 20,
-                    columns: _documentTableCreateColumns(state.documents),
-                    rows: _documentTableCreateRows(
-                        state.documents, context, state),
-                    // Возможность выбора строк
-                    //showCheckboxColumn: true,
-                    //onSelectAll: (isSelectedAll) {},
+              return PaginatedDataTable(
+                sortColumnIndex: columnIndexvalue,
+                sortAscending: sortAscending,
+                source: DocumentTableData(
+                    documents: state.documents, context: context, state: state),
+                columns: [
+                  DataColumn(
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(DocumentTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                    label: const Text('Номер'),
+                    numeric: true,
                   ),
-                ),
+                  DataColumn(
+                      onSort: (columnIndex, ascending) {
+                        context
+                            .read<DocumentTableBloc>()
+                            .add(DocumentTableSort(columnIndex, ascending));
+                        sortAscending = !sortAscending;
+                        columnIndexvalue = columnIndex;
+                      },
+                      label: const Expanded(
+                          child:
+                              Text('Название', textAlign: TextAlign.center))),
+                  DataColumn(
+                    label: const Text('Дата регистрации'),
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(DocumentTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                  ),
+                  DataColumn(
+                    label: const Text('Дата выполнения'),
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(DocumentTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                  ),
+                  DataColumn(
+                    label: const Text('Выполнено'),
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(DocumentTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                  ),
+                  DataColumn(label: const Text('Владелец'),onSort: (columnIndex, ascending) {
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(DocumentTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },),
+                  const DataColumn(label: Text('Версия'),),
+                  const DataColumn(label: Text('Наследует')),
+                  const DataColumn(label: Text('История версий')),
+                  const DataColumn(label: Text('Удалить'))
+                ],
+                columnSpacing: 30,
+                horizontalMargin: 5,
+                rowsPerPage: 8,
+                showCheckboxColumn: false,
               );
             } else if (state.status == DocumentTableStatus.failure) {
               return const Text('error');
@@ -63,115 +126,6 @@ class DocumentTableView extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  List<DataRow> _documentTableCreateRows(List<Document> documents,
-      BuildContext context, DocumentTableState state) {
-    return documents.isNotEmpty
-        ? documents.map<DataRow>((Document document) {
-            return DataRow(
-                cells: [
-                  // Номер
-                  DataCell(Text(document.documentId.toString())),
-                  // Название
-                  DataCell(SizedBox(
-                      width: 200,
-                      child: Tooltip(
-                        message: document.name ?? '',
-                        child: Text(
-                          document.name ?? '',
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ))),
-                  // Дата регистрации
-                  DataCell(Text(document.createDate ?? '')),
-                  // Дата выполнения
-                  DataCell(Text(
-                    document.expectedCompletionDate ?? '',
-                    style: TextStyle(
-                        color: (DateTime.parse(
-                                    document.expectedCompletionDate ??
-                                        (document.createDate ?? ''))
-                                .isAfter(DateTime.now())
-                            ? Colors.blue
-                            : (document.isCompleted == false ? Colors.red : Colors.green))),
-                  )),
-                  // Выполнено
-                  DataCell(TextButton(
-                      onPressed: () {
-                       context
-                        .read<DocumentTableBloc>()
-                        .add(DocumentTableFieldChanged((document.name ?? ''), 'isCompleted', (document.isCompleted == false ? '1' : '0') ));
-                      },
-                      child: Text(
-                      (document.isCompleted == false
-                            ? 'Не выполнено'
-                            : 'Выполнено'),
-                      style: TextStyle(
-                        color: Colors.white,
-                        backgroundColor: document.isCompleted == false
-                            ? Colors.blue
-                            : Colors.green,
-                      ),
-                    ))),
-                  // Владелец
-                  DataCell(Text(document.documentOwner ?? '')),
-                  DataCell(Text(document.docvers ?? '')),
-                  DataCell(Text(document.parentDocumentName ?? '')),
-                  DataCell(TextButton(
-                      onPressed: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return DocumentVersionList(
-                                documentName: (document.name ?? ''));
-                          },
-                        );
-                      },
-                      child: const Text(
-                        'Показать историю',
-                        style: TextStyle(color: Colors.black45, fontSize: 16),
-                      ))),
-                  DataCell(const Icon(Icons.delete_sweep), onTap: () {
-                    context
-                        .read<DocumentTableBloc>()
-                        .add(DocumentTableDeleted(document));
-                  })
-                ],
-                /*selected: state.documentsSelected.contains(document),
-                onSelectChanged: (bool? selected) {
-                  if (selected == true) {
-                    context
-                        .read<DocumentTableBloc>()
-                        .add(DocumentTableDocSelected(document));
-                  } else {
-                    context
-                        .read<DocumentTableBloc>()
-                        .add(DocumentTableDocUnSelected(document));
-                  }
-                }*/);
-          }).toList()
-        : const <DataRow>[];
-  }
-
-  List<DataColumn> _documentTableCreateColumns(List<Document> documents) {
-    return [
-      const DataColumn(
-        label: Text('Номер'),
-        numeric: true,
-      ),
-      const DataColumn(
-          label:
-              Expanded(child: Text('Название', textAlign: TextAlign.center))),
-      DataColumn(label: const Text('Дата регистрации'),onSort: (columnIndex, ascending) => {}),
-      const DataColumn(label: Text('Дата выполнения')),
-      const DataColumn(label: Text('Выполнено')),
-      const DataColumn(label: Text('Владелец')),
-      const DataColumn(label: Text('Версия')),
-      const DataColumn(label: Text('Наследует')),
-      const DataColumn(label: Text('История версий')),
-      const DataColumn(label: Text('Удалить'))
-    ];
   }
 }
 
@@ -288,6 +242,99 @@ class DocumentVersionList extends StatelessWidget {
           }
         },
       ),
+    );
+  }
+}
+
+class DocumentTableData extends DataTableSource {
+  DocumentTableData({
+    required this.documents,
+    required this.context,
+    required this.state,
+  });
+  final List<Document> documents;
+  final BuildContext context;
+  final DocumentTableState state;
+
+  @override
+  bool get isRowCountApproximate => false;
+  @override
+  int get rowCount => documents.length;
+  @override
+  int get selectedRowCount => 0;
+  @override
+  DataRow getRow(int index) {
+    return DataRow(
+      cells: [
+        // Номер
+        DataCell(Text(documents[index].documentId.toString())),
+        // Название
+        DataCell(SizedBox(
+            width: 200,
+            child: Tooltip(
+              message: documents[index].name ?? '',
+              child: Text(
+                documents[index].name ?? '',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ))),
+        // Дата регистрации
+        DataCell(Text(documents[index].createDate ?? '')),
+        // Дата выполнения
+        DataCell(Text(
+          documents[index].expectedCompletionDate ?? '',
+          style: TextStyle(
+              color: (DateTime.parse(documents[index].expectedCompletionDate ??
+                          (documents[index].createDate ?? ''))
+                      .isAfter(DateTime.now())
+                  ? Colors.blue
+                  : (documents[index].isCompleted == false
+                      ? Colors.red
+                      : Colors.green))),
+        )),
+        // Выполнено
+        DataCell(TextButton(
+            onPressed: () {
+              context.read<DocumentTableBloc>().add(DocumentTableFieldChanged(
+                  (documents[index].name ?? ''),
+                  'isCompleted',
+                  (documents[index].isCompleted == false ? '1' : '0')));
+            },
+            child: Text(
+              (documents[index].isCompleted == false
+                  ? 'Не выполнено'
+                  : 'Выполнено'),
+              style: TextStyle(
+                color: Colors.white,
+                backgroundColor: documents[index].isCompleted == false
+                    ? Colors.blue
+                    : Colors.green,
+              ),
+            ))),
+        // Владелец
+        DataCell(Text(documents[index].documentOwner ?? '')),
+        DataCell(Text(documents[index].docvers ?? '')),
+        DataCell(Text(documents[index].parentDocumentName ?? '')),
+        DataCell(TextButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return DocumentVersionList(
+                      documentName: (documents[index].name ?? ''));
+                },
+              );
+            },
+            child: const Text(
+              'Показать историю',
+              style: TextStyle(color: Colors.black45, fontSize: 16),
+            ))),
+        DataCell(const Icon(Icons.delete_sweep), onTap: () {
+          context
+              .read<DocumentTableBloc>()
+              .add(DocumentTableDeleted(documents[index]));
+        })
+      ],
     );
   }
 }

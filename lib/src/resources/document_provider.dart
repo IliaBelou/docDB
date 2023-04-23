@@ -107,8 +107,9 @@ WHERE document.name = '$documentName'
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
 
-      var rawQuery =
-          'SELECT document.document_id,document.name,document.create_date,employee.Employee_name , docvers.version, document.parent_document_id from document left join employee ON  document.employee_id = employee.employee_id left join docvers on document.docvers_id = docvers.docvers_id Where WHERE name = \'$documentName\'  ';
+      var rawQuery = '''SELECT *
+              FROM document_model
+              Where name = '$documentName' ''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return List.generate(maps.length, (i) {
@@ -149,6 +150,30 @@ WHERE document.name = '$documentName'
       return List.generate(maps.length, (i) {
         return DocumentVersion.fromMap(maps[i]);
       });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<void> updateDocument(Document newDocumentValue) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery = '''UPDATE document
+SET document_id = ${newDocumentValue.documentId}, 
+name = '${newDocumentValue.name}',
+create_date = '${newDocumentValue.createDate}',
+employee_id = (SELECT employee_id FROM employee where  Employee_name = '${newDocumentValue.documentOwner}' ),
+parent_document_name = '${newDocumentValue.parentDocumentName}',
+expected_Completion_date = '${newDocumentValue.expectedCompletionDate}',
+isCompleted = ${newDocumentValue.isCompleted},
+access_level = ${newDocumentValue.accessLevel} 
+where document.name = '${newDocumentValue.name}' ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {
       //ToDo:Обработать исключения, вывести в лог
       print('Ошибка при открытии или запросе в базу данных базы данных: $e');

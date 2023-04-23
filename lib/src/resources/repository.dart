@@ -9,6 +9,7 @@ import '/src/global.dart';
 
 class Repository {
   // Репозиторий обьединяет провайдеры данных. Также здесь пишем логику фильтрации/сортировки данных перед передачей в блок бизнес-логики (blocs).
+
   //Document
   final documentProvider = DocumentProvider();
   final _filesRepository = FileRepository(pathToRepository: config.fileFolder);
@@ -66,6 +67,9 @@ class Repository {
     return listWithoutBaseRepoPath;
   }
 
+  Future<void> updateDocument(Document newDocumentValue) =>
+      documentProvider.updateDocument(newDocumentValue);
+
   //Employee
   final employeeProvider = EmployeeProvider();
 
@@ -76,5 +80,6 @@ class Repository {
       employeeProvider.setPasswordHashByName(employeeName, passwordHash);
   //File Repository
   String getFileRepoPath() => _filesRepository.getFileRepoPath();
-  Future<void> deleteDocumentFolder(String documentName) => _filesRepository.deleteDocument(documentName);
+  Future<void> deleteDocumentFolder(String documentName) =>
+      _filesRepository.deleteDocument(documentName);
 }

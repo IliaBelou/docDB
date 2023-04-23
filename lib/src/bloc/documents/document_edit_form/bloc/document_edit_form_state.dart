@@ -1,11 +1,17 @@
 part of 'document_edit_form_bloc.dart';
 
-
-enum DocumentEditFormStatus { initial, documentAdd, documentVersionAdd, sending,success, failure }
+enum DocumentEditFormStatus {
+  initial,
+  documentAdd,
+  documentVersionAdd,
+  sending,
+  success,
+  failure
+}
 
 // abstract class DocumentEditFormState extends Equatable {
 //   const DocumentEditFormState();
-  
+
 //   @override
 //   List<Object> get props => [];
 // }
@@ -14,8 +20,18 @@ enum DocumentEditFormStatus { initial, documentAdd, documentVersionAdd, sending,
 class DocumentEditFormState extends Equatable {
   const DocumentEditFormState({
     this.status = DocumentEditFormStatus.initial,
-    this.document = const Document(documentId: 0,name: '',createDate: '',documentOwner: '',docvers: '',parentDocumentName: '',expectedCompletionDate: ''),
-    this.docVersion = const DocumentVersion(0, "_createDate", "name", "_version", 0, "_approvedEmployeeId", "_path", '', "_info"),
+    this.document = const Document(
+        documentId: 0,
+        name: '',
+        createDate: '',
+        documentOwner: '',
+        docvers: '',
+        parentDocumentName: '',
+        expectedCompletionDate: '',
+        isCompleted: false,
+        accessLevel: 0),
+    this.docVersion = const DocumentVersion(0, "_createDate", "name",
+        "_version", 0, "_approvedEmployeeId", "_path", '', "_info"),
     this.docParentNameOptions = const [],
     this.docVersionParentOptions = const [],
   });
@@ -26,7 +42,6 @@ class DocumentEditFormState extends Equatable {
   final DocumentVersion docVersion;
   final List<String> docParentNameOptions;
   final List<String> docVersionParentOptions;
- 
 
   DocumentEditFormState copyWith({
     DocumentEditFormStatus Function()? status,
@@ -36,12 +51,15 @@ class DocumentEditFormState extends Equatable {
     List<String> Function()? docVersionParentOptions,
   }) {
     return DocumentEditFormState(
-      status: status != null ? status() : this.status,
-      document: document != null ? document() : this.document,
-      docVersion: docVersion != null ? docVersion() : this.docVersion,
-      docParentNameOptions: docParentNameOptions != null ? docParentNameOptions() : this.docParentNameOptions,
-      docVersionParentOptions: docVersionParentOptions != null ? docVersionParentOptions() : this.docVersionParentOptions
-    );
+        status: status != null ? status() : this.status,
+        document: document != null ? document() : this.document,
+        docVersion: docVersion != null ? docVersion() : this.docVersion,
+        docParentNameOptions: docParentNameOptions != null
+            ? docParentNameOptions()
+            : this.docParentNameOptions,
+        docVersionParentOptions: docVersionParentOptions != null
+            ? docVersionParentOptions()
+            : this.docVersionParentOptions);
   }
 
   @override
