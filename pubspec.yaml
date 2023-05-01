@@ -10,6 +10,7 @@ dependencies:
   color: ^3.0.0
   cross_file: ^0.3.3+4
   crypto: ^3.0.2
+  data_table_2: ^2.4.2
   desktop_drop: ^0.4.1
   dotted_border: ^2.0.0+3
   equatable: ^2.0.5

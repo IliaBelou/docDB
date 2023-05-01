@@ -1,3 +1,4 @@
+
 import 'package:docdb/src/bloc/documents/document_edit_form/bloc/document_edit_form_bloc.dart';
 import 'package:flutter/material.dart';
 import '/src/models/document.dart';
@@ -8,6 +9,7 @@ import '/src/bloc/documents/bloc/documentVersions_dialog/bloc/document_versions_
 import '/src/models/document_version.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
+import 'package:data_table_2/data_table_2.dart';
 
 class DocumentTable extends StatelessWidget {
   const DocumentTable({super.key});
@@ -31,6 +33,7 @@ class DocumentTableView extends StatelessWidget {
   int? columnIndexvalue = 0;
   bool sortAscending = true;
 
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<DocumentTableBloc, DocumentTableState>(
@@ -43,6 +46,7 @@ class DocumentTableView extends StatelessWidget {
           builder: (context, state) {
             if (state.status == DocumentTableStatus.success) {
               return PaginatedDataTable(
+                initialFirstRowIndex: state.parentIndex == -1 ? 1 : state.parentIndex,
                 sortColumnIndex: columnIndexvalue,
                 sortAscending: sortAscending,
                 source: DocumentTableData(
@@ -100,14 +104,19 @@ class DocumentTableView extends StatelessWidget {
                       columnIndexvalue = columnIndex;
                     },
                   ),
-                  DataColumn(label: const Text('Владелец'),onSort: (columnIndex, ascending) {
+                  DataColumn(
+                    label: const Text('Владелец'),
+                    onSort: (columnIndex, ascending) {
                       context
                           .read<DocumentTableBloc>()
                           .add(DocumentTableSort(columnIndex, ascending));
                       sortAscending = !sortAscending;
                       columnIndexvalue = columnIndex;
-                    },),
-                  const DataColumn(label: Text('Версия'),),
+                    },
+                  ),
+                  const DataColumn(
+                    label: Text('Версия'),
+                  ),
                   const DataColumn(label: Text('Наследует')),
                   const DataColumn(label: Text('История версий')),
                   const DataColumn(label: Text('Удалить'))
@@ -210,6 +219,7 @@ class DocumentVersionList extends StatelessWidget {
                                     fileNameWithExtension.split('.').last;
                                 await File(documentVersion.path ?? '')
                                     .copy('temp.$exTension');
+                                    
                                 launchUrl(
                                     Uri.file("temp.$exTension", windows: true));
                               },
@@ -265,6 +275,11 @@ class DocumentTableData extends DataTableSource {
   @override
   DataRow getRow(int index) {
     return DataRow(
+      color: state.parentIndex == index
+          ? MaterialStateColor.resolveWith(
+              (states) => Color.fromARGB(58, 103, 117, 103))
+          : MaterialStateColor.resolveWith(
+              (states) => Color.fromARGB(0, 255, 255, 255)),
       cells: [
         // Номер
         DataCell(Text(documents[index].documentId.toString())),
@@ -313,8 +328,14 @@ class DocumentTableData extends DataTableSource {
             ))),
         // Владелец
         DataCell(Text(documents[index].documentOwner ?? '')),
+        //Версия
         DataCell(Text(documents[index].docvers ?? '')),
-        DataCell(Text(documents[index].parentDocumentName ?? '')),
+        //Наследует
+        DataCell(TextButton(
+            onPressed: () {
+              context.read<DocumentTableBloc>().add(DocumentTableChangeParentIndex(index));
+            },
+            child: Text(documents[index].parentDocumentName ?? ''))),
         DataCell(TextButton(
             onPressed: () {
               showDialog(

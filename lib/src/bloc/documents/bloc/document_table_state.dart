@@ -11,6 +11,7 @@ class DocumentTableState extends Equatable {
     this.lastDeletedDocument, 
     this.documentsSelected = const [],
     this.documentsVersionOfSelectedDoc = const [],
+    this.parentIndex = -1,
   });
 
   // Какие параметры хранит состояние
@@ -18,7 +19,8 @@ class DocumentTableState extends Equatable {
   final List<Document> documents;
   final Document? lastDeletedDocument;
   final List<Document> documentsSelected;
-  final List<DocumentVersion> documentsVersionOfSelectedDoc; 
+  final List<DocumentVersion> documentsVersionOfSelectedDoc;
+  final int parentIndex; 
 
 //////////////////////////////////////////////CopyWith//////////////////////////////////////////////////////////
 // Q: Зачем нужен метод CopyWith?
@@ -65,6 +67,7 @@ class DocumentTableState extends Equatable {
     Document? Function()? lastDeletedDocument,
     List<Document> Function()? documentsSelected,
     List<DocumentVersion> Function()? documentsVersionOfSelectedDoc,
+    int?  parentIndex,
   }) {
     return DocumentTableState(
       status: status != null ? status() : this.status,
@@ -73,6 +76,7 @@ class DocumentTableState extends Equatable {
           lastDeletedDocument != null ? lastDeletedDocument() : this.lastDeletedDocument,
       documentsSelected: documentsSelected != null ? documentsSelected() : this.documentsSelected,
       documentsVersionOfSelectedDoc: documentsVersionOfSelectedDoc != null ? documentsVersionOfSelectedDoc() : this.documentsVersionOfSelectedDoc,
+      parentIndex: parentIndex ?? this.parentIndex,
     );
   }
 
@@ -84,5 +88,6 @@ class DocumentTableState extends Equatable {
         lastDeletedDocument,
         documentsSelected,
         documentsVersionOfSelectedDoc,
+        parentIndex,
       ];
 }

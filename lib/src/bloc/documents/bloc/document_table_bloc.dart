@@ -22,6 +22,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     on<DocumentTableGetDocumentVersions>(_onDocumentTableGetDocumentVersions);
     on<DocumentTableFieldChanged>(_onDocumentTableFieldChanged);
     on<DocumentTableSort>(_onDocumentTableSort);
+    on<DocumentTableChangeParentIndex>(_onDocumentTableChangeParentIndex);
   }
 
   final Repository _dataRepository;
@@ -192,11 +193,11 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
       case 5:
         List<Document> documentsSorted = state.documents;
         if (event.ascending) {
-          documentsSorted.sort((a, b) => (a.documentOwner ?? ' ')
-              .compareTo(b.documentOwner ?? ''));
+          documentsSorted.sort((a, b) =>
+              (a.documentOwner ?? ' ').compareTo(b.documentOwner ?? ''));
         } else {
-          documentsSorted.sort((a, b) => -(a.documentOwner ?? ' ')
-              .compareTo(b.documentOwner ?? ''));
+          documentsSorted.sort((a, b) =>
+              -(a.documentOwner ?? ' ').compareTo(b.documentOwner ?? ''));
         }
         emit(state.copyWith(
           documents: () => documentsSorted,
@@ -206,4 +207,15 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     }
     emit(state.copyWith(status: () => DocumentTableStatus.success));
   }
+
+  FutureOr<void> _onDocumentTableChangeParentIndex(
+      DocumentTableChangeParentIndex event, Emitter<DocumentTableState> emit) {
+    int parentIndex = state.documents.indexWhere((element) =>
+        element.name ==
+        (state.documents[event.indexPressed].parentDocumentName ?? ''));
+        emit(state.copyWith(
+          parentIndex: parentIndex,
+        ));
+  }
+   
 }

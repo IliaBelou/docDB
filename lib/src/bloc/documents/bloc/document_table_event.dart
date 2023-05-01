@@ -61,6 +61,13 @@ class DocumentTableSort extends DocumentTableEvent {
   final bool ascending;
 }
 
+class DocumentTableChangeParentIndex extends DocumentTableEvent {
+  const DocumentTableChangeParentIndex(this.indexPressed);
+
+  final int indexPressed;
+}
+
+
 
 
 
