@@ -6,6 +6,7 @@ import 'package:docdb/src/models/document_version.dart';
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
 
+
 part 'document_table_event.dart';
 part 'document_table_state.dart';
 
@@ -213,9 +214,9 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     int parentIndex = state.documents.indexWhere((element) =>
         element.name ==
         (state.documents[event.indexPressed].parentDocumentName ?? ''));
-        emit(state.copyWith(
-          parentIndex: parentIndex,
-        ));
+    emit(state.copyWith(
+      parentIndex: parentIndex,
+    ));
   }
-   
+
 }

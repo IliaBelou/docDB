@@ -13,3 +13,9 @@ class DocumentVersionDialogGetDocumentVersions
 
   final String docName;
 }
+
+class DocumentVersionDialogFileShow extends  DocumentVersionDialogEvent {
+  const DocumentVersionDialogFileShow(this.documentVersion);
+
+  final DocumentVersion documentVersion;
+}
