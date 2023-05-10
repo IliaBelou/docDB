@@ -39,6 +39,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     emit(state.copyWith(
       status: () => DocumentTableStatus.success,
       documents: () => documentsModel,
+      filteredDocuments: () => documentsModel,
     ));
   }
 
@@ -99,9 +100,14 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
           int index = state.documents
               .indexWhere(((element) => element.name == newDocumentValue.name));
           List<Document> newDocuments = state.documents.toList();
+          int indexFiltered = state.filteredDocuments
+              .indexWhere(((element) => element.name == newDocumentValue.name));
+          List<Document> newFilteredDocuments = state.filteredDocuments.toList();
           newDocuments[index] = newDocumentValue;
+          newFilteredDocuments[indexFiltered] = newDocumentValue;
           emit(state.copyWith(
             documents: () => newDocuments,
+            filteredDocuments: () => newFilteredDocuments,
           ));
           break;
         default:
@@ -115,7 +121,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
     switch (event.columnIndex) {
       case 0:
-        List<Document> documentsSorted = state.documents;
+        List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted
               .sort((a, b) => (a.documentId ?? 0).compareTo(b.documentId ?? 0));
@@ -128,7 +134,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         ));
         break;
       case 1:
-        List<Document> documentsSorted = state.documents;
+        List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted
               .sort((a, b) => (a.name ?? ' ').compareTo(b.name ?? ''));
@@ -141,7 +147,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         ));
         break;
       case 2:
-        List<Document> documentsSorted = state.documents;
+        List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted.sort(
               (a, b) => (a.createDate ?? ' ').compareTo(b.createDate ?? ''));
@@ -154,7 +160,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         ));
         break;
       case 3:
-        List<Document> documentsSorted = state.documents;
+        List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted.sort((a, b) => (a.expectedCompletionDate ?? ' ')
               .compareTo(b.expectedCompletionDate ?? ''));
@@ -167,7 +173,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         ));
         break;
       case 4:
-        List<Document> documentsSorted = state.documents;
+        List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted.sort((a, b) {
             if (a.isCompleted == true && b.isCompleted == false) {
@@ -194,7 +200,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         ));
         break;
       case 5:
-        List<Document> documentsSorted = state.documents;
+        List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted.sort((a, b) =>
               (a.documentOwner ?? ' ').compareTo(b.documentOwner ?? ''));
@@ -213,9 +219,9 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
 
   FutureOr<void> _onDocumentTableChangeParentIndex(
       DocumentTableChangeParentIndex event, Emitter<DocumentTableState> emit) {
-    int parentIndex = state.documents.indexWhere((element) =>
+    int parentIndex = state.filteredDocuments.indexWhere((element) =>
         element.name ==
-        (state.documents[event.indexPressed].parentDocumentName ?? ''));
+        (state.filteredDocuments[event.indexPressed].parentDocumentName ?? ''));
     emit(state.copyWith(
       parentIndex: parentIndex,
     ));
@@ -235,7 +241,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         .toList();
 
     emit(state.copyWith(
-      documents: () => documentsFiltered,
+      filteredDocuments: () => documentsFiltered,
     ));
   }
 }

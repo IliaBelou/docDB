@@ -60,9 +60,11 @@ class DocumentTableView extends StatelessWidget {
                     tooltip: 'Поиск документов',
                   ),
                   IconButton(
-                    onPressed: () => {},
+                    onPressed: () => {
+                      context.read<DocumentTableBloc>().add(const DocumentTableGetAllDocsRequested())
+                    },
                     icon: const Icon(Icons.refresh),
-                    tooltip: 'Обновить страницу',
+                    tooltip: 'Обновить',
                   ),
                 ],
                 //initialFirstRowIndex:
@@ -70,7 +72,7 @@ class DocumentTableView extends StatelessWidget {
                 sortColumnIndex: columnIndexvalue,
                 sortAscending: sortAscending,
                 source: DocumentTableData(
-                    documents: state.documents, context: context, state: state),
+                    documents: state.filteredDocuments, context: context, state: state),
                 columns: [
                   DataColumn(
                     onSort: (columnIndex, ascending) {
