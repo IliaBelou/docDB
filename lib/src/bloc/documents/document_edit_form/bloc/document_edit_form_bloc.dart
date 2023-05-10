@@ -79,6 +79,7 @@ class DocumentEditFormBloc
           .onError((error, stackTrace) => emit(state.copyWith(
                 status: () => DocumentEditFormStatus.failure,
               )));
+      
     }
   }
 

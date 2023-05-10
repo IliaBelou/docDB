@@ -9,7 +9,15 @@ class FileRepository {
       return 'path or version not provided';
     }
     // Получаем имя файла с расширением из полного пути к файлу.
-    final fileNameWithExtension = (pathToFile ?? '').split(r'\').last;
+    String separator, separatorWithQuoting;
+    if (Platform.isWindows) {
+      separator = r'\';
+      separatorWithQuoting = '\\';
+    } else {
+      separator = r'/';
+      separatorWithQuoting = '/';
+    }
+    final fileNameWithExtension = (pathToFile ?? '').split(separator).last;
 
     // Получаем имя файла без расширения.
     final fileName = fileNameWithExtension.split('.').first;
@@ -25,7 +33,7 @@ class FileRepository {
     // Копируем файл в папку и переименовываем как fileName + version.
     final newFileName =
         '$fileName$version.${fileNameWithExtension.split('.').last}';
-    final newPathToFile = '${directory.path}\\$newFileName';
+    final newPathToFile = '${directory.path}$separatorWithQuoting$newFileName';
     await File(pathToFile ?? '').copy(newPathToFile);
 
     // Возвращаем новое имя файла.

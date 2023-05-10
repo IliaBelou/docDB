@@ -24,6 +24,8 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     on<DocumentTableFieldChanged>(_onDocumentTableFieldChanged);
     on<DocumentTableSort>(_onDocumentTableSort);
     on<DocumentTableChangeParentIndex>(_onDocumentTableChangeParentIndex);
+    on<DocumentTableChangedocToFindStr>(_onDocumentTableChangedocToFindStr);
+    on<DocumentTableFilter>(_onDocumentTableFilter);
   }
 
   final Repository _dataRepository;
@@ -219,4 +221,21 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     ));
   }
 
+  FutureOr<void> _onDocumentTableChangedocToFindStr(
+      DocumentTableChangedocToFindStr event, Emitter<DocumentTableState> emit) {
+    emit(state.copyWith(
+      docToFindStr: event.docToFindStr,
+    ));
+  }
+
+  FutureOr<void> _onDocumentTableFilter(
+      DocumentTableFilter event, Emitter<DocumentTableState> emit) {
+    List<Document> documentsFiltered = state.documents
+        .where((item) => item.name!.contains(state.docToFindStr))
+        .toList();
+
+    emit(state.copyWith(
+      documents: () => documentsFiltered,
+    ));
+  }
 }

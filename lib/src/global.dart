@@ -6,12 +6,12 @@ var config = Config();
 class Config {
   String projectName;
   String pathToDb;
-  String pathToDb1 ; // = r'C:\VS projects\Flutter\DBs\SQlite\docDB\doc_dbDatabase.db'
-  String projectName1 ; // = r'ИСБУ-23900'
+  String pathToDb1;
+  String projectName1;
   String pathToDb2;
   String projectName2;
-  String dateAndTimeFormat ; //= 'yyyy-MM-dd HH:mm:ss'
-  String fileFolder ; //= r'C:\VS projects\Flutter\DocDB\files\'
+  String dateAndTimeFormat;
+  String fileFolder;
   String? lastLoginName;
 
   Config({
@@ -25,7 +25,6 @@ class Config {
     this.fileFolder = '',
     this.lastLoginName = '',
   });
-
 
   factory Config.fromJson(Map<String, dynamic> json) {
     return Config(
@@ -42,7 +41,8 @@ class Config {
   }
 
   Map<String, dynamic> toJson() {
-    return {'pathToDb': pathToDb,
+    return {
+      'pathToDb': pathToDb,
      'projectName': projectName,
      'pathToDb1': pathToDb1,
      'projectName1': projectName1,
@@ -55,14 +55,28 @@ class Config {
   }
 
   Future<Config> fromFile() async {
-    final file = File(r'config\config.json.txt');
+     String configPath = r'config\config.json.txt';
+    if (Platform.isLinux) {
+      configPath = r'config/configLinux.json.txt';
+    }
+    if (Platform.isWindows) {
+      configPath = r'config\configWindows.json.txt';
+    }
+    final file = File(configPath);
     final jsonString = await file.readAsString();
     final jsonMap = json.decode(jsonString);
     return Config.fromJson(jsonMap);
   }
 
   Future<void> toFile() async {
-    final file = File(r'config\config.json.txt');
+    String configPath = r'config\config.json.txt';
+    if (Platform.isLinux) {
+      configPath = r'config/configLinux.json.txt';
+    }
+    if (Platform.isWindows) {
+      configPath = r'config\configWindows.json.txt';
+    }
+    final file = File(configPath);
      final jsonData = jsonEncode(toJson());
     await file.writeAsString(jsonData);
   }

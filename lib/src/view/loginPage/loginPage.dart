@@ -50,8 +50,8 @@ class ProjectDropDownMenu extends StatefulWidget {
 }
 
 class _ProjectDropDownMenuState extends State<ProjectDropDownMenu> {
-  String? value = "ИСБУ-23900";
-  final items = ["ИСБУ-23900", "ИСБУ-НК"];
+  String? value = config.projectName;
+  final items = [config.projectName1, config.projectName2];
 
   @override
   Widget build(BuildContext context) {
@@ -64,17 +64,14 @@ class _ProjectDropDownMenuState extends State<ProjectDropDownMenu> {
           onChanged: (value) => setState(
                 () => {
                   this.value = value,
-                  if (value == "ИСБУ-23900")
+                  if (value == items[1])
                     {
-                      config.pathToDb =
-                         config.pathToDb1 ,
+                      config.pathToDb = config.pathToDb1,
                       config.projectName = config.projectName1
-
                     }
                   else
                     {
-                      config.pathToDb =
-                          config.pathToDb2,
+                      config.pathToDb = config.pathToDb2,
                       config.projectName = config.projectName2
                     }
                 },

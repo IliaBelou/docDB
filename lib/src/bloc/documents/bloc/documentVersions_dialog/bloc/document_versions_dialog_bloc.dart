@@ -38,10 +38,22 @@ class DocumentVersionDialogBloc
   FutureOr<void> _onDocumentVersionDialogFileShow(
       DocumentVersionDialogFileShow event,
       Emitter<DocumentVersionDialogState> emit) async {
+    String separator, separatorWithQuoting;
+
+    if (Platform.isWindows) {
+      separator = r'\';
+      separatorWithQuoting = '\\';
+    } else {
+      separator = r'/';
+      separatorWithQuoting = '/';
+    }
     String fileNameWithExtension =
-        (event.documentVersion.path ?? '').split(r'\').last;
+        (event.documentVersion.path ?? '').split(separator).last;
     String exTension = fileNameWithExtension.split('.').last;
+    Directory current = Directory.current;
     await File(event.documentVersion.path ?? '').copy('temp.$exTension');
-    launchUrl(Uri.file("temp.$exTension", windows: true));
+    Uri uriToFile = Uri.file("${current.path}/temp.$exTension",
+        windows: Platform.isWindows);
+    launchUrl(uriToFile);
   }
 }

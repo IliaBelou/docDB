@@ -1,16 +1,11 @@
-
-import 'package:docdb/src/bloc/documents/document_edit_form/bloc/document_edit_form_bloc.dart';
 import 'package:flutter/material.dart';
 import '/src/models/document.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '/src/resources/repository.dart';
 import '/src/bloc/documents/bloc/document_table_bloc.dart';
-import '/src/bloc/documents/bloc/documentVersions_dialog/bloc/document_versions_dialog_bloc.dart';
-import '/src/models/document_version.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'dart:io';
-import 'package:data_table_2/data_table_2.dart';
 import '/src/view/documentsPage/document_version_list.dart';
+import 'package:simple_icons/simple_icons.dart';
+
 
 class DocumentTable extends StatelessWidget {
   const DocumentTable({super.key});
@@ -34,7 +29,6 @@ class DocumentTableView extends StatelessWidget {
   int? columnIndexvalue = 0;
   bool sortAscending = true;
 
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<DocumentTableBloc, DocumentTableState>(
@@ -47,6 +41,32 @@ class DocumentTableView extends StatelessWidget {
           builder: (context, state) {
             if (state.status == DocumentTableStatus.success) {
               return PaginatedDataTable(
+                header: TextField(
+                  onChanged: (findStr) => {
+                    context
+                        .read<DocumentTableBloc>()
+                        .add(DocumentTableChangedocToFindStr(findStr))
+                  },
+                  decoration: const InputDecoration(labelText: 'Найти документ'),
+                ),
+                actions: <IconButton>[
+                  IconButton(
+                    onPressed: () => {
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(const DocumentTableFilter())
+                    },
+                    icon: const Icon(Icons.find_in_page),
+                    tooltip: 'Поиск документов',
+                  ),
+                  IconButton(
+                    onPressed: () => {},
+                    icon: const Icon(Icons.refresh),
+                    tooltip: 'Обновить страницу',
+                  ),
+                ],
+                //initialFirstRowIndex:
+                //    state.parentIndex == -1 ? 1 : state.parentIndex,
                 sortColumnIndex: columnIndexvalue,
                 sortAscending: sortAscending,
                 source: DocumentTableData(
@@ -60,7 +80,13 @@ class DocumentTableView extends StatelessWidget {
                       sortAscending = !sortAscending;
                       columnIndexvalue = columnIndex;
                     },
-                    label: const Text('Номер'),
+                    label: const Expanded(
+                      child: Text(
+                        'Номер',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     numeric: true,
                   ),
                   DataColumn(
@@ -72,10 +98,19 @@ class DocumentTableView extends StatelessWidget {
                         columnIndexvalue = columnIndex;
                       },
                       label: const Expanded(
-                          child:
-                              Text('Название', textAlign: TextAlign.center))),
+                          child: Text(
+                        'Название',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ))),
                   DataColumn(
-                    label: const Text('Дата регистрации'),
+                    label: const Expanded(
+                      child: Text(
+                        'Дата регистрации',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     onSort: (columnIndex, ascending) {
                       context
                           .read<DocumentTableBloc>()
@@ -85,7 +120,13 @@ class DocumentTableView extends StatelessWidget {
                     },
                   ),
                   DataColumn(
-                    label: const Text('Дата выполнения'),
+                    label: const Expanded(
+                      child: Text(
+                        'Дата выполнения',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     onSort: (columnIndex, ascending) {
                       context
                           .read<DocumentTableBloc>()
@@ -95,7 +136,13 @@ class DocumentTableView extends StatelessWidget {
                     },
                   ),
                   DataColumn(
-                    label: const Text('Выполнено'),
+                    label: const Expanded(
+                      child: Text(
+                        'Выполнено',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     onSort: (columnIndex, ascending) {
                       context
                           .read<DocumentTableBloc>()
@@ -105,7 +152,13 @@ class DocumentTableView extends StatelessWidget {
                     },
                   ),
                   DataColumn(
-                    label: const Text('Владелец'),
+                    label: const Expanded(
+                      child: Text(
+                        'Владелец',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     onSort: (columnIndex, ascending) {
                       context
                           .read<DocumentTableBloc>()
@@ -115,11 +168,38 @@ class DocumentTableView extends StatelessWidget {
                     },
                   ),
                   const DataColumn(
-                    label: Text('Версия'),
+                    label: Expanded(
+                      child: Text(
+                        'Версия',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
-                  const DataColumn(label: Text('Наследует')),
-                  const DataColumn(label: Text('История версий')),
-                  const DataColumn(label: Text('Удалить'))
+                  const DataColumn(
+                      label: Expanded(
+                    child: Text(
+                      'Наследует',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  )),
+                  const DataColumn(
+                      label: Expanded(
+                    child: Text(
+                      'История версий',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  )),
+                  const DataColumn(
+                      label: Expanded(
+                    child: Text(
+                      'Удалить',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ))
                 ],
                 columnSpacing: 30,
                 horizontalMargin: 5,
@@ -137,8 +217,6 @@ class DocumentTableView extends StatelessWidget {
     );
   }
 }
-
-
 
 class DocumentTableData extends DataTableSource {
   DocumentTableData({
@@ -158,6 +236,23 @@ class DocumentTableData extends DataTableSource {
   int get selectedRowCount => 0;
   @override
   DataRow getRow(int index) {
+    String? documentExtension = documents[index].name?.split(r'.').last;
+    Icon nameIcon = Icon(Icons.edit_document);
+    switch (documentExtension) {
+      case 'docx':
+        nameIcon = const Icon(SimpleIcons.microsoftword);
+        break;
+      case 'doc':
+        nameIcon = const Icon(SimpleIcons.microsoftword);
+        break;
+      case 'xlsx':
+        nameIcon = const Icon(SimpleIcons.microsoftexcel);
+        break;
+      case 'jpg':
+        nameIcon = const Icon(SimpleIcons.jpeg);
+        break;
+      default:
+    }
     return DataRow(
       color: state.parentIndex == index
           ? MaterialStateColor.resolveWith(
@@ -169,13 +264,24 @@ class DocumentTableData extends DataTableSource {
         DataCell(Text(documents[index].documentId.toString())),
         // Название
         DataCell(SizedBox(
-            width: 200,
-            child: Tooltip(
-              message: documents[index].name ?? '',
-              child: Text(
-                documents[index].name ?? '',
-                overflow: TextOverflow.ellipsis,
-              ),
+            width: 250,
+            child: Row(
+              children: [
+                nameIcon,
+                const SizedBox(
+                  width: 10,
+                ),
+                SizedBox(
+                  width: 200,
+                  child: Tooltip(
+                    message: documents[index].name ?? '',
+                    child: Text(
+                      documents[index].name ?? '',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
             ))),
         // Дата регистрации
         DataCell(Text(documents[index].createDate ?? '')),
@@ -193,6 +299,14 @@ class DocumentTableData extends DataTableSource {
         )),
         // Выполнено
         DataCell(TextButton(
+            style: TextButton.styleFrom(
+              backgroundColor: documents[index].isCompleted == false
+                    ? Colors.blue
+                    : Colors.green,
+              elevation: 5,
+              shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(5))),
+            ),
             onPressed: () {
               context.read<DocumentTableBloc>().add(DocumentTableFieldChanged(
                   (documents[index].name ?? ''),
@@ -203,11 +317,8 @@ class DocumentTableData extends DataTableSource {
               (documents[index].isCompleted == false
                   ? 'Не выполнено'
                   : 'Выполнено'),
-              style: TextStyle(
+              style: const TextStyle(
                 color: Colors.white,
-                backgroundColor: documents[index].isCompleted == false
-                    ? Colors.blue
-                    : Colors.green,
               ),
             ))),
         // Владелец
@@ -217,7 +328,9 @@ class DocumentTableData extends DataTableSource {
         //Наследует
         DataCell(TextButton(
             onPressed: () {
-              context.read<DocumentTableBloc>().add(DocumentTableChangeParentIndex(index));
+              context
+                  .read<DocumentTableBloc>()
+                  .add(DocumentTableChangeParentIndex(index));
             },
             child: Text(documents[index].parentDocumentName ?? ''))),
         DataCell(TextButton(

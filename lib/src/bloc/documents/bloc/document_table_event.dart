@@ -67,9 +67,12 @@ class DocumentTableChangeParentIndex extends DocumentTableEvent {
   final int indexPressed;
 }
 
+class DocumentTableChangedocToFindStr extends DocumentTableEvent {
+  const DocumentTableChangedocToFindStr(this.docToFindStr);
 
+  final String docToFindStr;
+}
 
-
-
-
-
+class DocumentTableFilter extends DocumentTableEvent {
+  const DocumentTableFilter();
+}

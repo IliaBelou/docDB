@@ -8,20 +8,23 @@ class DocumentTableState extends Equatable {
   const DocumentTableState({
     this.status = DocumentTableStatus.initial,
     this.documents = const [],
+    this.filteredDocuments = const [],
     this.lastDeletedDocument, 
     this.documentsSelected = const [],
     this.documentsVersionOfSelectedDoc = const [],
     this.parentIndex = -1,
+    this.docToFindStr = '',
   });
 
   // Какие параметры хранит состояние
   final DocumentTableStatus status;
   final List<Document> documents;
+  final List<Document> filteredDocuments; 
   final Document? lastDeletedDocument;
   final List<Document> documentsSelected;
   final List<DocumentVersion> documentsVersionOfSelectedDoc;
   final int parentIndex; 
-
+  final String docToFindStr;
 //////////////////////////////////////////////CopyWith//////////////////////////////////////////////////////////
 // Q: Зачем нужен метод CopyWith?
 // A: Метод позволяет создать копию объекта DocumentTableState с возможностью изменения только нужных полей, не трогая значения остальных полей.
@@ -64,19 +67,28 @@ class DocumentTableState extends Equatable {
   DocumentTableState copyWith({
     DocumentTableStatus Function()? status,
     List<Document> Function()? documents,
+    List<Document> Function()? filteredDocuments,
     Document? Function()? lastDeletedDocument,
     List<Document> Function()? documentsSelected,
     List<DocumentVersion> Function()? documentsVersionOfSelectedDoc,
-    int?  parentIndex,
+    int? parentIndex,
+    String? docToFindStr,
   }) {
     return DocumentTableState(
       status: status != null ? status() : this.status,
       documents: documents != null ? documents() : this.documents,
-      lastDeletedDocument:
-          lastDeletedDocument != null ? lastDeletedDocument() : this.lastDeletedDocument,
-      documentsSelected: documentsSelected != null ? documentsSelected() : this.documentsSelected,
-      documentsVersionOfSelectedDoc: documentsVersionOfSelectedDoc != null ? documentsVersionOfSelectedDoc() : this.documentsVersionOfSelectedDoc,
+      filteredDocuments: filteredDocuments != null ? filteredDocuments() : this.filteredDocuments,
+      lastDeletedDocument: lastDeletedDocument != null
+          ? lastDeletedDocument()
+          : this.lastDeletedDocument,
+      documentsSelected: documentsSelected != null
+          ? documentsSelected()
+          : this.documentsSelected,
+      documentsVersionOfSelectedDoc: documentsVersionOfSelectedDoc != null
+          ? documentsVersionOfSelectedDoc()
+          : this.documentsVersionOfSelectedDoc,
       parentIndex: parentIndex ?? this.parentIndex,
+      docToFindStr: docToFindStr ?? this.docToFindStr,
     );
   }
 
@@ -85,9 +97,11 @@ class DocumentTableState extends Equatable {
   List<Object?> get props => [
         status,
         documents,
+        filteredDocuments,
         lastDeletedDocument,
         documentsSelected,
         documentsVersionOfSelectedDoc,
         parentIndex,
+        docToFindStr,
       ];
 }
