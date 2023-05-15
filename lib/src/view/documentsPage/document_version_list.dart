@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '/src/resources/repository.dart';
 import '/src/bloc/documents/bloc/documentVersions_dialog/bloc/document_versions_dialog_bloc.dart';
-
 
 class DocumentVersionList extends StatelessWidget {
   final String documentName;
@@ -20,9 +20,34 @@ class DocumentVersionList extends StatelessWidget {
           if (state.status == DocumentVersionDialogStatus.success) {
             if (state.documentsVersions.isEmpty) {
               return AlertDialog(
-                title: Text(
-                  documentName,
-                  textAlign: TextAlign.center,
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 200,
+                      child: Tooltip(
+                        message: documentName,
+                        child: Text(
+                          documentName,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 20),
+                    IconButton(
+                      icon: Icon(Icons.copy),
+                      iconSize: 20,
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: documentName));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                              content: Text(
+                                  'Скопировано в буфер обмена: $documentName')),
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -37,9 +62,34 @@ class DocumentVersionList extends StatelessWidget {
               );
             }
             return AlertDialog(
-              title: Text(
-                documentName,
-                textAlign: TextAlign.center,
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 200,
+                    child: Tooltip(
+                      message: documentName,
+                      child: Text(
+                        documentName,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 20),
+                  IconButton(
+                    icon: Icon(Icons.copy),
+                    iconSize: 20,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: documentName));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                            content: Text(
+                                'Скопировано в буфер обмена: $documentName')),
+                      );
+                    },
+                  ),
+                ],
               ),
               scrollable: true,
               content: Column(
@@ -76,7 +126,10 @@ class DocumentVersionList extends StatelessWidget {
                             ),
                             const SizedBox(width: 16.0),
                             ElevatedButton(
-                              onPressed: () => context.read<DocumentVersionDialogBloc>().add(DocumentVersionDialogFileShow(documentVersion)),
+                              onPressed: () => context
+                                  .read<DocumentVersionDialogBloc>()
+                                  .add(DocumentVersionDialogFileShow(
+                                      documentVersion)),
                               child: const Text('Открыть файл'),
                             ),
                             const SizedBox(height: 50.0),

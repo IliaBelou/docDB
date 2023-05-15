@@ -34,12 +34,17 @@ class DocumentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
+    void documentDialogClosed() {
+      print("DocumentDialogClosed");
+
+    }
+
     void showAddDocumentDialog(List<XFile> files) {
       debugPrint("showAddDocumentDialog");
       showDialog(
         context: context,
         builder: (BuildContext context) {
-            return DocumentAddDialog(files);
+            return DocumentAddDialog(files,documentDialogClosed);
       },
     );
     }

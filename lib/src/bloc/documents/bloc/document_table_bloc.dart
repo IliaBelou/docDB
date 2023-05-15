@@ -6,7 +6,6 @@ import 'package:docdb/src/models/document_version.dart';
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
 
-
 part 'document_table_event.dart';
 part 'document_table_state.dart';
 
@@ -36,10 +35,13 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     //TODO: обработать состояние failure
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
     List<Document> documentsModel = await _dataRepository.getAllDocuments();
+    List<Document> sortedDocuments = documentsModel;
+    sortDocuments(sortedDocuments, state.ascending, state.columnIndex);
     emit(state.copyWith(
       status: () => DocumentTableStatus.success,
       documents: () => documentsModel,
-      filteredDocuments: () => documentsModel,
+      filteredDocuments: () => filterDocuments(sortedDocuments
+      , state.docToFindStr),
     ));
   }
 
@@ -50,9 +52,13 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     await _dataRepository.deleteDocument(event.document.name ?? ' ');
     await _dataRepository.deleteDocumentFolder(event.document.name ?? ' ');
     List<Document> documentsModel = await _dataRepository.getAllDocuments();
+    List<Document> sortedDocuments = documentsModel;
+    sortDocuments(sortedDocuments, state.ascending, state.columnIndex);
     emit(state.copyWith(
       status: () => DocumentTableStatus.success,
       documents: () => documentsModel,
+      filteredDocuments: () => filterDocuments(sortedDocuments
+      , state.docToFindStr),
     ));
   }
 
@@ -102,7 +108,8 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
           List<Document> newDocuments = state.documents.toList();
           int indexFiltered = state.filteredDocuments
               .indexWhere(((element) => element.name == newDocumentValue.name));
-          List<Document> newFilteredDocuments = state.filteredDocuments.toList();
+          List<Document> newFilteredDocuments =
+              state.filteredDocuments.toList();
           newDocuments[index] = newDocumentValue;
           newFilteredDocuments[indexFiltered] = newDocumentValue;
           emit(state.copyWith(
@@ -214,7 +221,10 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
         break;
       default:
     }
-    emit(state.copyWith(status: () => DocumentTableStatus.success));
+    emit(state.copyWith(
+        status: () => DocumentTableStatus.success,
+        ascending: event.ascending,
+        columnIndex: event.columnIndex));
   }
 
   FutureOr<void> _onDocumentTableChangeParentIndex(
@@ -244,4 +254,80 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
       filteredDocuments: () => documentsFiltered,
     ));
   }
+}
+
+void sortDocuments(
+    List<Document> documentsSorted, bool ascending, int columnIndex) {
+  switch (columnIndex) {
+    case 0:
+      if (ascending) {
+        documentsSorted
+            .sort((a, b) => (a.documentId ?? 0).compareTo(b.documentId ?? 0));
+      } else {
+        documentsSorted
+            .sort((a, b) => -(a.documentId ?? 0).compareTo(b.documentId ?? 0));
+      }
+      break;
+    case 1:
+      if (ascending) {
+        documentsSorted.sort((a, b) => (a.name ?? ' ').compareTo(b.name ?? ''));
+      } else {
+        documentsSorted
+            .sort((a, b) => -(a.name ?? ' ').compareTo(b.name ?? ''));
+      }
+      break;
+    case 2:
+      if (ascending) {
+        documentsSorted.sort(
+            (a, b) => (a.createDate ?? ' ').compareTo(b.createDate ?? ''));
+      } else {
+        documentsSorted.sort(
+            (a, b) => -(a.createDate ?? ' ').compareTo(b.createDate ?? ''));
+      }
+      break;
+    case 3:
+      if (ascending) {
+        documentsSorted.sort((a, b) => (a.expectedCompletionDate ?? ' ')
+            .compareTo(b.expectedCompletionDate ?? ''));
+      } else {
+        documentsSorted.sort((a, b) => -(a.expectedCompletionDate ?? ' ')
+            .compareTo(b.expectedCompletionDate ?? ''));
+      }
+      break;
+    case 4:
+      if (ascending) {
+        documentsSorted.sort((a, b) {
+          if (a.isCompleted == true && b.isCompleted == false) {
+            return 1;
+          } else if (a.isCompleted == false && b.isCompleted == true) {
+            return -1;
+          } else {
+            return 0;
+          }
+        });
+      } else {
+        documentsSorted.sort((a, b) {
+          if (a.isCompleted == true && b.isCompleted == false) {
+            return -1;
+          } else if (a.isCompleted == false && b.isCompleted == true) {
+            return 1;
+          } else {
+            return 0;
+          }
+        });
+      }
+      break;
+    case 5:
+      if (ascending) {
+        documentsSorted.sort((a, b) =>
+            (a.documentOwner ?? ' ').compareTo(b.documentOwner ?? ''));
+      } else {
+        documentsSorted.sort((a, b) =>
+            -(a.documentOwner ?? ' ').compareTo(b.documentOwner ?? ''));
+      }
+  }
+}
+
+List<Document> filterDocuments(List<Document> docs, String strToFilter) {
+      return docs.where((item) => item.name!.contains(strToFilter)).toList();
 }

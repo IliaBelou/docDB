@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cross_file/cross_file.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '/src/bloc/documents/document_edit_form/bloc/document_edit_form_bloc.dart';
 import '/src/bloc/login/login_bloc.dart';
@@ -8,12 +7,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '/src/resources/repository.dart';
 import '/src/global.dart';
 import '/src/widgets/date_picker_text_field.dart';
-import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class DocumentAddDialog extends StatefulWidget {
   List<XFile> _files;
+  final Function() dialogClosed;
 
-  DocumentAddDialog(List<XFile> this._files);
+  DocumentAddDialog(List<XFile> this._files,this.dialogClosed);
+
 
   @override
   _DocumentAddDialogState createState() => _DocumentAddDialogState();
@@ -46,6 +46,7 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
     _fileController.dispose();
     _inheritsFromController.dispose();
     _versionController.dispose();
+    widget.dialogClosed();
     super.dispose();
   }
 

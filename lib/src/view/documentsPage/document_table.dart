@@ -38,10 +38,13 @@ class DocumentTableView extends StatelessWidget {
       child: Scaffold(
         // appBar: AppBar(title: Text('My Data Table')),
         body: BlocBuilder<DocumentTableBloc, DocumentTableState>(
+          buildWhen: (previous, current) => previous != current && previous.docToFindStr == current.docToFindStr,
           builder: (context, state) {
+            TextEditingController docToFindController = TextEditingController(text: state.docToFindStr) ;
             if (state.status == DocumentTableStatus.success) {
               return PaginatedDataTable(
                 header: TextField(
+                  controller: docToFindController,
                   onChanged: (findStr) => {
                     context
                         .read<DocumentTableBloc>()
