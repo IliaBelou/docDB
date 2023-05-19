@@ -20,6 +20,10 @@ class DocumentVersionDialogBloc
     on<DocumentVersionDialogGetDocumentVersions>(
         _onDocumentVersionDialogGetDocumentVersions);
     on<DocumentVersionDialogFileShow>(_onDocumentVersionDialogFileShow);
+    on<DocumentVersionDialogCopyVersionToLocalRepository>(
+        _onDocumentVersionDialogCopyVersionToLocalRepository);
+    on<DocumentVersionDialogShowDocumentInRepository>(
+        _onDocumentVersionDialogShowDocumentInRepository);
   }
 
   final Repository _dataRepository;
@@ -55,5 +59,54 @@ class DocumentVersionDialogBloc
     Uri uriToFile = Uri.file("${current.path}/temp.$exTension",
         windows: Platform.isWindows);
     launchUrl(uriToFile);
+  }
+
+  FutureOr<void> _onDocumentVersionDialogCopyVersionToLocalRepository(
+      DocumentVersionDialogCopyVersionToLocalRepository event,
+      Emitter<DocumentVersionDialogState> emit) async {
+    String separator, separatorWithQuoting;
+    if (Platform.isWindows) {
+      separator = r'\';
+      separatorWithQuoting = '\\';
+    } else {
+      separator = r'/';
+      separatorWithQuoting = '/';
+    }
+    String fileNameWithExtension =
+        (event.documentVersion.path ?? '').split(separator).last;
+
+    await File(event.documentVersion.path ?? '')
+        .copy('localRepository$separator${event.documentVersion.name}');
+  }
+
+  FutureOr<void> _onDocumentVersionDialogShowDocumentInRepository(
+      DocumentVersionDialogShowDocumentInRepository event,
+      Emitter<DocumentVersionDialogState> emit) async {
+    Directory current = Directory.current;
+
+    String separator, separatorWithQuoting;
+     if (Platform.isWindows) {
+      separator = r'\';
+      separatorWithQuoting = '\\';
+    } else {
+      separator = r'/';
+      separatorWithQuoting = '/';
+    }
+    String repoName = "localRepository";
+    String path = '${current.path}$separator$repoName$separator${event.docName}'; 
+     if (event.docName.isEmpty) {
+      path = path.replaceAll("/", "\\"); // necessary for Windows
+      await Process.start('explorer', [path]);
+    } 
+    else {
+      ProcessResult result = await 
+        Process.run('cmd', ['/c', 'start', '', path]);
+      if (result.exitCode == 0) {
+        // good
+      } 
+      else {
+        // bad
+      }
+   }
   }
 }

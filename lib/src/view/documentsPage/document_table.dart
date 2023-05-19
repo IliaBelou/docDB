@@ -5,18 +5,20 @@ import '/src/resources/repository.dart';
 import '/src/bloc/documents/bloc/document_table_bloc.dart';
 import '/src/view/documentsPage/document_version_list.dart';
 import 'package:simple_icons/simple_icons.dart';
+import 'package:cross_file/cross_file.dart';
 
 
 class DocumentTable extends StatelessWidget {
-  const DocumentTable({super.key});
+  DocumentTable({super.key,required this.openDocumentEdit});
 
+  final Function(List<XFile>) openDocumentEdit;
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => DocumentTableBloc(
         dataRepository: context.read<Repository>(),
       )..add(const DocumentTableGetAllDocsRequested()),
-      child: DocumentTableView(),
+      child: DocumentTableView(openDocumentEdit:openDocumentEdit ),
     );
   }
 }
@@ -24,11 +26,13 @@ class DocumentTable extends StatelessWidget {
 class DocumentTableView extends StatelessWidget {
   DocumentTableView({
     super.key,
+    required this.openDocumentEdit
   });
 
   int? columnIndexvalue = 0;
   bool sortAscending = true;
-
+  final Function(List<XFile>) openDocumentEdit;
+  
   @override
   Widget build(BuildContext context) {
     return BlocListener<DocumentTableBloc, DocumentTableState>(
@@ -75,7 +79,7 @@ class DocumentTableView extends StatelessWidget {
                 sortColumnIndex: columnIndexvalue,
                 sortAscending: sortAscending,
                 source: DocumentTableData(
-                    documents: state.filteredDocuments, context: context, state: state),
+                    documents: state.filteredDocuments, context: context, state: state, openDocumentEdit: openDocumentEdit),
                 columns: [
                   DataColumn(
                     onSort: (columnIndex, ascending) {
@@ -228,10 +232,12 @@ class DocumentTableData extends DataTableSource {
     required this.documents,
     required this.context,
     required this.state,
+    required this.openDocumentEdit
   });
   final List<Document> documents;
   final BuildContext context;
   final DocumentTableState state;
+  final Function(List<XFile>) openDocumentEdit;
 
   @override
   bool get isRowCountApproximate => false;
@@ -344,7 +350,7 @@ class DocumentTableData extends DataTableSource {
                 context: context,
                 builder: (BuildContext context) {
                   return DocumentVersionList(
-                      documentName: (documents[index].name ?? ''));
+                      documentName: (documents[index].name ?? ''), openDocumentEdit:openDocumentEdit );
                 },
               );
             },

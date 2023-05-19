@@ -61,7 +61,7 @@ class DocumentView extends StatelessWidget {
       body: Center(
         child: Column(
           children: [
-                const Expanded(child: DocumentTable()),
+                Expanded(child: DocumentTable(openDocumentEdit: showAddDocumentDialog)),
                 const SizedBox(height: 10,),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,

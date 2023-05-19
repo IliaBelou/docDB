@@ -19,3 +19,17 @@ class DocumentVersionDialogFileShow extends  DocumentVersionDialogEvent {
 
   final DocumentVersion documentVersion;
 }
+
+class DocumentVersionDialogCopyVersionToLocalRepository extends  DocumentVersionDialogEvent {
+  const DocumentVersionDialogCopyVersionToLocalRepository(this.documentVersion);
+
+  final DocumentVersion documentVersion;
+}
+
+class DocumentVersionDialogShowDocumentInRepository extends  DocumentVersionDialogEvent {
+  const DocumentVersionDialogShowDocumentInRepository(this.docName);
+
+  final String docName;
+}
+
+
