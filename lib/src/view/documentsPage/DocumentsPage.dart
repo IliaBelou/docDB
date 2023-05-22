@@ -36,7 +36,6 @@ class DocumentView extends StatelessWidget {
 
     void documentDialogClosed() {
       print("DocumentDialogClosed");
-
     }
 
     void showAddDocumentDialog(List<XFile> files) {

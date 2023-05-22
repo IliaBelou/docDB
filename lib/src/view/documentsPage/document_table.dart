@@ -17,7 +17,8 @@ class DocumentTable extends StatelessWidget {
     return BlocProvider(
       create: (context) => DocumentTableBloc(
         dataRepository: context.read<Repository>(),
-      )..add(const DocumentTableGetAllDocsRequested()),
+      )..add(const DocumentTableGetAllDocsRequested())
+      ..add(const DocumentTableGetUpdateAllDocsSubscription()),
       child: DocumentTableView(openDocumentEdit:openDocumentEdit ),
     );
   }

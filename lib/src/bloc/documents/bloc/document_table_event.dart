@@ -17,6 +17,10 @@ abstract class DocumentTableEvent extends Equatable {
   List<Object> get props => [];
 }
 
+class DocumentTableGetUpdateAllDocsSubscription extends DocumentTableEvent {
+  const DocumentTableGetUpdateAllDocsSubscription();
+}
+
 class DocumentTableGetAllDocsRequested extends DocumentTableEvent {
   const DocumentTableGetAllDocsRequested();
 }

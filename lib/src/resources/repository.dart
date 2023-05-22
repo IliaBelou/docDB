@@ -7,8 +7,20 @@ import '/src/resources/employee_provider.dart';
 import '/src/resources/files_repository.dart';
 import '/src/global.dart';
 
+enum DocumentPageEvent {
+  updateDocsEvent,
+}
+
 class Repository {
   // Репозиторий обьединяет провайдеры данных. Также здесь пишем логику фильтрации/сортировки данных перед передачей в блок бизнес-логики (blocs).
+  //Шина событий
+  final streamEventController = StreamController<DocumentPageEvent>();
+  Stream<DocumentPageEvent> get eventStream => streamEventController.stream;
+
+  // 
+  void addEvent(DocumentPageEvent event) {
+    streamEventController.add(event);
+  }
 
   //Document
   final documentProvider = DocumentProvider();
@@ -38,6 +50,7 @@ class Repository {
 
   Future<void> deleteDocument(String documentName) =>
       documentProvider.deleteDocument(documentName);
+
   //DocumentVersion
   Future<void> deleteDocumentVersions(String documentName) =>
       documentProvider.deleteDocumentVersions(documentName);

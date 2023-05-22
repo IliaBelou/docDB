@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:docdb/src/models/document.dart';
 import 'package:docdb/src/models/document_version.dart';
@@ -25,6 +26,8 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     on<DocumentTableChangeParentIndex>(_onDocumentTableChangeParentIndex);
     on<DocumentTableChangedocToFindStr>(_onDocumentTableChangedocToFindStr);
     on<DocumentTableFilter>(_onDocumentTableFilter);
+    on<DocumentTableGetUpdateAllDocsSubscription>(
+        onDocumentTableGetUpdateAllDocsSubscription);
   }
 
   final Repository _dataRepository;
@@ -33,6 +36,10 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   FutureOr<void> _onGetAllDocsRequested(DocumentTableGetAllDocsRequested event,
       Emitter<DocumentTableState> emit) async {
     //TODO: обработать состояние failure
+    await updateDocuments(emit);
+  }
+
+  Future<void> updateDocuments(Emitter<DocumentTableState> emit) async {
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
     List<Document> documentsModel = await _dataRepository.getAllDocuments();
     List<Document> sortedDocuments = documentsModel;
@@ -40,8 +47,8 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     emit(state.copyWith(
       status: () => DocumentTableStatus.success,
       documents: () => documentsModel,
-      filteredDocuments: () => filterDocuments(sortedDocuments
-      , state.docToFindStr),
+      filteredDocuments: () =>
+          filterDocuments(sortedDocuments, state.docToFindStr),
     ));
   }
 
@@ -51,15 +58,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     await _dataRepository.deleteDocumentVersions(event.document.name ?? ' ');
     await _dataRepository.deleteDocument(event.document.name ?? ' ');
     await _dataRepository.deleteDocumentFolder(event.document.name ?? ' ');
-    List<Document> documentsModel = await _dataRepository.getAllDocuments();
-    List<Document> sortedDocuments = documentsModel;
-    sortDocuments(sortedDocuments, state.ascending, state.columnIndex);
-    emit(state.copyWith(
-      status: () => DocumentTableStatus.success,
-      documents: () => documentsModel,
-      filteredDocuments: () => filterDocuments(sortedDocuments
-      , state.docToFindStr),
-    ));
+    await updateDocuments(emit);
   }
 
   FutureOr<void> _onDocumentTableDocSelected(
@@ -254,6 +253,24 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
       filteredDocuments: () => documentsFiltered,
     ));
   }
+
+  FutureOr<void> onDocumentTableGetUpdateAllDocsSubscription(
+      DocumentTableGetUpdateAllDocsSubscription event,
+      Emitter<DocumentTableState> emit) async {
+    await emit.forEach<DocumentPageEvent>(
+      _dataRepository.eventStream,
+      onData: (eventName) {
+        if (eventName == DocumentPageEvent.updateDocsEvent) {
+          add(const DocumentTableGetAllDocsRequested());
+          return state;
+        } else {
+          return state;
+        } 
+      },
+      onError: (_, __) =>
+          state.copyWith(status: () => DocumentTableStatus.failure),
+    );
+  }
 }
 
 void sortDocuments(
@@ -329,5 +346,5 @@ void sortDocuments(
 }
 
 List<Document> filterDocuments(List<Document> docs, String strToFilter) {
-      return docs.where((item) => item.name!.contains(strToFilter)).toList();
+  return docs.where((item) => item.name!.contains(strToFilter)).toList();
 }
