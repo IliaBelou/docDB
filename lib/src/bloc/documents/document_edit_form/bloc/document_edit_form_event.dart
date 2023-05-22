@@ -121,6 +121,15 @@ class DocumentEditFormDocVersionInfoChanged extends DocumentEditFormEvent {
   List<Object> get props => [docVersionInfo];
 }
 
+class DocumentEditFormDocVersionCreatorEmployeeChanged extends DocumentEditFormEvent {
+  const DocumentEditFormDocVersionCreatorEmployeeChanged(this.creatorEmployee);
+
+  final String creatorEmployee;
+
+  @override
+  List<Object> get props => [creatorEmployee];
+}
+
 class DocumentEditFormDocVersionDocNameChanged extends DocumentEditFormEvent {
   const DocumentEditFormDocVersionDocNameChanged(this.docVersionDocName);
 

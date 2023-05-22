@@ -178,6 +178,14 @@ class DocumentVersionList extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 16.0),
+                                SizedBox(
+                                  width: 250,
+                                  child: SelectableText(
+                                    'сотрудник: ${documentVersion.creatorEmployee}',
+                                    style: const TextStyle(fontSize: 16.0),
+                                  ),
+                                ),
+                                const SizedBox(width: 16.0),
                                 ElevatedButton(
                                   onPressed: () => context
                                       .read<DocumentVersionDialogBloc>()

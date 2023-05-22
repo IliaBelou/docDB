@@ -11,6 +11,7 @@ class DocumentVersion extends Equatable {
   final String? _path;
   final String? _parentVersion;
   final String? _info;
+  final String? _creatorEmployee;
 
   int? get docversId => _docversId;
   String? get createDate => _createDate;
@@ -21,6 +22,7 @@ class DocumentVersion extends Equatable {
   String? get path => _path;
   String? get parentVersion => _parentVersion;
   String? get info => _info;
+  String? get creatorEmployee => _creatorEmployee;
 
 
   const DocumentVersion(this._docversId, 
@@ -31,7 +33,8 @@ class DocumentVersion extends Equatable {
                   this._approvedEmployeeName,
                   this._path,
                   this._parentVersion,
-                  this._info);
+                  this._info,
+                  this._creatorEmployee);
 
    factory DocumentVersion.fromMap(Map<String, dynamic> map) {
     return DocumentVersion(map['docvers_id'], 
@@ -42,7 +45,8 @@ class DocumentVersion extends Equatable {
     map['approved_employee_name'],
     map['path'],
     map['parent_docvers'],
-    map['info']);
+    map['info'],
+    map['creatorEmployee']);
   }
 
   DocumentVersion copyWith({
@@ -55,6 +59,7 @@ class DocumentVersion extends Equatable {
     String? path,
     String? parentVersion,
     String? info,
+    String? creatorEmployee,
   }) {
     return DocumentVersion(
       docversId ?? this.docversId,
@@ -66,10 +71,11 @@ class DocumentVersion extends Equatable {
       path ?? this.path,
       parentVersion ?? this.parentVersion,
       info ?? this.info,
+      creatorEmployee ?? this.creatorEmployee
     );
   }
 
   @override
-  List<Object?> get props => [_docversId, _createDate,_name, _version,_approvedFlag,_approvedEmployeeName,_path,_parentVersion,_info];
+  List<Object?> get props => [_docversId, _createDate,_name, _version,_approvedFlag,_approvedEmployeeName,_path,_parentVersion,_info,_creatorEmployee];
 
 }

@@ -240,7 +240,8 @@ Values (
         approved_emloyee_id,
         path,
         parent_docvers_id,
-        info
+        info,
+        created_employee_id
     )
 Values (
          '${documentVersion.createDate}',(SELECT d.document_id  From document d  Where d.name  = '${documentVersion.name}' ),
@@ -249,7 +250,8 @@ Values (
             (SELECT employee_id FROM employee Where Employee_name = '${documentVersion.approvedEmployeeName}') ,
              '$pathToFileStr',
              (SELECT parent_docvers_id FROM docvers Where version = '${documentVersion.parentVersion}') ,
-             '${documentVersion.info}')''';
+             '${documentVersion.info}',
+             (SELECT employee_id FROM employee Where Employee_name = '${documentVersion.creatorEmployee}'))''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {

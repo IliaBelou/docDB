@@ -65,6 +65,8 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
         ..add(DocumentEditFormDocVersionCreateDateChanged(lastEdit))
         ..add(DocumentEditFormDocOwnerChanged(
             (context.read<LoginBloc>().state.employee.name ?? '')))
+        ..add(DocumentEditFormDocVersionCreatorEmployeeChanged(
+            (context.read<LoginBloc>().state.employee.name ?? '')))
         ..add(DocumentEditFormDocVersionPathChanged(widget._files[0].path))
         ..add(DocumentEditFormDocExpectedCompletionDateChanged(
             DateFormat(config.dateAndTimeFormat).format(DateTime.now()))),
