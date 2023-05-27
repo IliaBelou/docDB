@@ -29,7 +29,8 @@ class DocumentEditFormState extends Equatable {
         parentDocumentName: '',
         expectedCompletionDate: '',
         isCompleted: false,
-        accessLevel: 0),
+        accessLevel: 0,
+        lastChangedDate: ''),
     this.docVersion = const DocumentVersion(
         0,
         "_createDate",

@@ -7,9 +7,8 @@ import '/src/view/documentsPage/document_version_list.dart';
 import 'package:simple_icons/simple_icons.dart';
 import 'package:cross_file/cross_file.dart';
 
-
 class DocumentTable extends StatelessWidget {
-  DocumentTable({super.key,required this.openDocumentEdit});
+  DocumentTable({super.key, required this.openDocumentEdit});
 
   final Function(List<XFile>) openDocumentEdit;
   @override
@@ -17,23 +16,21 @@ class DocumentTable extends StatelessWidget {
     return BlocProvider(
       create: (context) => DocumentTableBloc(
         dataRepository: context.read<Repository>(),
-      )..add(const DocumentTableGetAllDocsRequested())
-      ..add(const DocumentTableGetUpdateAllDocsSubscription()),
-      child: DocumentTableView(openDocumentEdit:openDocumentEdit ),
+      )
+        ..add(const DocumentTableGetAllDocsRequested())
+        ..add(const DocumentTableGetUpdateAllDocsSubscription()),
+      child: DocumentTableView(openDocumentEdit: openDocumentEdit),
     );
   }
 }
 
 class DocumentTableView extends StatelessWidget {
-  DocumentTableView({
-    super.key,
-    required this.openDocumentEdit
-  });
+  DocumentTableView({super.key, required this.openDocumentEdit});
 
   int? columnIndexvalue = 0;
   bool sortAscending = true;
   final Function(List<XFile>) openDocumentEdit;
-  
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<DocumentTableBloc, DocumentTableState>(
@@ -43,9 +40,12 @@ class DocumentTableView extends StatelessWidget {
       child: Scaffold(
         // appBar: AppBar(title: Text('My Data Table')),
         body: BlocBuilder<DocumentTableBloc, DocumentTableState>(
-          buildWhen: (previous, current) => previous != current && previous.docToFindStr == current.docToFindStr,
+          buildWhen: (previous, current) =>
+              previous != current &&
+              previous.docToFindStr == current.docToFindStr,
           builder: (context, state) {
-            TextEditingController docToFindController = TextEditingController(text: state.docToFindStr) ;
+            TextEditingController docToFindController =
+                TextEditingController(text: state.docToFindStr);
             if (state.status == DocumentTableStatus.success) {
               return PaginatedDataTable(
                 header: TextField(
@@ -55,7 +55,8 @@ class DocumentTableView extends StatelessWidget {
                         .read<DocumentTableBloc>()
                         .add(DocumentTableChangedocToFindStr(findStr))
                   },
-                  decoration: const InputDecoration(labelText: 'Найти документ'),
+                  decoration:
+                      const InputDecoration(labelText: 'Найти документ'),
                 ),
                 actions: <IconButton>[
                   IconButton(
@@ -69,7 +70,9 @@ class DocumentTableView extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => {
-                      context.read<DocumentTableBloc>().add(const DocumentTableGetAllDocsRequested())
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(const DocumentTableGetAllDocsRequested())
                     },
                     icon: const Icon(Icons.refresh),
                     tooltip: 'Обновить',
@@ -80,7 +83,10 @@ class DocumentTableView extends StatelessWidget {
                 sortColumnIndex: columnIndexvalue,
                 sortAscending: sortAscending,
                 source: DocumentTableData(
-                    documents: state.filteredDocuments, context: context, state: state, openDocumentEdit: openDocumentEdit),
+                    documents: state.filteredDocuments,
+                    context: context,
+                    state: state,
+                    openDocumentEdit: openDocumentEdit),
                 columns: [
                   DataColumn(
                     onSort: (columnIndex, ascending) {
@@ -133,6 +139,22 @@ class DocumentTableView extends StatelessWidget {
                     label: const Expanded(
                       child: Text(
                         'Дата выполнения',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(DocumentTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                  ),
+                  DataColumn(
+                    label: const Expanded(
+                      child: Text(
+                        'Дата последнего изменения',
                         style: TextStyle(color: Colors.black45),
                         textAlign: TextAlign.center,
                       ),
@@ -229,12 +251,11 @@ class DocumentTableView extends StatelessWidget {
 }
 
 class DocumentTableData extends DataTableSource {
-  DocumentTableData({
-    required this.documents,
-    required this.context,
-    required this.state,
-    required this.openDocumentEdit
-  });
+  DocumentTableData(
+      {required this.documents,
+      required this.context,
+      required this.state,
+      required this.openDocumentEdit});
   final List<Document> documents;
   final BuildContext context;
   final DocumentTableState state;
@@ -309,12 +330,14 @@ class DocumentTableData extends DataTableSource {
                       ? Colors.red
                       : Colors.green))),
         )),
+        // Дата последнего изменения
+        DataCell(Container(child: Text(documents[index].lastChangedDate ?? ''),alignment: Alignment.center,)),
         // Выполнено
         DataCell(TextButton(
             style: TextButton.styleFrom(
               backgroundColor: documents[index].isCompleted == false
-                    ? Colors.blue
-                    : Colors.green,
+                  ? Colors.blue
+                  : Colors.green,
               elevation: 5,
               shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(5))),
@@ -344,14 +367,30 @@ class DocumentTableData extends DataTableSource {
                   .read<DocumentTableBloc>()
                   .add(DocumentTableChangeParentIndex(index));
             },
-            child: Text(documents[index].parentDocumentName ?? ''))),
+            child: SizedBox(
+                width: 150,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 100,
+                      child: Tooltip(
+                        message: documents[index].parentDocumentName ?? '',
+                        child: Text(
+                          documents[index].parentDocumentName ?? '',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                )))),
         DataCell(TextButton(
             onPressed: () {
               showDialog(
                 context: context,
                 builder: (BuildContext context) {
                   return DocumentVersionList(
-                      documentName: (documents[index].name ?? ''), openDocumentEdit:openDocumentEdit );
+                      documentName: (documents[index].name ?? ''),
+                      openDocumentEdit: openDocumentEdit);
                 },
               );
             },

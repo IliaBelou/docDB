@@ -14,7 +14,7 @@ enum DocumentPageEvent {
 class Repository {
   // Репозиторий обьединяет провайдеры данных. Также здесь пишем логику фильтрации/сортировки данных перед передачей в блок бизнес-логики (blocs).
   //Шина событий
-  final streamEventController = StreamController<DocumentPageEvent>();
+  final streamEventController = StreamController<DocumentPageEvent>.broadcast();
   Stream<DocumentPageEvent> get eventStream => streamEventController.stream;
 
   // 

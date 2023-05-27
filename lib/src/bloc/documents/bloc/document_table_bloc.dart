@@ -181,6 +181,19 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
       case 4:
         List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
+          documentsSorted.sort((a, b) => (a.lastChangedDate ?? ' ')
+              .compareTo(b.lastChangedDate ?? ''));
+        } else {
+          documentsSorted.sort((a, b) => -(a.lastChangedDate ?? ' ')
+              .compareTo(b.lastChangedDate ?? ''));
+        }
+        emit(state.copyWith(
+          documents: () => documentsSorted,
+        ));
+        break;        
+      case 5:
+        List<Document> documentsSorted = state.filteredDocuments;
+        if (event.ascending) {
           documentsSorted.sort((a, b) {
             if (a.isCompleted == true && b.isCompleted == false) {
               return 1;
@@ -205,7 +218,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
           documents: () => documentsSorted,
         ));
         break;
-      case 5:
+      case 6:
         List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted.sort((a, b) =>
@@ -313,6 +326,15 @@ void sortDocuments(
       break;
     case 4:
       if (ascending) {
+        documentsSorted.sort((a, b) => (a.lastChangedDate ?? ' ')
+            .compareTo(b.lastChangedDate ?? ''));
+      } else {
+        documentsSorted.sort((a, b) => -(a.lastChangedDate ?? ' ')
+            .compareTo(b.lastChangedDate ?? ''));
+      }
+      break;      
+    case 5:
+      if (ascending) {
         documentsSorted.sort((a, b) {
           if (a.isCompleted == true && b.isCompleted == false) {
             return 1;
@@ -334,7 +356,7 @@ void sortDocuments(
         });
       }
       break;
-    case 5:
+    case 6:
       if (ascending) {
         documentsSorted.sort((a, b) =>
             (a.documentOwner ?? ' ').compareTo(b.documentOwner ?? ''));

@@ -90,6 +90,7 @@ class DocumentEditFormBloc
       Emitter<DocumentEditFormState> emit) async {
         
     await _dataRepository.addDocumentVersion(state.docVersion);
+    _dataRepository.addEvent(DocumentPageEvent.updateDocsEvent);
   }
 
   FutureOr<void> _onDocumentEditFormGetDoc(

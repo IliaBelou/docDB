@@ -99,6 +99,7 @@ class DocumentVersionDialogBloc
       await Process.start('explorer', [path]);
     } 
     else {
+      //TODO: написать кроссплатформенный вариант
       ProcessResult result = await 
         Process.run('cmd', ['/c', 'start', '', path]);
       if (result.exitCode == 0) {
