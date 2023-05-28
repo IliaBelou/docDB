@@ -1,0 +1,385 @@
+import 'package:flutter/material.dart';
+import '/src/models/event.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '/src/resources/repository.dart';
+import 'package:simple_icons/simple_icons.dart';
+import 'package:cross_file/cross_file.dart';
+import '/src/bloc/events/bloc/event_table_bloc.dart';
+
+class EventTable extends StatelessWidget {
+  EventTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => EventTableBloc(
+        dataRepository: context.read<Repository>(),
+      )
+        ..add(const EventTableGetAllEventsRequested())
+        ..add(const EventTableGetUpdateAllEventSubscription()),
+      child: EventTableView(),
+    );
+  }
+}
+
+class EventTableView extends StatelessWidget {
+  EventTableView({super.key});
+
+  int? columnIndexvalue = 0;
+  bool sortAscending = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<EventTableBloc, EventTableState>(
+      listener: (context, state) {
+        // TODO: implement listener
+      },
+      child: Scaffold(
+        // appBar: AppBar(title: Text('My Data Table')),
+        body: BlocBuilder<EventTableBloc, EventTableState>(
+          buildWhen: (previous, current) =>
+              previous != current &&
+              previous.eventToFindStr == current.eventToFindStr,
+          builder: (context, state) {
+            TextEditingController eventToFindController =
+                TextEditingController(text: state.eventToFindStr);
+            if (state.status == EventTableStatus.success) {
+              return PaginatedDataTable(
+                header: TextField(
+                  controller: eventToFindController,
+                  onChanged: (findStr) => {
+                    context
+                        .read<EventTableBloc>()
+                        .add(EventTableChangeEventToFindStr(findStr))
+                  },
+                  decoration: const InputDecoration(labelText: 'Найти событие'),
+                ),
+                actions: <IconButton>[
+                  IconButton(
+                    onPressed: () => {
+                      context
+                          .read<EventTableBloc>()
+                          .add(const EventTableFilter())
+                    },
+                    icon: const Icon(Icons.find_in_page),
+                    tooltip: 'Поиск событий',
+                  ),
+                  IconButton(
+                    onPressed: () => {
+                      context
+                          .read<EventTableBloc>()
+                          .add(const EventTableGetAllEventsRequested())
+                    },
+                    icon: const Icon(Icons.refresh),
+                    tooltip: 'Добавить',
+                  ),
+                  IconButton(
+                    onPressed: () => {
+                      context
+                          .read<EventTableBloc>()
+                          .add(const EventTableGetAllEventsRequested())
+                    },
+                    icon: const Icon(Icons.refresh),
+                    tooltip: 'Обновить',
+                  ),
+                ],
+                //initialFirstRowIndex:
+                //    state.parentIndex == -1 ? 1 : state.parentIndex,
+                sortColumnIndex: columnIndexvalue,
+                sortAscending: sortAscending,
+                source: EventTableData(
+                  events: state.filteredEvents,
+                  context: context,
+                  state: state,
+                ),
+                columns: [
+                  DataColumn(
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<EventTableBloc>()
+                          .add(EventTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                    label: const Expanded(
+                      child: Text(
+                        'Номер',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    numeric: true,
+                  ),
+                  DataColumn(
+                      onSort: (columnIndex, ascending) {
+                        context
+                            .read<EventTableBloc>()
+                            .add(EventTableSort(columnIndex, ascending));
+                        sortAscending = !sortAscending;
+                        columnIndexvalue = columnIndex;
+                      },
+                      label: const Expanded(
+                          child: Text(
+                        'Дата',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ))),
+                  DataColumn(
+                    label: const Expanded(
+                      child: Text(
+                        'Тип события',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<EventTableBloc>()
+                          .add(EventTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                  ),
+                  DataColumn(
+                    label: const Expanded(
+                      child: Text(
+                        'Контрагент',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    onSort: (columnIndex, ascending) {
+                      context
+                          .read<EventTableBloc>()
+                          .add(EventTableSort(columnIndex, ascending));
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
+                    },
+                  ),
+                  const DataColumn(
+                    label: Expanded(
+                      child: Text(
+                        'Документ',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const DataColumn(
+                    label: Expanded(
+                      child: Text(
+                        'Версия документа',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const DataColumn(
+                    label: Center(
+                      child: Text(
+                        'Событие до',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const DataColumn(
+                    label: Expanded(
+                      child: Text(
+                        'Содержание',
+                        style: TextStyle(color: Colors.black45),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const DataColumn(
+                      label: Expanded(
+                    child: Text(
+                      'Событие после',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  )),
+                  const DataColumn(
+                      label: Expanded(
+                    child: Text(
+                      'Сотрудник',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  )),
+                  const DataColumn(
+                      label: Expanded(
+                    child: Text(
+                      'Удалить',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ))
+                ],
+                columnSpacing: 30,
+                horizontalMargin: 5,
+                rowsPerPage: 8,
+                showCheckboxColumn: false,
+              );
+            } else if (state.status == EventTableStatus.failure) {
+              return const Text('error');
+            } else {
+              return const Center(child: CircularProgressIndicator());
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class EventTableData extends DataTableSource {
+  EventTableData(
+      {required this.events, required this.context, required this.state});
+  final List<Event> events;
+  final BuildContext context;
+  final EventTableState state;
+
+  @override
+  bool get isRowCountApproximate => false;
+  @override
+  int get rowCount => events.length;
+  @override
+  int get selectedRowCount => 0;
+  @override
+  DataRow getRow(int index) {
+    Icon nameIcon = const Icon(Icons.event);
+    switch (events[index].eventType) {
+      case 'Входящая почта':
+        nameIcon = const Icon(Icons.mail);
+        break;
+      case 'Исходящая почта':
+        nameIcon = const Icon(Icons.mail);
+        break;
+      case 'Документ добавлен':
+        nameIcon = const Icon(Icons.folder);
+        break;
+      case 'Документ удален':
+        nameIcon = const Icon(Icons.folder);
+        break;
+      case 'Входящий документ':
+        nameIcon = const Icon(Icons.folder);
+        break;
+      case 'Исходящий документ':
+        nameIcon = const Icon(Icons.folder);
+        break;
+      case 'Телефонный разговор':
+        nameIcon = const Icon(Icons.phone);
+        break;
+      case 'Видеозвонок':
+        nameIcon = const Icon(Icons.video_call);
+        break;
+      case 'Приказ':
+        nameIcon = const Icon(Icons.online_prediction_rounded);
+        break;
+      case 'Совещание':
+        nameIcon = const Icon(Icons.meeting_room);
+        break;
+      case 'Заметка':
+        nameIcon = const Icon(Icons.note);
+        break;
+      case 'Встреча':
+        nameIcon = const Icon(Icons.emoji_people);
+        break;
+      default:
+    }
+    return DataRow(
+      color: state.parentIndex == index
+          ? MaterialStateColor.resolveWith(
+              (states) => Color.fromARGB(58, 103, 117, 103))
+          : MaterialStateColor.resolveWith(
+              (states) => Color.fromARGB(0, 255, 255, 255)),
+      cells: [
+        // Номер
+        DataCell(Center(child: Text(events[index].eventId.toString()))),
+        // Дата
+        DataCell(Center(child: Text(events[index].createDate ?? ''))),
+        // Тип события
+        DataCell(SizedBox(
+            width: 250,
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 25,
+                ),
+                nameIcon,
+                const SizedBox(
+                  width: 10,
+                ),
+                SizedBox(
+                  width: 180,
+                  child: Tooltip(
+                    message: events[index].eventType ?? '',
+                    child: Text(
+                      events[index].eventType ?? '',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ))),
+        // Контрагент
+        DataCell(Center(child: Text(events[index].companyName ?? ''))),
+        //Документ
+        DataCell(SizedBox(
+            width: 250,
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 10,
+                ),
+                SizedBox(
+                  width: 200,
+                  child: Center(
+                    child: Tooltip(
+                      message: events[index].attachedDocumentName ?? '',
+                      child: Text(
+                        events[index].attachedDocumentName ?? '',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ))),
+        // Версия документа
+        DataCell(Center(child: Text(events[index].attachedDocumentVersion ?? ''))),
+        // Событие до
+        DataCell(Center(child: Text(events[index].prevEventId ?? ''))),
+//Содержание
+        DataCell(SizedBox(
+            width: 250,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 250,
+                  child: Center(
+                    child: Tooltip(
+                      message: events[index].info ?? '',
+                      child: Text(
+                        events[index].info ?? '',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ))),
+        // Событие после
+        DataCell(Text(events[index].nextEventId ?? '')),
+        // Сотрудник
+        DataCell(Text(events[index].creatorEmployeeName ?? '')),
+
+        DataCell(Center(child: const Icon(Icons.delete_sweep)), onTap: () {
+          context.read<EventTableBloc>().add(EventTableDeleted(events[index]));
+        })
+      ],
+    );
+  }
+}
