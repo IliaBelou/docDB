@@ -1,15 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '/src/resources/repository.dart';
+import 'package:cross_file/cross_file.dart';
+import '/src/bloc/events/bloc/event_table_bloc.dart';
+import '/src/view/eventsPage/event_table.dart';
 
-class EventsPage extends StatefulWidget {
+
+//Разделение на Page и View является хорошей практикой при построении приложений, основанных на паттерне Bloc во Flutter.
+// Page отвечает за создание блока и обработку событий в блоке. Он также может содержать другие блоки, виджеты и элементы пользовательского интерфейса. 
+// В основном, Page занимается общим управлением состоянием приложения и передачей необходимой информации в View.
+class EventsPage extends StatelessWidget {
   const EventsPage({super.key});
 
   @override
-  _EventsPageState createState() => _EventsPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => EventTableBloc(
+        dataRepository: context.read<Repository>(),
+      ),
+      child: const EventView(),
+    );
+  }
 }
 
-class _EventsPageState extends State<EventsPage> {
+class EventView extends StatelessWidget {
+  const EventView({
+    super.key,
+  });
+
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('События'),
@@ -19,8 +40,19 @@ class _EventsPageState extends State<EventsPage> {
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(30))),
       ),
-      body: const Center(
-        child: Text('События'),
+      body: Center(
+        child: Column(
+          children: [
+                Expanded(child: EventTable()),
+                const SizedBox(height: 10,),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: const [
+                    
+                  ],
+                ),
+          ],
+        )
       ),
     );
   }

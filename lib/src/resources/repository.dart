@@ -1,24 +1,27 @@
 import 'dart:async';
 import '/src/models/document.dart';
 import '/src/models/document_version.dart';
+import '/src/models/event.dart';
 import '/src/resources/document_provider.dart';
+import '/src/resources/event_provider.dart';
 import '/src/models/employee.dart';
 import '/src/resources/employee_provider.dart';
 import '/src/resources/files_repository.dart';
 import '/src/global.dart';
 
-enum DocumentPageEvent {
+enum RepositoryEvent {
   updateDocsEvent,
+  updateEventsEvent
 }
 
 class Repository {
   // Репозиторий обьединяет провайдеры данных. Также здесь пишем логику фильтрации/сортировки данных перед передачей в блок бизнес-логики (blocs).
   //Шина событий
-  final streamEventController = StreamController<DocumentPageEvent>.broadcast();
-  Stream<DocumentPageEvent> get eventStream => streamEventController.stream;
+  final streamEventController = StreamController<RepositoryEvent>.broadcast();
+  Stream<RepositoryEvent> get eventStream => streamEventController.stream;
 
   // 
-  void addEvent(DocumentPageEvent event) {
+  void addEvent(RepositoryEvent event) {
     streamEventController.add(event);
   }
 
@@ -95,4 +98,9 @@ class Repository {
   String getFileRepoPath() => _filesRepository.getFileRepoPath();
   Future<void> deleteDocumentFolder(String documentName) =>
       _filesRepository.deleteDocument(documentName);
+  
+  //event
+  final eventProvider = EventProvider();
+  
+  Future<List<Event>> getAllEvents() => eventProvider.getEvents();
 }

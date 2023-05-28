@@ -1,0 +1,65 @@
+part of 'event_table_bloc.dart';
+
+// Класс состояния в архитектуре Flutter Bloc
+enum EventTableStatus { initial, loading, success, failure }
+
+class EventTableState extends Equatable {
+  //Конструктор 
+  const EventTableState({
+    this.status = EventTableStatus.initial,
+    this.events = const [],
+    this.filteredEvents = const [],
+    this.lastDeletedEvent, 
+    this.parentIndex = -1,
+    this.eventToFindStr = '',
+    this.ascending = false,
+    this.columnIndex = 0,
+  });
+
+  // Какие параметры хранит состояние
+  final EventTableStatus status;
+  final List<Event> events;
+  final List<Event> filteredEvents; 
+  final Event? lastDeletedEvent;
+  final int parentIndex; 
+  final String eventToFindStr;
+  final bool ascending;
+  final int columnIndex;
+
+  EventTableState copyWith({
+    EventTableStatus Function()? status,
+    List<Event> Function()? events,
+    List<Event> Function()? filteredEvents,
+    Event? Function()? lastDeletedEvent,
+    int? parentIndex,
+    String? docToFindStr,
+    bool? ascending,
+    int? columnIndex,
+  }) {
+    return EventTableState(
+      status: status != null ? status() : this.status,
+      events: events != null ? events() : this.events,
+      filteredEvents: filteredEvents != null ? filteredEvents() : this.filteredEvents,
+      lastDeletedEvent: lastDeletedEvent != null
+          ? lastDeletedEvent()
+          : this.lastDeletedEvent,
+      parentIndex: parentIndex ?? this.parentIndex,
+      eventToFindStr: docToFindStr ?? this.eventToFindStr,
+      ascending: ascending ?? this.ascending,
+      columnIndex: columnIndex ?? this.columnIndex,
+    );
+  }
+
+  
+  @override
+  List<Object?> get props => [
+        status,
+        events,
+        filteredEvents,
+        lastDeletedEvent,
+        parentIndex,
+        eventToFindStr,
+        ascending,
+        columnIndex,
+      ];
+}

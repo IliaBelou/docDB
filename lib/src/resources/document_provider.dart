@@ -12,7 +12,7 @@ class DocumentProvider {
       DateTime? byDateBefore,
       int? maxDocsInRequest}) async {
     try {
-      int maxDocsInRequestQuery = maxDocsInRequest ?? 30;
+      int maxDocsInRequestQuery = maxDocsInRequest ?? 100;
       String byDateAfterString = DateFormat(config.dateAndTimeFormat)
           .format(byDateAfter ?? DateTime(2023, 1, 1, 1, 1));
       String byDateBeforeString = DateFormat(config.dateAndTimeFormat)

@@ -1,0 +1,39 @@
+part of 'event_table_bloc.dart';
+
+abstract class EventTableEvent extends Equatable {
+  const EventTableEvent();
+
+  @override
+  List<Object> get props => [];
+}
+
+class EventTableGetUpdateAllEventSubscription extends EventTableEvent {
+  const EventTableGetUpdateAllEventSubscription();
+}
+
+class EventTableGetAllEventsRequested extends EventTableEvent {
+  const EventTableGetAllEventsRequested();
+}
+
+class EventTableChangeEventToFindStr extends EventTableEvent {
+  const EventTableChangeEventToFindStr(this.eventToFindStr);
+
+  final String eventToFindStr;
+}
+
+class EventTableFilter extends EventTableEvent {
+  const EventTableFilter();
+}
+
+class EventTableSort extends EventTableEvent {
+  const EventTableSort(this.columnIndex,this.ascending);
+
+  final int columnIndex;
+  final bool ascending;
+}
+
+class EventTableDeleted extends EventTableEvent {
+  const EventTableDeleted(this.eventToDelete);
+
+  final Event eventToDelete;
+}

@@ -270,10 +270,10 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   FutureOr<void> onDocumentTableGetUpdateAllDocsSubscription(
       DocumentTableGetUpdateAllDocsSubscription event,
       Emitter<DocumentTableState> emit) async {
-    await emit.forEach<DocumentPageEvent>(
+    await emit.forEach<RepositoryEvent>(
       _dataRepository.eventStream,
       onData: (eventName) {
-        if (eventName == DocumentPageEvent.updateDocsEvent) {
+        if (eventName == RepositoryEvent.updateDocsEvent) {
           add(const DocumentTableGetAllDocsRequested());
           return state;
         } else {

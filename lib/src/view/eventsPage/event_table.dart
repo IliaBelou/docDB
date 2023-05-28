@@ -66,12 +66,10 @@ class EventTableView extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => {
-                      context
-                          .read<EventTableBloc>()
-                          .add(const EventTableGetAllEventsRequested())
+                      
                     },
-                    icon: const Icon(Icons.refresh),
-                    tooltip: 'Добавить',
+                    icon: const Icon(Icons.add_comment),
+                    tooltip: 'Добавить событие',
                   ),
                   IconButton(
                     onPressed: () => {
