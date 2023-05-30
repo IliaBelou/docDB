@@ -5,6 +5,7 @@ import '/src/resources/repository.dart';
 import 'package:simple_icons/simple_icons.dart';
 import 'package:cross_file/cross_file.dart';
 import '/src/bloc/events/bloc/event_table_bloc.dart';
+import '/src/view/eventsPage/event_edit_form.dart';
 
 class EventTable extends StatelessWidget {
   EventTable({super.key});
@@ -66,7 +67,12 @@ class EventTableView extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => {
-                      
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return EventAddDialog();
+                        },
+                      )
                     },
                     icon: const Icon(Icons.add_comment),
                     tooltip: 'Добавить событие',
@@ -347,9 +353,10 @@ class EventTableData extends DataTableSource {
               ],
             ))),
         // Версия документа
-        DataCell(Center(child: Text(events[index].attachedDocumentVersion ?? ''))),
+        DataCell(
+            Center(child: Text(events[index].attachedDocumentVersion ?? ''))),
         // Событие до
-        DataCell(Center(child: Text(events[index].prevEventId ?? ''))),
+        DataCell(Center(child: Text(events[index].prevEventId.toString()))),
 //Содержание
         DataCell(SizedBox(
             width: 250,
@@ -370,7 +377,7 @@ class EventTableData extends DataTableSource {
               ],
             ))),
         // Событие после
-        DataCell(Text(events[index].nextEventId ?? '')),
+        DataCell(Text(events[index].nextEventId.toString())),
         // Сотрудник
         DataCell(Text(events[index].creatorEmployeeName ?? '')),
 

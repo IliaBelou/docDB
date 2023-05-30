@@ -2,6 +2,7 @@ import 'dart:async';
 import '/src/models/document.dart';
 import '/src/models/document_version.dart';
 import '/src/models/event.dart';
+import '/src/models/company.dart';
 import '/src/resources/document_provider.dart';
 import '/src/resources/event_provider.dart';
 import '/src/models/employee.dart';
@@ -21,7 +22,7 @@ class Repository {
   Stream<RepositoryEvent> get eventStream => streamEventController.stream;
 
   // 
-  void addEvent(RepositoryEvent event) {
+  void addEventToBus(RepositoryEvent event) {
     streamEventController.add(event);
   }
 
@@ -103,4 +104,31 @@ class Repository {
   final eventProvider = EventProvider();
   
   Future<List<Event>> getAllEvents() => eventProvider.getEvents();
+
+   Future<List<Event>> getEvents(
+          {String? byInfoContainsString,
+          DateTime? byDateAfter,
+          DateTime? byDateBefore,
+          int? maxDocsInRequest}) =>
+      eventProvider.getEvents(
+          byInfoContainsString: byInfoContainsString,
+          byDateAfter: byDateAfter,
+          byDateBefore: byDateAfter,
+          maxEventsInRequest: maxDocsInRequest);
+
+  Future<Event> getEvent(String info) =>
+      eventProvider.getEvent(info);
+
+  Future<List<Company>> getCompanies({String? byCompanyContainsString}) =>
+      eventProvider.getCompanies(byCompanyContainsString:byCompanyContainsString );
+  
+  Future<List<EventType>> getEventTypes({String? byEventTypeContainsString}) =>
+      eventProvider.getEventTypes(byEventTypeContainsString:byEventTypeContainsString );
+
+  Future<void> addEvent(Event event) =>
+      eventProvider.addEvent(event);
+
+  Future<void> deleteEvent(int eventId) =>
+      eventProvider.deleteEvent(eventId);
+
 }

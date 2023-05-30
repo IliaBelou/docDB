@@ -1,0 +1,93 @@
+part of 'event_edit_form_bloc.dart';
+
+abstract class EventEditFormEvent extends Equatable {
+  const EventEditFormEvent();
+
+  @override
+  List<Object> get props => [];
+}
+
+
+
+class EventEditFormAddEvent extends EventEditFormEvent {
+  const EventEditFormAddEvent();
+
+}
+
+class EventEditFormEventCreateDateChanged extends EventEditFormEvent {
+  const EventEditFormEventCreateDateChanged(this.createDate);
+
+  final String createDate;
+
+  @override
+  List<Object> get props => [createDate];
+}
+
+class EventEditFormEventTypeChanged extends EventEditFormEvent {
+  const EventEditFormEventTypeChanged(this.eventType);
+
+  final String eventType;
+
+  @override
+  List<Object> get props => [eventType];
+}
+
+class EventEditFormCompanyChanged extends EventEditFormEvent {
+  const EventEditFormCompanyChanged(this.company);
+
+  final String company;
+
+  @override
+  List<Object> get props => [company];
+}
+
+class EventEditFormAttachedDocumentNameChanged extends EventEditFormEvent {
+  const EventEditFormAttachedDocumentNameChanged(this.attachedDocumentName);
+
+  final String attachedDocumentName;
+
+  @override
+  List<Object> get props => [attachedDocumentName];
+}
+
+class EventEditFormAttachedDocumentVersionChanged extends EventEditFormEvent {
+  const EventEditFormAttachedDocumentVersionChanged(this.attachedDocumentVersion);
+
+  final String attachedDocumentVersion;
+
+  @override
+  List<Object> get props => [attachedDocumentVersion];
+}
+
+class EventEditFormPrevEventIdChanged extends EventEditFormEvent {
+  const EventEditFormPrevEventIdChanged(this.prevEventId);
+
+  final String prevEventId;
+
+  @override
+  List<Object> get props => [prevEventId];
+}
+
+class EventEditFormInfoChanged extends EventEditFormEvent {
+  const EventEditFormInfoChanged(this.info);
+
+  final String info;
+
+  @override
+  List<Object> get props => [info];
+}
+
+class EventEditFormCreatorEmployeeChanged extends EventEditFormEvent {
+  const EventEditFormCreatorEmployeeChanged(this.creatorEmployee);
+
+  final String creatorEmployee;
+
+  @override
+  List<Object> get props => [creatorEmployee];
+}
+
+
+class EventEditFormInit extends EventEditFormEvent {
+  const EventEditFormInit();
+
+}

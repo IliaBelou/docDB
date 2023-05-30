@@ -71,7 +71,10 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
       EventTableSort event, Emitter<EventTableState> emit) {}
 
   FutureOr<void> _onEventTableDeleted(
-      EventTableDeleted event, Emitter<EventTableState> emit) {}
+      EventTableDeleted event, Emitter<EventTableState> emit) async {
+        await _dataRepository.deleteEvent(event.eventToDelete.eventId ?? 0);
+        updateEvents(emit);
+      }
 }
 
 void sortEvents(List<Event> eventsSorted, bool ascending, int columnIndex) {

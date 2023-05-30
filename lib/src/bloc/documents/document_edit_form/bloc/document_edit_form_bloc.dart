@@ -80,7 +80,7 @@ class DocumentEditFormBloc
           .onError((error, stackTrace) => emit(state.copyWith(
                 status: () => DocumentEditFormStatus.failure,
               )));
-          _dataRepository.addEvent(RepositoryEvent.updateDocsEvent);
+          _dataRepository.addEventToBus(RepositoryEvent.updateDocsEvent);
       
     }
   }
@@ -90,7 +90,7 @@ class DocumentEditFormBloc
       Emitter<DocumentEditFormState> emit) async {
         
     await _dataRepository.addDocumentVersion(state.docVersion);
-    _dataRepository.addEvent(RepositoryEvent.updateDocsEvent);
+    _dataRepository.addEventToBus(RepositoryEvent.updateDocsEvent);
   }
 
   FutureOr<void> _onDocumentEditFormGetDoc(

@@ -2,6 +2,7 @@ import '/src/models/event.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '/src/global.dart';
 import 'package:intl/src/intl/date_format.dart';
+import '/src/models/company.dart';
 
 class EventProvider {
   Future<List<Event>> getEvents(
@@ -31,6 +32,148 @@ class EventProvider {
       return List.generate(maps.length, (i) {
         return Event.fromMap(maps[i]);
       });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<Event> getEvent(String eventId) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery = '''SELECT *
+              FROM event_model
+              Where event_id = '$eventId' ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return List.generate(maps.length, (i) {
+        return Event.fromMap(maps[i]);
+      }).first;
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<List<Company>> getCompanies(
+      {String? byCompanyContainsString = '',}) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      String whereQuery =
+          ''' where company_name like '$byCompanyContainsString%'  
+      ''';
+      String rawQuery = '''SELECT *
+              FROM company
+              $whereQuery ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return List.generate(maps.length, (i) {
+        return Company.fromMap(maps[i]);
+      });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<List<EventType>> getEventTypes(
+      {String? byEventTypeContainsString = '',}) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      String whereQuery =
+          ''' where eventname like '$byEventTypeContainsString%'  
+      ''';
+      String rawQuery = '''SELECT *
+              FROM eventtype
+              $whereQuery ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return List.generate(maps.length, (i) {
+        return EventType.fromMap(maps[i]);
+      });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<void> deleteEvent(int eventId) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery = '''DELETE FROM event
+WHERE event_id = $eventId
+''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<void> updateDocument(Event newEventValue) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery = '''UPDATE event
+SET create_date = '${newEventValue.createDate}',
+eventtype_id = (SELECT eventtype_id FROM eventtype where  eventname = '${newEventValue.eventType}' ),
+creator_employee_id = (SELECT employee_id FROM employee where  Employee_name = '${newEventValue.creatorEmployeeName}' ),
+info = '${newEventValue.info}',
+docName = '${newEventValue.attachedDocumentName}',
+doc_version = ${newEventValue.attachedDocumentVersion},
+next_event_id = ${newEventValue.nextEventId},
+prev_event_id = ${newEventValue.prevEventId},
+company_id =  (SELECT company_id FROM company where  company_name = '${newEventValue.companyName}' ),
+where event_id = '${newEventValue.eventId}' ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<void> addEvent(Event event) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      var rawQuery = '''INSERT into event (
+        create_date,
+        eventtype_id,
+        creator_employee_id,
+        info,
+        doc_name,
+        doc_version,
+        next_event_id,
+        prev_event_id,
+        company_id
+    )
+Values (
+         '${event.createDate}',(SELECT eventtype_id FROM eventtype where  eventname = '${event.eventType}' ),
+         (SELECT employee_id FROM employee where  Employee_name = '${event.creatorEmployeeName}' ),
+         '${event.info}',
+         '${event.attachedDocumentName}',
+         '${event.attachedDocumentVersion}',
+         '${event.nextEventId}',
+         '${event.prevEventId}',
+         (SELECT company_id FROM company where  company_name = '${event.companyName}' )
+         )''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {
       //ToDo:Обработать исключения, вывести в лог
       print('Ошибка при открытии или запросе в базу данных базы данных: $e');

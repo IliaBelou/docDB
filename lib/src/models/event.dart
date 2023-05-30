@@ -7,8 +7,8 @@ class Event extends Equatable {
   final String? info;
   final String? attachedDocumentName;
   final String? attachedDocumentVersion;
-  final String? nextEventId;
-  final String? prevEventId;
+  final int? nextEventId;
+  final int? prevEventId;
   final String? companyName;
   final String? creatorEmployeeName;
 
@@ -45,8 +45,8 @@ class Event extends Equatable {
     String? info,
     String? attachedDocumentName,
     String? attachedDocumentVersion,
-    String? nextEventId,
-    String? prevEventId,
+    int? nextEventId,
+    int? prevEventId,
     String? companyName,
     String? creatorEmployeeName,
   }) =>
@@ -77,4 +77,29 @@ class Event extends Equatable {
         companyName,
         creatorEmployeeName
       ];
+}
+
+class EventType extends Equatable {
+
+  final int? eventTypeId;
+  final String? eventName;
+
+  const EventType(
+      {required this.eventTypeId, required this.eventName});
+
+  factory EventType.fromMap(Map<String, dynamic> map) {
+    return EventType(
+        eventTypeId: map['eventtype_id'],
+        eventName: map['eventname'],
+        );
+  }
+
+  EventType copyWith({int? eventTypeId, String? eventName}) =>
+      EventType(
+        eventTypeId: eventTypeId ?? this.eventTypeId,
+        eventName: eventName ?? this.eventName,
+      );
+
+  @override
+  List<Object?> get props => [eventTypeId, eventName];
 }
