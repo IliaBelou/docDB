@@ -12,8 +12,7 @@ class DocumentAddDialog extends StatefulWidget {
   List<XFile> _files;
   final Function() dialogClosed;
 
-  DocumentAddDialog(List<XFile> this._files,this.dialogClosed);
-
+  DocumentAddDialog(List<XFile> this._files, this.dialogClosed);
 
   @override
   _DocumentAddDialogState createState() => _DocumentAddDialogState();
@@ -56,20 +55,18 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
       create: (context) => DocumentEditFormBloc(
         dataRepository: context.read<Repository>(),
       )
-        ..add(const DocumentEditFormInit())
-        ..add(DocumentEditFormIsDocExist(widget._files[0].name))
-        ..add(DocumentEditFormDocNameChanged(widget._files[0].name))
-        ..add(DocumentEditFormDocVersionDocNameChanged(widget._files[0].name))
-        ..add(
-            DocumentEditFormDocCreateDateChanged(_docCreateTimeController.text))
-        ..add(DocumentEditFormDocVersionCreateDateChanged(lastEdit))
-        ..add(DocumentEditFormDocOwnerChanged(
-            (context.read<LoginBloc>().state.employee.name ?? '')))
-        ..add(DocumentEditFormDocVersionCreatorEmployeeChanged(
-            (context.read<LoginBloc>().state.employee.name ?? '')))
-        ..add(DocumentEditFormDocVersionPathChanged(widget._files[0].path))
-        ..add(DocumentEditFormDocExpectedCompletionDateChanged(
-            DateFormat(config.dateAndTimeFormat).format(DateTime.now()))),
+        ..add(DocumentEditFormInit(
+            docCreateDate: _docCreateTimeController.text,
+            docExpectedCompletionDate:
+                DateFormat(config.dateAndTimeFormat).format(DateTime.now()),
+            docName: widget._files[0].name,
+            docOwner: (context.read<LoginBloc>().state.employee.name ?? ''),
+            docVersionCreateDate: lastEdit,
+            docVersionCreatorEmployee:
+                (context.read<LoginBloc>().state.employee.name ?? ''),
+            docVersionDocName: widget._files[0].name,
+            docVersionPath: widget._files[0].path))
+        ..add(DocumentEditFormIsDocExist(widget._files[0].name)),
       child: BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
         builder: (context, state) {
           if (state.status == DocumentEditFormStatus.documentAdd) {
@@ -130,6 +127,7 @@ class AddDocumentForm extends StatelessWidget {
             children: [
               TextField(
                 controller: _nameController,
+                readOnly: true,
                 decoration: const InputDecoration(
                   labelText: 'Имя документа',
                   icon: Icon(Icons.file_open),
@@ -203,7 +201,41 @@ class AddDocumentForm extends StatelessWidget {
                     ),
                   );
                 },
-              )
+              ),
+              //Компания
+              Row(
+                children: [
+                  const Icon(
+                    Icons.file_open,
+                    size: 24,
+                    color: Colors.black45,
+                  ),
+                  const SizedBox(
+                    width: 12,
+                  ),
+                  Container(
+                    width: 270,
+                    height: 50,
+                    decoration:
+                        BoxDecoration(borderRadius: BorderRadius.circular(5)),
+                    child: Tooltip(
+                      message: "Организация",
+                      child: DropdownButton<String>(
+                          isExpanded: true,
+                          focusNode: FocusNode(canRequestFocus: false),
+                          value: state.document.companyName,
+                          items: state.companyNameOptions
+                              .map(buildMenuItem)
+                              .toList(),
+                          onChanged: (companyName) => {
+                                context.read<DocumentEditFormBloc>().add(
+                                    DocumentEditFormCompanyChanged(
+                                        companyName ?? ''))
+                              }),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           actions: [
@@ -360,3 +392,11 @@ class AddDocumentVersionForm extends StatelessWidget {
     );
   }
 }
+
+DropdownMenuItem<String> buildMenuItem(String item) => DropdownMenuItem(
+      value: item,
+      child: Text(
+        item,
+        style: const TextStyle(fontWeight: FontWeight.normal, fontSize: 15),
+      ),
+    );

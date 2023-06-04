@@ -10,9 +10,20 @@ import '/src/resources/employee_provider.dart';
 import '/src/resources/files_repository.dart';
 import '/src/global.dart';
 
-enum RepositoryEvent {
+enum RepositoryEventType {
   updateDocsEvent,
-  updateEventsEvent
+  updateEventsEvent,
+  addEventFromDocCreated,
+  addEventFromDocVersionCreated,
+}
+
+class RepositoryEvent {
+
+  const RepositoryEvent({required this.eventType,this.eventInfo = '',this.docPayload,this.docVersionPayload} );
+  final RepositoryEventType eventType;
+  final String eventInfo;
+  final Document? docPayload;
+  final DocumentVersion? docVersionPayload;
 }
 
 class Repository {

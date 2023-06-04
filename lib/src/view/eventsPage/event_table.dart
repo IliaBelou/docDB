@@ -17,7 +17,8 @@ class EventTable extends StatelessWidget {
         dataRepository: context.read<Repository>(),
       )
         ..add(const EventTableGetAllEventsRequested())
-        ..add(const EventTableGetUpdateAllEventSubscription()),
+        ..add(const EventTableGetUpdateAllEventSubscription())
+        ..add(const EventTableSort(1, true)),
       child: EventTableView(),
     );
   }
@@ -26,7 +27,7 @@ class EventTable extends StatelessWidget {
 class EventTableView extends StatelessWidget {
   EventTableView({super.key});
 
-  int? columnIndexvalue = 0;
+  int? columnIndexvalue = 1;
   bool sortAscending = true;
 
   @override
@@ -99,11 +100,11 @@ class EventTableView extends StatelessWidget {
                 columns: [
                   DataColumn(
                     onSort: (columnIndex, ascending) {
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
                       context
                           .read<EventTableBloc>()
                           .add(EventTableSort(columnIndex, ascending));
-                      sortAscending = !sortAscending;
-                      columnIndexvalue = columnIndex;
                     },
                     label: const Expanded(
                       child: Text(
@@ -116,11 +117,11 @@ class EventTableView extends StatelessWidget {
                   ),
                   DataColumn(
                       onSort: (columnIndex, ascending) {
+                        sortAscending = !sortAscending;
+                        columnIndexvalue = columnIndex;
                         context
                             .read<EventTableBloc>()
                             .add(EventTableSort(columnIndex, ascending));
-                        sortAscending = !sortAscending;
-                        columnIndexvalue = columnIndex;
                       },
                       label: const Expanded(
                           child: Text(
@@ -137,27 +138,27 @@ class EventTableView extends StatelessWidget {
                       ),
                     ),
                     onSort: (columnIndex, ascending) {
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
                       context
                           .read<EventTableBloc>()
                           .add(EventTableSort(columnIndex, ascending));
-                      sortAscending = !sortAscending;
-                      columnIndexvalue = columnIndex;
                     },
                   ),
                   DataColumn(
                     label: const Expanded(
                       child: Text(
-                        'Контрагент',
+                        'Организация',
                         style: TextStyle(color: Colors.black45),
                         textAlign: TextAlign.center,
                       ),
                     ),
                     onSort: (columnIndex, ascending) {
+                      sortAscending = !sortAscending;
+                      columnIndexvalue = columnIndex;
                       context
                           .read<EventTableBloc>()
                           .add(EventTableSort(columnIndex, ascending));
-                      sortAscending = !sortAscending;
-                      columnIndexvalue = columnIndex;
                     },
                   ),
                   const DataColumn(
@@ -172,7 +173,7 @@ class EventTableView extends StatelessWidget {
                   const DataColumn(
                     label: Expanded(
                       child: Text(
-                        'Версия документа',
+                        'Версия',
                         style: TextStyle(color: Colors.black45),
                         textAlign: TextAlign.center,
                       ),
@@ -352,9 +353,28 @@ class EventTableData extends DataTableSource {
                 ),
               ],
             ))),
-        // Версия документа
-        DataCell(
-            Center(child: Text(events[index].attachedDocumentVersion ?? ''))),
+        //Версия документа
+        DataCell(SizedBox(
+            width: 50,
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 10,
+                ),
+                SizedBox(
+                  width: 25,
+                  child: Center(
+                    child: Tooltip(
+                      message: events[index].attachedDocumentVersion ?? '',
+                      child: Text(
+                        events[index].attachedDocumentVersion ?? '',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ))),
         // Событие до
         DataCell(Center(child: Text(events[index].prevEventId.toString()))),
 //Содержание

@@ -12,6 +12,7 @@ class Document extends Equatable {
                   required this.isCompleted,
                   required this.accessLevel,
                   required this.lastChangedDate,
+                  required this.companyName,
                   });
 
   final int? documentId ;
@@ -23,7 +24,8 @@ class Document extends Equatable {
   final String? expectedCompletionDate;
   final bool? isCompleted;
   final int? accessLevel;
-  final String?lastChangedDate;
+  final String? lastChangedDate;
+  final String? companyName;
   
    factory Document.fromMap(Map<String, dynamic> map) {
     return Document(documentId: map['document_id'], 
@@ -35,7 +37,8 @@ class Document extends Equatable {
     expectedCompletionDate: map['expected_Completion_date'],
     isCompleted: ((map['isCompleted'] == 0 || map['isCompleted']== null ) ? false : true),
     accessLevel: map['access_level'],
-    lastChangedDate: map['lastChangedDate']);
+    lastChangedDate: map['lastChangedDate'],
+    companyName: map['company_name']);
   }
 
 Document copyWith({
@@ -49,6 +52,7 @@ Document copyWith({
     bool? isCompleted,
     int? accessLevel,
     String? lastChangedDate,
+    String? companyName,
   }) {
     return Document(
       documentId: documentId ?? this.documentId,
@@ -61,6 +65,7 @@ Document copyWith({
       isCompleted: isCompleted ?? this.isCompleted,
       accessLevel: accessLevel ?? this.accessLevel,
       lastChangedDate: lastChangedDate ?? this.lastChangedDate,
+      companyName: companyName ?? this.companyName,
     );
   }
 // Код является реализацией метода props из класса Equatable, который используется для определения того, какие поля класса являются равными друг другу.
@@ -84,6 +89,6 @@ Document copyWith({
 // также в props указываем поля, по которым будем проводить сравнение.
 //Т.е. через Equtable убираем ненужные перестроения виджета (без него, даже если получили одинаковые данные, hashcode внутри все равно изменится и будет запущена перестройка )
   @override
-  List<Object?> get props => [documentId, name, createDate, documentOwner,docvers,parentDocumentName,expectedCompletionDate,isCompleted,accessLevel,lastChangedDate];
+  List<Object?> get props => [documentId, name, createDate, documentOwner,docvers,parentDocumentName,expectedCompletionDate,isCompleted,accessLevel,lastChangedDate,companyName];
 
 }

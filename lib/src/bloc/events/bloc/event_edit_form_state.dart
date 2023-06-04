@@ -61,13 +61,13 @@ class EventEditFormState extends Equatable {
             : this.attachedDocumentNameOptions,
         attachedDocumentVersionOptions: attachedDocumentVersionOptions != null
             ? attachedDocumentVersionOptions()
-            : this.attachedDocumentNameOptions,
+            : this.attachedDocumentVersionOptions,
         prevEventIdOptions: prevEventIdOptions != null
             ? prevEventIdOptions()
-            : this.attachedDocumentNameOptions,
+            : this.prevEventIdOptions,
         companyNameOptions: companyNameOptions != null
             ? companyNameOptions()
-            : this.attachedDocumentNameOptions);
+            : this.companyNameOptions);
   }
 
   @override

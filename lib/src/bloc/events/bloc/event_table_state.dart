@@ -32,7 +32,7 @@ class EventTableState extends Equatable {
     List<Event> Function()? filteredEvents,
     Event? Function()? lastDeletedEvent,
     int? parentIndex,
-    String? docToFindStr,
+    String? eventToFindStr,
     bool? ascending,
     int? columnIndex,
   }) {
@@ -44,7 +44,7 @@ class EventTableState extends Equatable {
           ? lastDeletedEvent()
           : this.lastDeletedEvent,
       parentIndex: parentIndex ?? this.parentIndex,
-      eventToFindStr: docToFindStr ?? this.eventToFindStr,
+      eventToFindStr: eventToFindStr ?? this.eventToFindStr,
       ascending: ascending ?? this.ascending,
       columnIndex: columnIndex ?? this.columnIndex,
     );

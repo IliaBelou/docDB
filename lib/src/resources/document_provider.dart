@@ -212,10 +212,11 @@ where document.name = '${newDocumentValue.name}' ''';
         employee_id,
         docvers_id,
         parent_document_name,
-        expected_Completion_date
+        expected_Completion_date,
+        company_id
     )
 Values (
-         '${document.name}','${document.createDate}',(SELECT e.employee_id From employee e  Where e.Employee_name = '${document.documentOwner}'),0,'${document.parentDocumentName}','${document.expectedCompletionDate}')''';
+         '${document.name}','${document.createDate}',(SELECT e.employee_id From employee e  Where e.Employee_name = '${document.documentOwner}'),0,'${document.parentDocumentName}','${document.expectedCompletionDate}',(SELECT c.company_id From company c  Where c.company_name = '${document.companyName}'))''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {

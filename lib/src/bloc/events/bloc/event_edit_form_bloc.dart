@@ -7,6 +7,8 @@ import 'package:docdb/src/models/document.dart';
 import 'package:docdb/src/models/document_version.dart';
 import 'package:docdb/src/models/company.dart';
 import '/src/resources/repository.dart';
+import '/src/global.dart';
+import 'package:intl/intl.dart';
 
 part 'event_edit_form_event.dart';
 part 'event_edit_form_state.dart';
@@ -31,9 +33,36 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
     on<EventEditFormInfoChanged>(_onEventEditFormInfoChanged);
     on<EventEditFormInit>(_onEventEditFormInit);
     on<EventEditFormPrevEventIdChanged>(_onEventEditFormPrevEventIdChanged);
-
+    on<EventEditFormAddEventSubscription>(_onEventEditFormAddEventSubscription);
   }
   final Repository _dataRepository;
+
+  FutureOr<void> _onEventEditFormAddEventSubscription(
+      EventEditFormAddEventSubscription event,
+      Emitter<EventEditFormState> emit) async {
+    await emit.forEach<RepositoryEvent>(
+      _dataRepository.eventStream,
+      onData: (event) {
+        switch (event.eventType) {
+          case RepositoryEventType.addEventFromDocCreated:
+            {
+              state.copyWith(event: (() => state.event.copyWith(
+                createDate: (DateFormat(config.dateAndTimeFormat).format(DateTime.now())),
+                eventType: "Документ добавлен",
+                attachedDocumentName: event.docPayload?.name,
+                creatorEmployeeName: event.docPayload?.documentOwner
+              )));
+              add(const EventEditFormAddEvent());
+              return state;
+            }
+          default:
+            return state;
+        }
+      },
+      onError: (_, __) =>
+          state.copyWith(),
+    );
+  }
 
   FutureOr<void> _onEventEditFormAddEvent(
       EventEditFormAddEvent event, Emitter<EventEditFormState> emit) async {
@@ -49,7 +78,7 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
           .onError((error, stackTrace) => emit(state.copyWith(
                 status: () => EventEditFormStatus.failure,
               )));
-      _dataRepository.addEventToBus(RepositoryEvent.updateDocsEvent);
+      _dataRepository.addEventToBus(const RepositoryEvent(eventType: RepositoryEventType.updateDocsEvent));
     }
   }
 
@@ -97,15 +126,9 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
   FutureOr<void> _onEventEditFormCompanyChanged(
       EventEditFormCompanyChanged event,
       Emitter<EventEditFormState> emit) async {
-    List<Company> filteredByNameCompany = await _dataRepository.getCompanies(
-        byCompanyContainsString: event.company);
-    List<String> companyNameOptionsNewValue = [];
-    for (var company in filteredByNameCompany) {
-      companyNameOptionsNewValue.add(company.companyName ?? '');
-    }
     emit(state.copyWith(
-        event: () => state.event.copyWith(companyName: event.company),
-        companyNameOptions: () => companyNameOptionsNewValue));
+      event: () => state.event.copyWith(companyName: event.company),
+    ));
   }
 
   FutureOr<void> _onEventEditFormCreatorEmployeeChanged(
@@ -128,15 +151,9 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
   FutureOr<void> _onEventEditFormEventTypeChanged(
       EventEditFormEventTypeChanged event,
       Emitter<EventEditFormState> emit) async {
-    List<EventType> filteredByNameEventType = await _dataRepository
-        .getEventTypes(byEventTypeContainsString: event.eventType);
-    List<String> eventTypeOptionsNewValue = [];
-    for (var eventType in filteredByNameEventType) {
-      eventTypeOptionsNewValue.add(eventType.eventName ?? '');
-    }
     emit(state.copyWith(
-        event: () => state.event.copyWith(eventType: event.eventType),
-        eventTypeOptions: () => eventTypeOptionsNewValue));
+      event: () => state.event.copyWith(eventType: event.eventType),
+    ));
   }
 
   FutureOr<void> _onEventEditFormInfoChanged(
@@ -147,8 +164,28 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
   }
 
   FutureOr<void> _onEventEditFormInit(
-      EventEditFormInit event, Emitter<EventEditFormState> emit) {
+      EventEditFormInit event, Emitter<EventEditFormState> emit) async {
+    List<EventType> eventTypes = await _dataRepository.getEventTypes();
+    List<Company> companies = await _dataRepository.getCompanies();
+    List<String> eventTypeOptionsNewValue = [];
+    for (var eventType in eventTypes) {
+      eventTypeOptionsNewValue.add(eventType.eventName ?? '');
+    }
+    List<String> companyNameOptionsNewValue = [];
+    for (var company in companies) {
+      companyNameOptionsNewValue.add(company.companyName ?? '');
+    }
     emit(const EventEditFormState());
+    emit(state.copyWith(
+      event: () => state.event.copyWith(
+          eventType: eventTypeOptionsNewValue.first,
+          companyName: companyNameOptionsNewValue.first,
+          createDate:
+              DateFormat(config.dateAndTimeFormat).format(DateTime.now())),
+    ));
+    emit(state.copyWith(
+        eventTypeOptions: () => eventTypeOptionsNewValue,
+        companyNameOptions: () => companyNameOptionsNewValue));
   }
 
   FutureOr<void> _onEventEditFormPrevEventIdChanged(

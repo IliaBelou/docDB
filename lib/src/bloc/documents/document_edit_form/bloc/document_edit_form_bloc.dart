@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:docdb/src/models/document.dart';
 import 'package:docdb/src/models/document_version.dart';
+import 'package:docdb/src/models/event.dart';
+import 'package:docdb/src/models/company.dart';
 import '/src/resources/repository.dart';
 
 part 'document_edit_form_event.dart';
@@ -44,8 +46,11 @@ class DocumentEditFormBloc
         _onDocumentEditFormDocVersionDocNameChanged);
     on<DocumentEditFormDocOwnerChanged>(_onDocumentEditFormDocOwnerChanged);
     on<DocumentEditFormInit>(_onDocumentEditFormInit);
-    on<DocumentEditFormDocExpectedCompletionDateChanged>(_onDocumentEditFormDocExpectedCompletionDateChanged);
-    on<DocumentEditFormDocVersionCreatorEmployeeChanged>(_onDocumentEditFormDocVersionCreatorEmployeeChanged);
+    on<DocumentEditFormDocExpectedCompletionDateChanged>(
+        _onDocumentEditFormDocExpectedCompletionDateChanged);
+    on<DocumentEditFormDocVersionCreatorEmployeeChanged>(
+        _onDocumentEditFormDocVersionCreatorEmployeeChanged);
+    on<DocumentEditFormCompanyChanged>(_onDocumentEditFormCompanyChanged);
   }
 
   final Repository _dataRepository;
@@ -74,23 +79,58 @@ class DocumentEditFormBloc
       ));
       await _dataRepository
           .addDocument(state.document)
-          .whenComplete(() => emit(state.copyWith(
-                status: () => DocumentEditFormStatus.documentVersionAdd,
-              )))
+          .whenComplete(() => {
+                emit(state.copyWith(
+                  status: () => DocumentEditFormStatus.documentVersionAdd,
+                )),
+              })
           .onError((error, stackTrace) => emit(state.copyWith(
                 status: () => DocumentEditFormStatus.failure,
               )));
-          _dataRepository.addEventToBus(RepositoryEvent.updateDocsEvent);
-      
+      if (await _dataRepository.checkDocumentExist(state.document.name ?? '')) {
+        await documentEditFormAddEventToEventTable(
+            emit,
+            Event(
+                eventId: 0,
+                createDate: state.document.createDate,
+                eventType: "Документ добавлен",
+                info: "Добавлен новый документ",
+                attachedDocumentName: state.document.name,
+                attachedDocumentVersion: "",
+                nextEventId: 0,
+                prevEventId: 0,
+                companyName: state.document.companyName,
+                creatorEmployeeName: state.document.documentOwner));
+      }
+      _dataRepository.addEventToBus(const RepositoryEvent(
+          eventType: RepositoryEventType.updateDocsEvent));
     }
+  }
+
+  FutureOr<void> documentEditFormAddEventToEventTable(
+      Emitter<DocumentEditFormState> emit, Event eventToCreate) async {
+    await _dataRepository.addEvent(eventToCreate);
   }
 
   FutureOr<void> _onDocumentEditFormAddDocVersion(
       DocumentEditFormAddDocVersion event,
       Emitter<DocumentEditFormState> emit) async {
-        
     await _dataRepository.addDocumentVersion(state.docVersion);
-    _dataRepository.addEventToBus(RepositoryEvent.updateDocsEvent);
+    await documentEditFormAddEventToEventTable(
+            emit,
+            Event(
+                eventId: 0,
+                createDate: state.document.createDate,
+                eventType: "Добавлена версия документа",
+                info: state.docVersion.info,
+                attachedDocumentName: state.document.name,
+                attachedDocumentVersion: state.docVersion.version,
+                nextEventId: 0,
+                prevEventId: 0,
+                companyName: state.document.companyName,
+                creatorEmployeeName: state.document.documentOwner));
+    _dataRepository.addEventToBus(
+        const RepositoryEvent(eventType: RepositoryEventType.updateDocsEvent));
   }
 
   FutureOr<void> _onDocumentEditFormGetDoc(
@@ -133,8 +173,29 @@ class DocumentEditFormBloc
   }
 
   FutureOr<void> _onDocumentEditFormInit(
-      DocumentEditFormInit event, Emitter<DocumentEditFormState> emit) {
+      DocumentEditFormInit event, Emitter<DocumentEditFormState> emit) async {
+    List<Company> companies = await _dataRepository.getCompanies();
+    List<String> companyNameOptionsNewValue = [];
+    for (var company in companies) {
+      companyNameOptionsNewValue.add(company.companyName ?? '');
+    }
     emit(const DocumentEditFormState());
+    emit(state.copyWith(
+      document: () => state.document.copyWith(
+        companyName: companyNameOptionsNewValue.first,
+        name: event.docName,
+        createDate: event.docCreateDate,
+        documentOwner: event.docOwner,
+        expectedCompletionDate: event.docExpectedCompletionDate,
+      ),
+      docVersion: () => state.docVersion.copyWith(
+        name: event.docName,
+        createDate: event.docVersionCreateDate,
+        creatorEmployee: event.docOwner,
+        path: event.docVersionPath
+      ),
+      companyNameOptions:() => companyNameOptionsNewValue,
+    ));
   }
 
   FutureOr<void> _onDocumentEditFormDocParentNameChanged(
@@ -179,9 +240,9 @@ class DocumentEditFormBloc
   FutureOr<void> _onDocumentEditFormDocVersionParentChanged(
       DocumentEditFormDocVersionParentChanged event,
       Emitter<DocumentEditFormState> emit) async {
-
-    List<DocumentVersion> filteredByDocVersion = await _dataRepository
-        .getDocumentVersions(state.document.name ?? '',byNameContainsString : event.parentDocVersion);
+    List<DocumentVersion> filteredByDocVersion =
+        await _dataRepository.getDocumentVersions(state.document.name ?? '',
+            byNameContainsString: event.parentDocVersion);
 
     List<String> docVersionParentOptionsNewValue = [];
     for (var docVersion in filteredByDocVersion) {
@@ -202,15 +263,29 @@ class DocumentEditFormBloc
     ));
   }
 
-  FutureOr<void> _onDocumentEditFormDocExpectedCompletionDateChanged(DocumentEditFormDocExpectedCompletionDateChanged event, Emitter<DocumentEditFormState> emit) {
-        emit(state.copyWith(
-      document: () => state.document.copyWith(expectedCompletionDate: event.docExpectedCompetionDate),
+  FutureOr<void> _onDocumentEditFormDocExpectedCompletionDateChanged(
+      DocumentEditFormDocExpectedCompletionDateChanged event,
+      Emitter<DocumentEditFormState> emit) {
+    emit(state.copyWith(
+      document: () => state.document
+          .copyWith(expectedCompletionDate: event.docExpectedCompetionDate),
     ));
   }
 
-  FutureOr<void> _onDocumentEditFormDocVersionCreatorEmployeeChanged(DocumentEditFormDocVersionCreatorEmployeeChanged event, Emitter<DocumentEditFormState> emit) {
-         emit(state.copyWith(
-      docVersion: () => state.docVersion.copyWith(creatorEmployee: event.creatorEmployee),
+  FutureOr<void> _onDocumentEditFormDocVersionCreatorEmployeeChanged(
+      DocumentEditFormDocVersionCreatorEmployeeChanged event,
+      Emitter<DocumentEditFormState> emit) {
+    emit(state.copyWith(
+      docVersion: () =>
+          state.docVersion.copyWith(creatorEmployee: event.creatorEmployee),
+    ));
+  }
+
+  FutureOr<void> _onDocumentEditFormCompanyChanged(
+      DocumentEditFormCompanyChanged event,
+      Emitter<DocumentEditFormState> emit) {
+    emit(state.copyWith(
+      document: () => state.document.copyWith(companyName: event.company),
     ));
   }
 }

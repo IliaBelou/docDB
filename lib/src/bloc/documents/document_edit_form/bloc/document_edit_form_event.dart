@@ -149,9 +149,30 @@ class DocumentEditFormDocOwnerChanged extends DocumentEditFormEvent {
 }
 
 class DocumentEditFormInit extends DocumentEditFormEvent {
-  const DocumentEditFormInit();
+  const DocumentEditFormInit({required this.docName,required  this.docVersionDocName,required  this.docCreateDate,required  this.docVersionCreateDate,required  this.docOwner,required  this.docVersionCreatorEmployee,required  this.docVersionPath,required  this.docExpectedCompletionDate});
+
+  final String docName;
+  final String docVersionDocName;
+  final String docCreateDate;
+  final String docVersionCreateDate;
+  final String docOwner;
+  final String docVersionCreatorEmployee;
+  final String docVersionPath;
+  final String docExpectedCompletionDate;
+
 
 }
+
+class DocumentEditFormCompanyChanged extends DocumentEditFormEvent {
+  const DocumentEditFormCompanyChanged(this.company);
+
+  final String company;
+
+  @override
+  List<Object> get props => [company];
+}
+
+
 
 
 

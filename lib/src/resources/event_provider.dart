@@ -59,17 +59,24 @@ class EventProvider {
     }
   }
 
-  Future<List<Company>> getCompanies(
-      {String? byCompanyContainsString = '',}) async {
+  Future<List<Company>> getCompanies({
+    String? byCompanyContainsString = '',
+  }) async {
     try {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
       String whereQuery =
           ''' where company_name like '$byCompanyContainsString%'  
       ''';
-      String rawQuery = '''SELECT *
+      String rawQuery;
+      if (byCompanyContainsString == null) {
+        rawQuery = '''SELECT *
+              FROM company''';
+      } else {
+        rawQuery = '''SELECT *
               FROM company
               $whereQuery ''';
+      }
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return List.generate(maps.length, (i) {
@@ -82,17 +89,24 @@ class EventProvider {
     }
   }
 
-  Future<List<EventType>> getEventTypes(
-      {String? byEventTypeContainsString = '',}) async {
+  Future<List<EventType>> getEventTypes({
+    String? byEventTypeContainsString = '',
+  }) async {
     try {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
       String whereQuery =
           ''' where eventname like '$byEventTypeContainsString%'  
       ''';
-      String rawQuery = '''SELECT *
+      String rawQuery;
+      if (byEventTypeContainsString == null) {
+        rawQuery = '''SELECT *
+              FROM eventtype''';
+      } else {
+        rawQuery = '''SELECT *
               FROM eventtype
               $whereQuery ''';
+      }
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return List.generate(maps.length, (i) {

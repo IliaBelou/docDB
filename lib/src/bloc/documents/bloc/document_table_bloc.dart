@@ -1,9 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:docdb/src/models/document.dart';
 import 'package:docdb/src/models/document_version.dart';
+import 'package:docdb/src/models/event.dart';
+import '/src/global.dart';
+import 'package:intl/intl.dart';
+
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
 
@@ -58,6 +62,19 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     await _dataRepository.deleteDocumentVersions(event.document.name ?? ' ');
     await _dataRepository.deleteDocument(event.document.name ?? ' ');
     await _dataRepository.deleteDocumentFolder(event.document.name ?? ' ');
+    await documentEditFormAddEventToEventTable(
+            emit,
+            Event(
+                eventId: 0,
+                createDate: DateFormat(config.dateAndTimeFormat).format(DateTime.now()),
+                eventType: "Документ удален",
+                info: "",
+                attachedDocumentName: event.document.name,
+                attachedDocumentVersion: "",
+                nextEventId: 0,
+                prevEventId: 0,
+                companyName: event.document.companyName,
+                creatorEmployeeName: config.lastLoginName));
     await updateDocuments(emit);
   }
 
@@ -273,7 +290,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     await emit.forEach<RepositoryEvent>(
       _dataRepository.eventStream,
       onData: (eventName) {
-        if (eventName == RepositoryEvent.updateDocsEvent) {
+        if (eventName.eventType == RepositoryEventType.updateDocsEvent) {
           add(const DocumentTableGetAllDocsRequested());
           return state;
         } else {
@@ -283,6 +300,11 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
       onError: (_, __) =>
           state.copyWith(status: () => DocumentTableStatus.failure),
     );
+  }
+
+  FutureOr<void> documentEditFormAddEventToEventTable(
+      Emitter<DocumentTableState> emit, Event eventToCreate) async {
+    await _dataRepository.addEvent(eventToCreate);
   }
 }
 

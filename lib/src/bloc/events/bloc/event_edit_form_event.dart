@@ -23,6 +23,10 @@ class EventEditFormEventCreateDateChanged extends EventEditFormEvent {
   List<Object> get props => [createDate];
 }
 
+class EventEditFormAddEventSubscription extends EventEditFormEvent {
+  const EventEditFormAddEventSubscription();
+}
+
 class EventEditFormEventTypeChanged extends EventEditFormEvent {
   const EventEditFormEventTypeChanged(this.eventType);
 

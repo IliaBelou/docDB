@@ -30,7 +30,8 @@ class DocumentEditFormState extends Equatable {
         expectedCompletionDate: '',
         isCompleted: false,
         accessLevel: 0,
-        lastChangedDate: ''),
+        lastChangedDate: '',
+        companyName: ''),
     this.docVersion = const DocumentVersion(
         0,
         "_createDate",
@@ -44,6 +45,7 @@ class DocumentEditFormState extends Equatable {
         "_employee"),
     this.docParentNameOptions = const [],
     this.docVersionParentOptions = const [],
+    this.companyNameOptions = const [],
   });
 
   // Какие параметры хранит состояние
@@ -52,6 +54,7 @@ class DocumentEditFormState extends Equatable {
   final DocumentVersion docVersion;
   final List<String> docParentNameOptions;
   final List<String> docVersionParentOptions;
+  final List<String> companyNameOptions;
 
   DocumentEditFormState copyWith({
     DocumentEditFormStatus Function()? status,
@@ -59,6 +62,7 @@ class DocumentEditFormState extends Equatable {
     DocumentVersion Function()? docVersion,
     List<String> Function()? docParentNameOptions,
     List<String> Function()? docVersionParentOptions,
+    List<String> Function()? companyNameOptions,
   }) {
     return DocumentEditFormState(
         status: status != null ? status() : this.status,
@@ -69,7 +73,10 @@ class DocumentEditFormState extends Equatable {
             : this.docParentNameOptions,
         docVersionParentOptions: docVersionParentOptions != null
             ? docVersionParentOptions()
-            : this.docVersionParentOptions);
+            : this.docVersionParentOptions,
+        companyNameOptions: companyNameOptions != null
+            ? companyNameOptions()
+            : this.companyNameOptions);
   }
 
   @override
@@ -78,6 +85,7 @@ class DocumentEditFormState extends Equatable {
         document,
         docVersion,
         docParentNameOptions,
-        docVersionParentOptions
+        docVersionParentOptions,
+        companyNameOptions
       ];
 }

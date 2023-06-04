@@ -25,8 +25,7 @@ class _EventAddDialogState extends State<EventAddDialog> {
     super.initState();
     _eventCreateTimeController = TextEditingController(
         text: DateFormat(config.dateAndTimeFormat).format(DateTime.now()));
-    _infoController = TextEditingController(
-        text: '');
+    _infoController = TextEditingController(text: '');
   }
 
   @override
@@ -45,6 +44,7 @@ class _EventAddDialogState extends State<EventAddDialog> {
         ..add(const EventEditFormInit())
         ..add(EventEditFormEventCreateDateChanged(
             _eventCreateTimeController.text))
+        ..add(const EventEditFormAddEventSubscription())
         ..add(EventEditFormCreatorEmployeeChanged(
             (context.read<LoginBloc>().state.employee.name ?? ''))),
       child: BlocBuilder<EventEditFormBloc, EventEditFormState>(
@@ -82,17 +82,25 @@ class AddEventForm extends StatelessWidget {
           title: const Text('Добавить событие'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               //Содержание
-              TextField(
-                controller: _infoController,
-                decoration: const InputDecoration(
-                  labelText: 'Содержание',
-                  icon: Icon(Icons.file_open),
+              Container(
+                constraints:
+                    const BoxConstraints(maxHeight: 100, maxWidth: 300),
+                child: SingleChildScrollView(
+                  child: TextField(
+                    maxLines: 1,
+                    controller: _infoController,
+                    decoration: const InputDecoration(
+                      labelText: 'Содержание',
+                      icon: Icon(Icons.file_open),
+                    ),
+                    onChanged: (info) => context
+                        .read<EventEditFormBloc>()
+                        .add(EventEditFormInfoChanged(info)),
+                  ),
                 ),
-                onChanged: (info) => context
-                    .read<EventEditFormBloc>()
-                    .add(EventEditFormInfoChanged(info)),
               ),
               // Дата регистрации события
               TextField(
@@ -103,285 +111,248 @@ class AddEventForm extends StatelessWidget {
                 ),
                 readOnly: true,
               ),
-              // Тип события
-              Autocomplete<String>(
-                onSelected: (eventTypeName) => context
-                    .read<EventEditFormBloc>()
-                    .add(EventEditFormEventTypeChanged(eventTypeName)),
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  context.read<EventEditFormBloc>().add(
-                      EventEditFormEventTypeChanged(textEditingValue.text));
-                  if (textEditingValue.text == '') {
-                    return const Iterable<String>.empty();
-                  }
-                  return state.eventTypeOptions;
-                },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<String> onSelected,
-                    Iterable<String> options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      elevation: 4.0,
-                      child: SizedBox(
-                        height: 200.0,
-                        width: 300.0,
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          children: ListTile.divideTiles(
-                            context: context,
-                            tiles:
-                                state.eventTypeOptions.map((option) => ListTile(
-                                      title: Text(option),
-                                      onTap: () {
-                                        onSelected(option);
-                                      },
-                                    )),
-                          ).toList(),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-                fieldViewBuilder: (BuildContext context,
-                    TextEditingController textEditingController,
-                    FocusNode focusNode,
-                    VoidCallback onFieldSubmitted) {
-                  return TextFormField(
-                    controller: textEditingController,
-                    focusNode: focusNode,
-                    onFieldSubmitted: (_) => onFieldSubmitted(),
-                    decoration: const InputDecoration(
-                      labelText: 'Тип события',
-                      icon: Icon(Icons.file_open),
-                    ),
-                  );
-                },
+              //Тип события
+              Row(
+                children: [
+                  const Icon(
+                    Icons.event_note,
+                    size: 24,
+                    color: Colors.black45,
+                  ),
+                  const SizedBox(
+                    width: 12,
+                  ),
+                  Container(
+                    width: 270,
+                    height: 50,
+                    decoration:
+                        BoxDecoration(borderRadius: BorderRadius.circular(5)),
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                        hint: const Text("Тип события"),
+                        focusNode: FocusNode(canRequestFocus: false),
+                        value: state.event.eventType,
+                        items:
+                            state.eventTypeOptions.map(buildMenuItem).toList(),
+                        onChanged: (eventTypeName) => {
+                              context.read<EventEditFormBloc>().add(
+                                  EventEditFormEventTypeChanged(
+                                      eventTypeName ?? ''))
+                            }),
+                  ),
+                ],
               ),
+              
               // Прикрепить документ
-              Autocomplete<String>(
-                onSelected: (attachedDocumentName) => context
-                    .read<EventEditFormBloc>()
-                    .add(EventEditFormAttachedDocumentNameChanged(
-                        attachedDocumentName)),
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  context.read<EventEditFormBloc>().add(
-                      EventEditFormAttachedDocumentNameChanged(
-                          textEditingValue.text));
-                  if (textEditingValue.text == '') {
-                    return const Iterable<String>.empty();
-                  }
-                  return state.attachedDocumentNameOptions;
-                },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<String> onSelected,
-                    Iterable<String> options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      elevation: 4.0,
-                      child: SizedBox(
-                        height: 200.0,
-                        width: 300.0,
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          children: ListTile.divideTiles(
-                            context: context,
-                            tiles: state.attachedDocumentNameOptions
-                                .map((option) => ListTile(
-                                      title: Text(option),
-                                      onTap: () {
-                                        onSelected(option);
-                                      },
-                                    )),
-                          ).toList(),
+              SizedBox(
+                width: 300,
+                child: Autocomplete<String>(
+                  onSelected: (attachedDocumentName) => context
+                      .read<EventEditFormBloc>()
+                      .add(EventEditFormAttachedDocumentNameChanged(
+                          attachedDocumentName)),
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    context.read<EventEditFormBloc>().add(
+                        EventEditFormAttachedDocumentNameChanged(
+                            textEditingValue.text));
+                    if (textEditingValue.text == '') {
+                      return const Iterable<String>.empty();
+                    }
+                    return state.attachedDocumentNameOptions;
+                  },
+                  optionsViewBuilder: (BuildContext context,
+                      AutocompleteOnSelected<String> onSelected,
+                      Iterable<String> options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4.0,
+                        child: SizedBox(
+                          height: 200.0,
+                          width: 300.0,
+                          child: ListView(
+                            padding: EdgeInsets.zero,
+                            children: ListTile.divideTiles(
+                              context: context,
+                              tiles: state.attachedDocumentNameOptions
+                                  .map((option) => ListTile(
+                                        title: Text(option),
+                                        onTap: () {
+                                          onSelected(option);
+                                        },
+                                      )),
+                            ).toList(),
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-                fieldViewBuilder: (BuildContext context,
-                    TextEditingController textEditingController,
-                    FocusNode focusNode,
-                    VoidCallback onFieldSubmitted) {
-                  return TextFormField(
-                    controller: textEditingController,
-                    focusNode: focusNode,
-                    onFieldSubmitted: (_) => onFieldSubmitted(),
-                    decoration: const InputDecoration(
-                      labelText: 'Прикрепить документ',
-                      icon: Icon(Icons.file_open),
-                    ),
-                  );
-                },
+                    );
+                  },
+                  fieldViewBuilder: (BuildContext context,
+                      TextEditingController textEditingController,
+                      FocusNode focusNode,
+                      VoidCallback onFieldSubmitted) {
+                    return TextFormField(
+                      controller: textEditingController,
+                      focusNode: focusNode,
+                      onFieldSubmitted: (_) => onFieldSubmitted(),
+                      decoration: const InputDecoration(
+                        labelText: 'Прикрепить документ',
+                        icon: Icon(Icons.file_open),
+                      ),
+                    );
+                  },
+                ),
               ),
               // Прикрепить версию документа
-              Autocomplete<String>(
-                onSelected: (attachedDocumentVersion) => context
-                    .read<EventEditFormBloc>()
-                    .add(EventEditFormAttachedDocumentVersionChanged(
-                        attachedDocumentVersion)),
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  context.read<EventEditFormBloc>().add(
-                      EventEditFormAttachedDocumentVersionChanged(
-                          textEditingValue.text));
-                  if (textEditingValue.text == '') {
-                    return const Iterable<String>.empty();
-                  }
-                  return state.attachedDocumentVersionOptions;
-                },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<String> onSelected,
-                    Iterable<String> options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      elevation: 4.0,
-                      child: SizedBox(
-                        height: 200.0,
-                        width: 300.0,
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          children: ListTile.divideTiles(
-                            context: context,
-                            tiles: state.attachedDocumentVersionOptions
-                                .map((option) => ListTile(
-                                      title: Text(option),
-                                      onTap: () {
-                                        onSelected(option);
-                                      },
-                                    )),
-                          ).toList(),
+              SizedBox(
+                width: 300,
+                child: Autocomplete<String>(
+                  onSelected: (attachedDocumentVersion) => context
+                      .read<EventEditFormBloc>()
+                      .add(EventEditFormAttachedDocumentVersionChanged(
+                          attachedDocumentVersion)),
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    context.read<EventEditFormBloc>().add(
+                        EventEditFormAttachedDocumentVersionChanged(
+                            textEditingValue.text));
+                    if (textEditingValue.text == '') {
+                      return const Iterable<String>.empty();
+                    }
+                    return state.attachedDocumentVersionOptions;
+                  },
+                  optionsViewBuilder: (BuildContext context,
+                      AutocompleteOnSelected<String> onSelected,
+                      Iterable<String> options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4.0,
+                        child: SizedBox(
+                          height: 200.0,
+                          width: 300.0,
+                          child: ListView(
+                            padding: EdgeInsets.zero,
+                            children: ListTile.divideTiles(
+                              context: context,
+                              tiles: state.attachedDocumentVersionOptions
+                                  .map((option) => ListTile(
+                                        title: Text(option),
+                                        onTap: () {
+                                          onSelected(option);
+                                        },
+                                      )),
+                            ).toList(),
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-                fieldViewBuilder: (BuildContext context,
-                    TextEditingController textEditingController,
-                    FocusNode focusNode,
-                    VoidCallback onFieldSubmitted) {
-                  return TextFormField(
-                    controller: textEditingController,
-                    focusNode: focusNode,
-                    onFieldSubmitted: (_) => onFieldSubmitted(),
-                    decoration: const InputDecoration(
-                      labelText: 'Версия документа',
-                      icon: Icon(Icons.file_open),
-                    ),
-                  );
-                },
+                    );
+                  },
+                  fieldViewBuilder: (BuildContext context,
+                      TextEditingController textEditingController,
+                      FocusNode focusNode,
+                      VoidCallback onFieldSubmitted) {
+                    return TextFormField(
+                      controller: textEditingController,
+                      focusNode: focusNode,
+                      onFieldSubmitted: (_) => onFieldSubmitted(),
+                      decoration: const InputDecoration(
+                        labelText: 'Версия документа',
+                        icon: Icon(Icons.file_open),
+                      ),
+                    );
+                  },
+                ),
               ),
               // Предыдущее событиее
-              Autocomplete<String>(
-                onSelected: (prevEvent) => context
-                    .read<EventEditFormBloc>()
-                    .add(EventEditFormPrevEventIdChanged(prevEvent)),
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  context.read<EventEditFormBloc>().add(
-                      EventEditFormPrevEventIdChanged(textEditingValue.text));
-                  if (textEditingValue.text == '') {
-                    return const Iterable<String>.empty();
-                  }
-                  return state.prevEventIdOptions;
-                },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<String> onSelected,
-                    Iterable<String> options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      elevation: 4.0,
-                      child: SizedBox(
-                        height: 200.0,
-                        width: 300.0,
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          children: ListTile.divideTiles(
-                            context: context,
-                            tiles: state.prevEventIdOptions
-                                .map((option) => ListTile(
-                                      title: Text(option),
-                                      onTap: () {
-                                        onSelected(option);
-                                      },
-                                    )),
-                          ).toList(),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-                fieldViewBuilder: (BuildContext context,
-                    TextEditingController textEditingController,
-                    FocusNode focusNode,
-                    VoidCallback onFieldSubmitted) {
-                  return TextFormField(
-                    controller: textEditingController,
-                    focusNode: focusNode,
-                    onFieldSubmitted: (_) => onFieldSubmitted(),
-                    decoration: const InputDecoration(
-                      labelText: 'Наследует событие',
-                      icon: Icon(Icons.file_open),
-                    ),
-                  );
-                },
-              ),
-              // Компания
-              Autocomplete<String>(
-                onSelected: (company) => context
-                    .read<EventEditFormBloc>()
-                    .add(EventEditFormCompanyChanged(company)),
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  context
+              SizedBox(
+                width: 300,
+                child: Autocomplete<String>(
+                  onSelected: (prevEvent) => context
                       .read<EventEditFormBloc>()
-                      .add(EventEditFormCompanyChanged(textEditingValue.text));
-                  if (textEditingValue.text == '') {
-                    return const Iterable<String>.empty();
-                  }
-                  return state.companyNameOptions;
-                },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<String> onSelected,
-                    Iterable<String> options) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      elevation: 4.0,
-                      child: SizedBox(
-                        height: 200.0,
-                        width: 300.0,
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          children: ListTile.divideTiles(
-                            context: context,
-                            tiles: state.companyNameOptions
-                                .map((option) => ListTile(
-                                      title: Text(option),
-                                      onTap: () {
-                                        onSelected(option);
-                                      },
-                                    )),
-                          ).toList(),
+                      .add(EventEditFormPrevEventIdChanged(prevEvent)),
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    context.read<EventEditFormBloc>().add(
+                        EventEditFormPrevEventIdChanged(textEditingValue.text));
+                    if (textEditingValue.text == '') {
+                      return const Iterable<String>.empty();
+                    }
+                    return state.prevEventIdOptions;
+                  },
+                  optionsViewBuilder: (BuildContext context,
+                      AutocompleteOnSelected<String> onSelected,
+                      Iterable<String> options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4.0,
+                        child: SizedBox(
+                          height: 200.0,
+                          width: 300.0,
+                          child: ListView(
+                            padding: EdgeInsets.zero,
+                            children: ListTile.divideTiles(
+                              context: context,
+                              tiles: state.prevEventIdOptions
+                                  .map((option) => ListTile(
+                                        title: Text(option),
+                                        onTap: () {
+                                          onSelected(option);
+                                        },
+                                      )),
+                            ).toList(),
+                          ),
                         ),
                       ),
+                    );
+                  },
+                  fieldViewBuilder: (BuildContext context,
+                      TextEditingController textEditingController,
+                      FocusNode focusNode,
+                      VoidCallback onFieldSubmitted) {
+                    return TextFormField(
+                      controller: textEditingController,
+                      focusNode: focusNode,
+                      onFieldSubmitted: (_) => onFieldSubmitted(),
+                      decoration: const InputDecoration(
+                        labelText: 'Наследует событие',
+                        icon: Icon(Icons.file_open),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              //Компания
+              Row(
+                children: [
+                  const Icon(
+                    Icons.file_open,
+                    size: 24,
+                    color: Colors.black45,
+                  ),
+                  const SizedBox(
+                    width: 12,
+                  ),
+                  Container(
+                    width: 270,
+                    height: 50,
+                    decoration:
+                        BoxDecoration(borderRadius: BorderRadius.circular(5)),
+                    child: Tooltip(
+                      message: "Компания",
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                          focusNode: FocusNode(canRequestFocus: false),
+                          value: state.event.companyName,
+                          items: 
+                              state.companyNameOptions.map(buildMenuItem).toList(),
+                          onChanged: (companyName) => {
+                                context.read<EventEditFormBloc>().add(
+                                    EventEditFormCompanyChanged(
+                                        companyName ?? ''))
+                              }),
                     ),
-                  );
-                },
-                fieldViewBuilder: (BuildContext context,
-                    TextEditingController textEditingController,
-                    FocusNode focusNode,
-                    VoidCallback onFieldSubmitted) {
-                  return TextFormField(
-                    controller: textEditingController,
-                    focusNode: focusNode,
-                    onFieldSubmitted: (_) => onFieldSubmitted(),
-                    decoration: const InputDecoration(
-                      labelText: 'Компания',
-                      icon: Icon(Icons.file_open),
-                    ),
-                  );
-                },
+                  ),
+                ],
               ),
             ],
           ),
@@ -406,3 +377,11 @@ class AddEventForm extends StatelessWidget {
     );
   }
 }
+
+DropdownMenuItem<String> buildMenuItem(String item) => DropdownMenuItem(
+      value: item,
+      child: Text(
+        item,
+        style: const TextStyle(fontWeight: FontWeight.normal, fontSize: 15),
+      ),
+    );
