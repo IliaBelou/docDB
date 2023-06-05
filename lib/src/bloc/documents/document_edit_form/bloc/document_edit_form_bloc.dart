@@ -77,6 +77,13 @@ class DocumentEditFormBloc
       emit(state.copyWith(
         status: () => DocumentEditFormStatus.sending,
       ));
+      final regex = RegExp(r'^\[\s*(.+?)\]\s');
+      final match = regex.firstMatch(state.document.name ?? "");
+      if (match != null && match.groupCount > 0) {
+        if (!await _dataRepository.checkDocumentFilterExist(match.group(1) ?? "")) {
+          _dataRepository.addDocumentFilter(match.group(1) ?? "");
+        }
+      }
       await _dataRepository
           .addDocument(state.document)
           .whenComplete(() => {
@@ -117,18 +124,18 @@ class DocumentEditFormBloc
       Emitter<DocumentEditFormState> emit) async {
     await _dataRepository.addDocumentVersion(state.docVersion);
     await documentEditFormAddEventToEventTable(
-            emit,
-            Event(
-                eventId: 0,
-                createDate: state.document.createDate,
-                eventType: "Добавлена версия документа",
-                info: state.docVersion.info,
-                attachedDocumentName: state.document.name,
-                attachedDocumentVersion: state.docVersion.version,
-                nextEventId: 0,
-                prevEventId: 0,
-                companyName: state.document.companyName,
-                creatorEmployeeName: state.document.documentOwner));
+        emit,
+        Event(
+            eventId: 0,
+            createDate: state.document.createDate,
+            eventType: "Добавлена версия документа",
+            info: state.docVersion.info,
+            attachedDocumentName: state.document.name,
+            attachedDocumentVersion: state.docVersion.version,
+            nextEventId: 0,
+            prevEventId: 0,
+            companyName: state.document.companyName,
+            creatorEmployeeName: state.document.documentOwner));
     _dataRepository.addEventToBus(
         const RepositoryEvent(eventType: RepositoryEventType.updateDocsEvent));
   }
@@ -189,12 +196,11 @@ class DocumentEditFormBloc
         expectedCompletionDate: event.docExpectedCompletionDate,
       ),
       docVersion: () => state.docVersion.copyWith(
-        name: event.docName,
-        createDate: event.docVersionCreateDate,
-        creatorEmployee: event.docOwner,
-        path: event.docVersionPath
-      ),
-      companyNameOptions:() => companyNameOptionsNewValue,
+          name: event.docName,
+          createDate: event.docVersionCreateDate,
+          creatorEmployee: event.docOwner,
+          path: event.docVersionPath),
+      companyNameOptions: () => companyNameOptionsNewValue,
     ));
   }
 

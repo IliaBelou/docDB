@@ -66,6 +66,11 @@ class Repository {
   Future<void> deleteDocument(String documentName) =>
       documentProvider.deleteDocument(documentName);
 
+  Future<bool> checkDocumentFilterExist(String documentFilter) =>
+      documentProvider.checkDocumentFilterExist(documentFilter);
+  
+  Future<void> addDocumentFilter(String documentFilter) =>
+      documentProvider.addDocumentFilter(documentFilter);
   //DocumentVersion
   Future<void> deleteDocumentVersions(String documentName) =>
       documentProvider.deleteDocumentVersions(documentName);

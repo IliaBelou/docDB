@@ -58,6 +58,24 @@ class DocumentProvider {
     }
   }
 
+  // Проверить существование документа в базе
+  Future<bool> checkDocumentFilterExist(String documentFilter) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery =
+          'SELECT EXISTS(SELECT * FROM tag t  WHERE tag_value = \'$documentFilter\') As value  ';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return (maps[0]['value'] == 1);
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
   Future<void> deleteDocumentVersions(String documentName) async {
     try {
       var databaseFactory = databaseFactoryFfi;
@@ -217,6 +235,26 @@ where document.name = '${newDocumentValue.name}' ''';
     )
 Values (
          '${document.name}','${document.createDate}',(SELECT e.employee_id From employee e  Where e.Employee_name = '${document.documentOwner}'),0,'${document.parentDocumentName}','${document.expectedCompletionDate}',(SELECT c.company_id From company c  Where c.company_name = '${document.companyName}'))''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  // Добавить документ в базу
+  Future<void> addDocumentFilter(String documentFilter) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      var rawQuery = '''INSERT into tag (
+        tag_value,
+        tag_table
+    )
+Values (
+         '$documentFilter', 'document') ''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {
