@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:docdb/src/models/event.dart';
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
+import '/src/global.dart';
 
 part 'event_table_event.dart';
 part 'event_table_state.dart';
@@ -21,6 +22,7 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
     on<EventTableFilter>(_onEventTableFilter);
     on<EventTableSort>(_onEventTableSort);
     on<EventTableDeleted>(_onEventTableDeleted);
+    on<EventTableChecked>(_onEventTableChecked);
   }
 
   final Repository _dataRepository;
@@ -29,18 +31,44 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
       EventTableGetAllEventsRequested event,
       Emitter<EventTableState> emit) async {
     await updateEvents(emit);
+    await updateEventsWithoutLoading(emit);
   }
 
   Future<void> updateEvents(Emitter<EventTableState> emit) async {
     emit(state.copyWith(status: () => EventTableStatus.loading));
-    List<Event> eventsModel = await _dataRepository.getAllEvents();
+    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName );
+    for (int index = 0; index < eventsModel.length; index++) {
+      if (eventsModel[index]
+          .viewedByEmployee
+          .contains(config.lastLoginName ?? "testUser")) {
+        eventsModel[index] = eventsModel[index].copyWith(isViewed: true);
+      }
+    }
     List<Event> sortedEvents = eventsModel;
     sortEvents(sortedEvents, !state.ascending, state.columnIndex);
-      emit(state.copyWith(
-        events: () => eventsModel,
-        filteredEvents: () => filterEvents(sortedEvents, state.eventToFindStr),
-        status: () => EventTableStatus.success,
-      ));
+    emit(state.copyWith(
+      events: () => eventsModel,
+      filteredEvents: () => filterEvents(sortedEvents, state.eventToFindStr),
+      status: () => EventTableStatus.success,
+    ));
+  }
+
+  Future<void> updateEventsWithoutLoading(Emitter<EventTableState> emit) async {
+    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName );
+    for (int index = 0; index < eventsModel.length; index++) {
+      if (eventsModel[index]
+          .viewedByEmployee
+          .contains(config.lastLoginName ?? "testUser")) {
+        eventsModel[index] = eventsModel[index].copyWith(isViewed: true);
+      }
+    }
+    List<Event> sortedEvents = eventsModel;
+    sortEvents(sortedEvents, !state.ascending, state.columnIndex);
+    emit(state.copyWith(
+      events: () => eventsModel,
+      filteredEvents: () => filterEvents(sortedEvents, state.eventToFindStr),
+      status: () => EventTableStatus.success,
+    ));
   }
 
   FutureOr<void> _onEventTableGetUpdateAllEventSubscription(
@@ -89,9 +117,36 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
   }
 
   FutureOr<void> _onEventTableDeleted(
-      EventTableDeleted event, Emitter<EventTableState> emit) async {    
+      EventTableDeleted event, Emitter<EventTableState> emit) async {
     await _dataRepository.deleteEvent(event.eventToDelete.eventId ?? 0);
     await updateEvents(emit);
+  }
+
+  FutureOr<void> _onEventTableChecked(
+      EventTableChecked event, Emitter<EventTableState> emit) async {
+    // Стобец viewedByEmployee хранит пользователей , кто отметил данное событие как просмотренное.
+    // Формат Пользователь1;Пользователь2
+    Event eventFromDB =
+        await _dataRepository.getEvent(event.eventToModify.eventId ?? 0);
+    if (event.checkStatus == true &&
+        !eventFromDB.viewedByEmployee
+            .split(';')
+            .contains(config.lastLoginName)) {
+      Event eventToDB = eventFromDB.copyWith(
+          viewedByEmployee:
+              ('${eventFromDB.viewedByEmployee};${config.lastLoginName!}'));
+      await _dataRepository.updateEvent(eventToDB);
+      await updateEventsWithoutLoading(emit);
+    } else if (event.checkStatus == false &&
+        eventFromDB.viewedByEmployee
+            .split(';')
+            .contains(config.lastLoginName)) {
+      Event eventToDB = eventFromDB.copyWith(
+          viewedByEmployee:
+              (eventFromDB.viewedByEmployee.replaceAll(';${config.lastLoginName!}', "")));
+      await _dataRepository.updateEvent(eventToDB);
+      await updateEventsWithoutLoading(emit);
+    }
   }
 }
 

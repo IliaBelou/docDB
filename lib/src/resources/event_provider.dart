@@ -9,7 +9,8 @@ class EventProvider {
       {String? byInfoContainsString = '',
       DateTime? byDateAfter,
       DateTime? byDateBefore,
-      int? maxEventsInRequest}) async {
+      int? maxEventsInRequest,
+      String? byEventNotCheckedByUser = ''}) async {
     try {
       int maxEventsInRequestQuery = maxEventsInRequest ?? 100;
       String byDateAfterString = DateFormat(config.dateAndTimeFormat)
@@ -18,12 +19,23 @@ class EventProvider {
           .format(byDateBefore ?? DateTime.now());
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
-      String whereQuery =
-          ''' where event_model.info like '$byInfoContainsString%'  
-      AND event_model.create_date >= DATETIME('$byDateAfterString')
+      String whereQuery;
+      if (byInfoContainsString == null) {
+        whereQuery = ''' where   
+event_model.create_date >= DATETIME('$byDateAfterString')
       AND event_model.create_date < DATETIME('$byDateBeforeString')
+      AND (event_model.viewedBy NOT LIKE '%$byEventNotCheckedByUser%' OR event_model.viewedBy IS NULL)
       Limit $maxEventsInRequestQuery
       ''';
+      } else {
+        whereQuery = ''' where event_model.info like '$byInfoContainsString%'  
+      AND event_model.create_date >= DATETIME('$byDateAfterString')
+      AND event_model.create_date < DATETIME('$byDateBeforeString')
+      AND (event_model.viewedBy NOT LIKE '%$byEventNotCheckedByUser%' OR event_model.viewedBy IS NULL)
+      Limit $maxEventsInRequestQuery
+      ''';
+      }
+
       String rawQuery = '''SELECT *
               FROM event_model
               $whereQuery ''';
@@ -39,7 +51,7 @@ class EventProvider {
     }
   }
 
-  Future<Event> getEvent(String eventId) async {
+  Future<Event> getEvent(int eventId) async {
     try {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
@@ -136,7 +148,7 @@ WHERE event_id = $eventId
     }
   }
 
-  Future<void> updateDocument(Event newEventValue) async {
+  Future<void> updateEvent(Event newEventValue) async {
     try {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
@@ -146,12 +158,13 @@ SET create_date = '${newEventValue.createDate}',
 eventtype_id = (SELECT eventtype_id FROM eventtype where  eventname = '${newEventValue.eventType}' ),
 creator_employee_id = (SELECT employee_id FROM employee where  Employee_name = '${newEventValue.creatorEmployeeName}' ),
 info = '${newEventValue.info}',
-docName = '${newEventValue.attachedDocumentName}',
-doc_version = ${newEventValue.attachedDocumentVersion},
+doc_Name = '${newEventValue.attachedDocumentName}',
+doc_version = '${newEventValue.attachedDocumentVersion}',
 next_event_id = ${newEventValue.nextEventId},
 prev_event_id = ${newEventValue.prevEventId},
 company_id =  (SELECT company_id FROM company where  company_name = '${newEventValue.companyName}' ),
-where event_id = '${newEventValue.eventId}' ''';
+viewedBy = '${newEventValue.viewedByEmployee}'
+where event_id = ${newEventValue.eventId} ''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {

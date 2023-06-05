@@ -37,3 +37,10 @@ class EventTableDeleted extends EventTableEvent {
 
   final Event eventToDelete;
 }
+
+class EventTableChecked extends EventTableEvent {
+  const EventTableChecked(this.eventToModify,this.checkStatus);
+
+  final Event eventToModify;
+  final bool checkStatus;
+}

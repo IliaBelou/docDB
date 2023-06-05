@@ -1,3 +1,4 @@
+import 'package:docdb/src/bloc/events/bloc/event_edit_form_bloc.dart';
 import 'package:flutter/material.dart';
 import '/src/models/event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -216,7 +217,7 @@ class EventTableView extends StatelessWidget {
                   const DataColumn(
                       label: Expanded(
                     child: Text(
-                      'Удалить',
+                      'Прочитано',
                       style: TextStyle(color: Colors.black45),
                       textAlign: TextAlign.center,
                     ),
@@ -355,14 +356,14 @@ class EventTableData extends DataTableSource {
             ))),
         //Версия документа
         DataCell(SizedBox(
-            width: 50,
+            width: 70,
             child: Row(
               children: [
                 const SizedBox(
                   width: 10,
                 ),
                 SizedBox(
-                  width: 25,
+                  width: 45,
                   child: Center(
                     child: Tooltip(
                       message: events[index].attachedDocumentVersion ?? '',
@@ -400,10 +401,12 @@ class EventTableData extends DataTableSource {
         DataCell(Text(events[index].nextEventId.toString())),
         // Сотрудник
         DataCell(Text(events[index].creatorEmployeeName ?? '')),
-
-        DataCell(Center(child: const Icon(Icons.delete_sweep)), onTap: () {
-          context.read<EventTableBloc>().add(EventTableDeleted(events[index]));
-        })
+        // Удалить
+        DataCell(Center(
+          child: Checkbox(value:state.events[index].isViewed, onChanged:((value) => {
+            context.read<EventTableBloc>().add(EventTableChecked(state.events[index],value ?? false))
+          } )),
+        ))
       ],
     );
   }

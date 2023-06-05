@@ -120,15 +120,17 @@ class Repository {
           {String? byInfoContainsString,
           DateTime? byDateAfter,
           DateTime? byDateBefore,
-          int? maxDocsInRequest}) =>
+          int? maxDocsInRequest,
+          String? byEventNotCheckedByUser}) =>
       eventProvider.getEvents(
           byInfoContainsString: byInfoContainsString,
           byDateAfter: byDateAfter,
           byDateBefore: byDateAfter,
-          maxEventsInRequest: maxDocsInRequest);
+          maxEventsInRequest: maxDocsInRequest,
+          byEventNotCheckedByUser:byEventNotCheckedByUser );
 
-  Future<Event> getEvent(String info) =>
-      eventProvider.getEvent(info);
+  Future<Event> getEvent(int eventId) =>
+      eventProvider.getEvent(eventId);
 
   Future<List<Company>> getCompanies({String? byCompanyContainsString}) =>
       eventProvider.getCompanies(byCompanyContainsString:byCompanyContainsString );
@@ -141,5 +143,8 @@ class Repository {
 
   Future<void> deleteEvent(int eventId) =>
       eventProvider.deleteEvent(eventId);
+
+  Future<void> updateEvent(Event newEventValue) =>
+      eventProvider.updateEvent(newEventValue);
 
 }
