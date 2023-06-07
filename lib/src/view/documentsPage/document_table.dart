@@ -6,6 +6,7 @@ import '/src/bloc/documents/bloc/document_table_bloc.dart';
 import '/src/view/documentsPage/document_version_list.dart';
 import 'package:simple_icons/simple_icons.dart';
 import 'package:cross_file/cross_file.dart';
+import 'package:filter_list/filter_list.dart';
 
 class DocumentTable extends StatelessWidget {
   DocumentTable({super.key, required this.openDocumentEdit});
@@ -30,6 +31,34 @@ class DocumentTableView extends StatelessWidget {
   int? columnIndexvalue = 0;
   bool sortAscending = true;
   final Function(List<XFile>) openDocumentEdit;
+
+  Future<List<String>> openTagsDialog(
+      List<String> tagslist, BuildContext context) async {
+    List<String> tags = tagslist.map((tag) => tag.toString()).toList();
+    List<String> tagListSelected = const [];
+    await FilterListDialog.display<String>(
+      height: 300,
+      width: 300,
+      context,
+      listData: tags,
+      selectedListData: tagListSelected,
+      choiceChipLabel: (tag) => tag,
+      validateSelectedItem: (list, val) => list?.contains(val) ?? false,
+      onItemSearch: (tag, query) {
+        return tag.toLowerCase().contains(query.toLowerCase());
+      },
+      onApplyButtonClick: (list) {
+        if (list != null) {
+          tagListSelected = List.from(list);
+          context
+              .read<DocumentTableBloc>()
+              .add(DocumentTableChangeSelectedTags(tagListSelected));
+        }
+        Navigator.pop(context);
+      },
+    );
+    return tagListSelected;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +96,13 @@ class DocumentTableView extends StatelessWidget {
                     },
                     icon: const Icon(Icons.find_in_page),
                     tooltip: 'Поиск документов',
+                  ),
+                  IconButton(
+                    onPressed: () async {
+                      await openTagsDialog(state.tags, context);
+                    },
+                    icon: const Icon(Icons.tag),
+                    tooltip: 'Поиск по тэгам',
                   ),
                   IconButton(
                     onPressed: () => {
@@ -331,7 +367,10 @@ class DocumentTableData extends DataTableSource {
                       : Colors.green))),
         )),
         // Дата последнего изменения
-        DataCell(Container(child: Text(documents[index].lastChangedDate ?? ''),alignment: Alignment.center,)),
+        DataCell(Container(
+          child: Text(documents[index].lastChangedDate ?? ''),
+          alignment: Alignment.center,
+        )),
         // Выполнено
         DataCell(TextButton(
             style: TextButton.styleFrom(

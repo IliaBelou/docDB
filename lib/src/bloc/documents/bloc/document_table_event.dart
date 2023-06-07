@@ -80,3 +80,9 @@ class DocumentTableChangedocToFindStr extends DocumentTableEvent {
 class DocumentTableFilter extends DocumentTableEvent {
   const DocumentTableFilter();
 }
+
+class DocumentTableChangeSelectedTags extends DocumentTableEvent {
+  const DocumentTableChangeSelectedTags(this.tagsSelected);
+
+  final List<String> tagsSelected;
+}

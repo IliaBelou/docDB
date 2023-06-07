@@ -32,6 +32,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     on<DocumentTableFilter>(_onDocumentTableFilter);
     on<DocumentTableGetUpdateAllDocsSubscription>(
         onDocumentTableGetUpdateAllDocsSubscription);
+    on<DocumentTableChangeSelectedTags>(_onDocumentTableChangeSelectedTags);
   }
 
   final Repository _dataRepository;
@@ -40,12 +41,14 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   FutureOr<void> _onGetAllDocsRequested(DocumentTableGetAllDocsRequested event,
       Emitter<DocumentTableState> emit) async {
     //TODO: обработать состояние failure
+    List<String> tags = await _dataRepository.getDocumentTags();
+    emit(state.copyWith(tags: tags));
     await updateDocuments(emit);
   }
 
   Future<void> updateDocuments(Emitter<DocumentTableState> emit) async {
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
-    List<Document> documentsModel = await _dataRepository.getAllDocuments();
+    List<Document> documentsModel = await _dataRepository.getDocuments(byTags: state.tagsSelected);
     List<Document> sortedDocuments = documentsModel;
     sortDocuments(sortedDocuments, state.ascending, state.columnIndex);
     emit(state.copyWith(
@@ -305,6 +308,12 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   FutureOr<void> documentEditFormAddEventToEventTable(
       Emitter<DocumentTableState> emit, Event eventToCreate) async {
     await _dataRepository.addEvent(eventToCreate);
+  }
+
+  FutureOr<void> _onDocumentTableChangeSelectedTags(DocumentTableChangeSelectedTags event, Emitter<DocumentTableState> emit) {
+  emit(state.copyWith(
+      tagsSelected: event.tagsSelected,
+    ));
   }
 }
 

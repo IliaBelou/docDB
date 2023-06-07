@@ -16,6 +16,8 @@ class DocumentTableState extends Equatable {
     this.docToFindStr = '',
     this.ascending = false,
     this.columnIndex = 0,
+    this.tags = const [],
+    this.tagsSelected = const [],
   });
 
   // Какие параметры хранит состояние
@@ -25,6 +27,8 @@ class DocumentTableState extends Equatable {
   final Document? lastDeletedDocument;
   final List<Document> documentsSelected;
   final List<DocumentVersion> documentsVersionOfSelectedDoc;
+  final List<String> tags;
+  final List<String> tagsSelected;
   final int parentIndex; 
   final String docToFindStr;
   final bool ascending;
@@ -79,6 +83,8 @@ class DocumentTableState extends Equatable {
     String? docToFindStr,
     bool? ascending,
     int? columnIndex,
+    List<String>? tags,
+    List<String>? tagsSelected,
   }) {
     return DocumentTableState(
       status: status != null ? status() : this.status,
@@ -97,6 +103,8 @@ class DocumentTableState extends Equatable {
       docToFindStr: docToFindStr ?? this.docToFindStr,
       ascending: ascending ?? this.ascending,
       columnIndex: columnIndex ?? this.columnIndex,
+      tags:tags ?? this.tags,
+      tagsSelected: tagsSelected ?? this.tagsSelected,
     );
   }
 
@@ -113,5 +121,7 @@ class DocumentTableState extends Equatable {
         docToFindStr,
         ascending,
         columnIndex,
+        tags,
+        tagsSelected,
       ];
 }

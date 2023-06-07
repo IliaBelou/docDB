@@ -47,11 +47,13 @@ class Repository {
           {String? byNameContainsString,
           DateTime? byDateAfter,
           DateTime? byDateBefore,
+          List<String>? byTags,
           int? maxDocsInRequest}) =>
       documentProvider.getDocuments(
           byNameContainsString: byNameContainsString,
           byDateAfter: byDateAfter,
           byDateBefore: byDateAfter,
+          byTags: byTags,
           maxDocsInRequest: maxDocsInRequest);
 
   Future<bool> checkDocumentExist(String documentName) =>
@@ -71,6 +73,10 @@ class Repository {
   
   Future<void> addDocumentFilter(String documentFilter) =>
       documentProvider.addDocumentFilter(documentFilter);
+
+  Future<List<String>> getDocumentTags() =>
+      documentProvider.getDocumentTags();
+
   //DocumentVersion
   Future<void> deleteDocumentVersions(String documentName) =>
       documentProvider.deleteDocumentVersions(documentName);

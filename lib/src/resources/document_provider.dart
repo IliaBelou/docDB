@@ -10,6 +10,7 @@ class DocumentProvider {
       {String? byNameContainsString = '',
       DateTime? byDateAfter,
       DateTime? byDateBefore,
+      List<String>? byTags,
       int? maxDocsInRequest}) async {
     try {
       int maxDocsInRequestQuery = maxDocsInRequest ?? 100;
@@ -19,10 +20,17 @@ class DocumentProvider {
           .format(byDateBefore ?? DateTime.now());
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
+      String tagsWhereQuery = "";
+      if (byTags!.isNotEmpty) {
+        for (var element in byTags) {
+          tagsWhereQuery = '$tagsWhereQuery AND document_model.name like \'%$element%\'';
+        }
+      }
       String whereQuery =
-          ''' where document_model.name like '$byNameContainsString%'  
-      AND document_model.create_date >= DATETIME('$byDateAfterString')
+          ''' where ${(byNameContainsString == null) ? "" : "document_model.name like \'%$byNameContainsString%\' AND" }
+      document_model.create_date >= DATETIME('$byDateAfterString')
       AND document_model.create_date < DATETIME('$byDateBeforeString')
+      ${byTags.isEmpty ? "" : '$tagsWhereQuery'}  
       Limit $maxDocsInRequestQuery
       ''';
       String rawQuery = '''SELECT *
@@ -212,6 +220,25 @@ where document.name = '${newDocumentValue.name}' ''';
       return List.generate(maps.length, (i) {
         return DocumentVersion.fromMap(maps[i]);
       }).first;
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<List<String>> getDocumentTags() async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      var rawQuery =
+          ''' Select tag_value From tag where tag_table = 'document' ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return maps
+          .map((map) => map.values.map((value) => value.toString()).toList())
+          .expand((list) => list)
+          .toList();
     } catch (e) {
       //ToDo:Обработать исключения, вывести в лог
       print('Ошибка при открытии или запросе в базу данных базы данных: $e');
