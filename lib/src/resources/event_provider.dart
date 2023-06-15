@@ -10,6 +10,7 @@ class EventProvider {
       DateTime? byDateAfter,
       DateTime? byDateBefore,
       int? maxEventsInRequest,
+      List<String>? byTags = const [],
       String? byEventNotCheckedByUser = ''}) async {
     try {
       int maxEventsInRequestQuery = maxEventsInRequest ?? 100;
@@ -19,19 +20,39 @@ class EventProvider {
           .format(byDateBefore ?? DateTime.now());
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
+      String specialTag = 'Показывать прочитанные';
+      List<String> byTagsWithoutSpecialTag = List.from(byTags!);
+      String tagsWhereQuery = "";
+      String notCheckedByUserWhereQuery = 'AND (event_model.viewedBy NOT LIKE \'%$byEventNotCheckedByUser%\' OR event_model.viewedBy IS NULL)';
+      if (byTags!.isNotEmpty) {
+                if (byTags.contains(specialTag)) {
+          notCheckedByUserWhereQuery = '';
+          byTagsWithoutSpecialTag.remove(specialTag);
+        }
+      }
+      if (byTagsWithoutSpecialTag!.isNotEmpty) {
+          tagsWhereQuery = "AND ( ";
+        String tagsList = "";
+        for (var element in byTagsWithoutSpecialTag) {
+            tagsList = '$tagsList OR (event_model.info like (\'%$element%\')) ';
+        }
+        tagsList = tagsList.replaceFirst(r'OR', '');
+        tagsWhereQuery = '$tagsWhereQuery $tagsList )';
+      }
       String whereQuery;
       if (byInfoContainsString == null) {
         whereQuery = ''' where   
 event_model.create_date >= DATETIME('$byDateAfterString')
       AND event_model.create_date < DATETIME('$byDateBeforeString')
-      AND (event_model.viewedBy NOT LIKE '%$byEventNotCheckedByUser%' OR event_model.viewedBy IS NULL)
+      $notCheckedByUserWhereQuery
+      ${byTags.isEmpty ? "" : '$tagsWhereQuery'} 
       Limit $maxEventsInRequestQuery
       ''';
       } else {
         whereQuery = ''' where event_model.info like '$byInfoContainsString%'  
       AND event_model.create_date >= DATETIME('$byDateAfterString')
       AND event_model.create_date < DATETIME('$byDateBeforeString')
-      AND (event_model.viewedBy NOT LIKE '%$byEventNotCheckedByUser%' OR event_model.viewedBy IS NULL)
+      $notCheckedByUserWhereQuery
       Limit $maxEventsInRequestQuery
       ''';
       }
@@ -44,6 +65,24 @@ event_model.create_date >= DATETIME('$byDateAfterString')
       return List.generate(maps.length, (i) {
         return Event.fromMap(maps[i]);
       });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  // Проверить существование тэга в базе
+  Future<bool> checkEventFilterExist(String eventFilter) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery =
+          'SELECT EXISTS(SELECT * FROM tag t  WHERE tag_value = \'$eventFilter\' AND tag_table = \'event\') As value  ';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return (maps[0]['value'] == 1);
     } catch (e) {
       //ToDo:Обработать исключения, вывести в лог
       print('Ошибка при открытии или запросе в базу данных базы данных: $e');
@@ -199,6 +238,45 @@ Values (
          '${event.prevEventId}',
          (SELECT company_id FROM company where  company_name = '${event.companyName}' )
          )''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  Future<List<String>> getEventTags() async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      var rawQuery =
+          ''' Select tag_value From tag where tag_table = 'event' ''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return maps
+          .map((map) => map.values.map((value) => value.toString()).toList())
+          .expand((list) => list)
+          .toList();
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  // Добавить тэг
+  Future<void> addEventFilter(String documentFilter) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      var rawQuery = '''INSERT into tag (
+        tag_value,
+        tag_table
+    )
+Values (
+         '$documentFilter', 'event') ''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {

@@ -14,6 +14,8 @@ class EventTableState extends Equatable {
     this.eventToFindStr = '',
     this.ascending = false,
     this.columnIndex = 0,
+        this.tags = const [],
+    this.tagsSelected = const [],
   });
 
   // Какие параметры хранит состояние
@@ -25,6 +27,8 @@ class EventTableState extends Equatable {
   final String eventToFindStr;
   final bool ascending;
   final int columnIndex;
+  final List<String> tags;
+  final List<String> tagsSelected;
 
   EventTableState copyWith({
     EventTableStatus Function()? status,
@@ -35,6 +39,8 @@ class EventTableState extends Equatable {
     String? eventToFindStr,
     bool? ascending,
     int? columnIndex,
+        List<String>? tags,
+    List<String>? tagsSelected,
   }) {
     return EventTableState(
       status: status != null ? status() : this.status,
@@ -47,6 +53,8 @@ class EventTableState extends Equatable {
       eventToFindStr: eventToFindStr ?? this.eventToFindStr,
       ascending: ascending ?? this.ascending,
       columnIndex: columnIndex ?? this.columnIndex,
+            tags:tags ?? this.tags,
+      tagsSelected: tagsSelected ?? this.tagsSelected,
     );
   }
 
@@ -61,5 +69,7 @@ class EventTableState extends Equatable {
         eventToFindStr,
         ascending,
         columnIndex,
+                tags,
+        tagsSelected,
       ];
 }

@@ -23,6 +23,7 @@ dependencies:
   mask_text_input_formatter: ^2.4.0
   msix: ^3.9.1
   rxdart: ^0.27.7
+  shared_preferences: ^2.1.1
   simple_icons: ^7.10.0
   simple_sidebar: ^0.0.7
   sqflite_common_ffi: ^2.2.1+1

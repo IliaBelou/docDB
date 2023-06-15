@@ -70,6 +70,13 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
       emit(state.copyWith(
         status: () => EventEditFormStatus.sending,
       ));
+      final regex = RegExp(r'^\[\s*(.+?)\]\s');
+      final match = regex.firstMatch(state.event.info ?? "");
+      if (match != null && match.groupCount > 0) {
+        if (!await _dataRepository.checkEventFilterExist(match.group(1) ?? "")) {
+          _dataRepository.addEventFilter(match.group(1) ?? "");
+        }
+      }
       await _dataRepository
           .addEvent(state.event)
           .whenComplete(() => emit(state.copyWith(

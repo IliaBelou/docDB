@@ -44,3 +44,9 @@ class EventTableChecked extends EventTableEvent {
   final Event eventToModify;
   final bool checkStatus;
 }
+
+class EventTableChangeSelectedTags extends EventTableEvent {
+  const EventTableChangeSelectedTags(this.tagsSelected);
+
+  final List<String> tagsSelected;
+}

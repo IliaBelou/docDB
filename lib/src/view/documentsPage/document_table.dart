@@ -33,15 +33,20 @@ class DocumentTableView extends StatelessWidget {
   final Function(List<XFile>) openDocumentEdit;
 
   Future<List<String>> openTagsDialog(
-      List<String> tagslist, BuildContext context) async {
+      List<String> tagslist,List<String> tagListMemory, BuildContext context) async {
     List<String> tags = tagslist.map((tag) => tag.toString()).toList();
     List<String> tagListSelected = const [];
     await FilterListDialog.display<String>(
-      height: 300,
-      width: 300,
+      applyButtonText: 'Применить',
+      resetButtonText: 'Сбросить',
+      allButtonText: 'Выбрать все',
+      selectedItemsText: 'Выбранные тэги',
+      hideSearchField: true,
+      height: 400,
+      width: 400,
       context,
       listData: tags,
-      selectedListData: tagListSelected,
+      selectedListData: tagListMemory,
       choiceChipLabel: (tag) => tag,
       validateSelectedItem: (list, val) => list?.contains(val) ?? false,
       onItemSearch: (tag, query) {
@@ -99,7 +104,8 @@ class DocumentTableView extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () async {
-                      await openTagsDialog(state.tags, context);
+                      await openTagsDialog(state.tags,state.tagsSelected, context);
+                      context.read<DocumentTableBloc>().add(const DocumentTableGetAllDocsRequested());
                     },
                     icon: const Icon(Icons.tag),
                     tooltip: 'Поиск по тэгам',

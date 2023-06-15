@@ -22,9 +22,13 @@ class DocumentProvider {
       var db = await databaseFactory.openDatabase(config.pathToDb);
       String tagsWhereQuery = "";
       if (byTags!.isNotEmpty) {
+        tagsWhereQuery = "AND ( ";
+        String tagsList = "";
         for (var element in byTags) {
-          tagsWhereQuery = '$tagsWhereQuery AND document_model.name like \'%$element%\'';
+          tagsList = '$tagsList OR (document_model.name like (\'%$element%\')) ';
         }
+        tagsList = tagsList.replaceFirst(r'OR', '');
+        tagsWhereQuery = '$tagsWhereQuery $tagsList )';
       }
       String whereQuery =
           ''' where ${(byNameContainsString == null) ? "" : "document_model.name like \'%$byNameContainsString%\' AND" }
@@ -66,14 +70,14 @@ class DocumentProvider {
     }
   }
 
-  // Проверить существование документа в базе
+  // Проверить существование тэга в базе
   Future<bool> checkDocumentFilterExist(String documentFilter) async {
     try {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery =
-          'SELECT EXISTS(SELECT * FROM tag t  WHERE tag_value = \'$documentFilter\') As value  ';
+          'SELECT EXISTS(SELECT * FROM tag t  WHERE tag_value = \'$documentFilter\' AND tag_table = \'document\')) As value  ';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return (maps[0]['value'] == 1);
@@ -271,7 +275,7 @@ Values (
     }
   }
 
-  // Добавить документ в базу
+  // Добавить тэг
   Future<void> addDocumentFilter(String documentFilter) async {
     try {
       var databaseFactory = databaseFactoryFfi;

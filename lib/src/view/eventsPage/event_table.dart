@@ -7,6 +7,7 @@ import 'package:simple_icons/simple_icons.dart';
 import 'package:cross_file/cross_file.dart';
 import '/src/bloc/events/bloc/event_table_bloc.dart';
 import '/src/view/eventsPage/event_edit_form.dart';
+import 'package:filter_list/filter_list.dart';
 
 class EventTable extends StatelessWidget {
   EventTable({super.key});
@@ -30,6 +31,39 @@ class EventTableView extends StatelessWidget {
 
   int? columnIndexvalue = 1;
   bool sortAscending = true;
+
+  Future<List<String>> openTagsDialog(
+      List<String> tagslist,List<String> tagListMemory, BuildContext context) async {
+    List<String> tags = tagslist.map((tag) => tag.toString()).toList();
+    List<String> tagListSelected = const [];
+    await FilterListDialog.display<String>(
+      applyButtonText: 'Применить',
+      resetButtonText: 'Сбросить',
+      allButtonText: 'Выбрать все',
+      selectedItemsText: 'Выбранные тэги',
+      hideSearchField: true,
+      height: 400,
+      width: 400,
+      context,
+      listData: tags,
+      selectedListData: tagListMemory,
+      choiceChipLabel: (tag) => tag,
+      validateSelectedItem: (list, val) => list?.contains(val) ?? false,
+      onItemSearch: (tag, query) {
+        return tag.toLowerCase().contains(query.toLowerCase());
+      },
+      onApplyButtonClick: (list) {
+        if (list != null) {
+          tagListSelected = List.from(list);
+          context
+              .read<EventTableBloc>()
+              .add(EventTableChangeSelectedTags(tagListSelected));
+        }
+        Navigator.pop(context);
+      },
+    );
+    return tagListSelected;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +100,15 @@ class EventTableView extends StatelessWidget {
                     },
                     icon: const Icon(Icons.find_in_page),
                     tooltip: 'Поиск событий',
+                  ),
+                  
+                  IconButton(
+                    onPressed: () async {
+                      await openTagsDialog(state.tags,state.tagsSelected, context);
+                      context.read<EventTableBloc>().add(const EventTableGetAllEventsRequested());
+                    },
+                    icon: const Icon(Icons.tag),
+                    tooltip: 'Поиск по тэгам',
                   ),
                   IconButton(
                     onPressed: () => {

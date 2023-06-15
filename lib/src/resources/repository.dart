@@ -8,6 +8,7 @@ import '/src/resources/event_provider.dart';
 import '/src/models/employee.dart';
 import '/src/resources/employee_provider.dart';
 import '/src/resources/files_repository.dart';
+import '/src/resources/local_setting.dart';
 import '/src/global.dart';
 
 enum RepositoryEventType {
@@ -18,8 +19,11 @@ enum RepositoryEventType {
 }
 
 class RepositoryEvent {
-
-  const RepositoryEvent({required this.eventType,this.eventInfo = '',this.docPayload,this.docVersionPayload} );
+  const RepositoryEvent(
+      {required this.eventType,
+      this.eventInfo = '',
+      this.docPayload,
+      this.docVersionPayload});
   final RepositoryEventType eventType;
   final String eventInfo;
   final Document? docPayload;
@@ -32,11 +36,13 @@ class Repository {
   final streamEventController = StreamController<RepositoryEvent>.broadcast();
   Stream<RepositoryEvent> get eventStream => streamEventController.stream;
 
-  // 
+  //
   void addEventToBus(RepositoryEvent event) {
     streamEventController.add(event);
   }
 
+  //Сохранение в локальном хранилище
+  final localSettingStorage = const LocalSetting();
   //Document
   final documentProvider = DocumentProvider();
   final _filesRepository = FileRepository(pathToRepository: config.fileFolder);
@@ -70,12 +76,17 @@ class Repository {
 
   Future<bool> checkDocumentFilterExist(String documentFilter) =>
       documentProvider.checkDocumentFilterExist(documentFilter);
-  
+
   Future<void> addDocumentFilter(String documentFilter) =>
       documentProvider.addDocumentFilter(documentFilter);
 
-  Future<List<String>> getDocumentTags() =>
-      documentProvider.getDocumentTags();
+  Future<List<String>> getDocumentTags() => documentProvider.getDocumentTags();
+
+  void saveSelectedDocumentTableTags(List<String> tags) =>
+      localSettingStorage.saveSelectedDocumentTableTags(tags);
+
+  Future<List<String>?> loadSelectedDocumentTableTags() =>
+      localSettingStorage.loadSelectedDocumentTableTags();
 
   //DocumentVersion
   Future<void> deleteDocumentVersions(String documentName) =>
@@ -121,41 +132,55 @@ class Repository {
   String getFileRepoPath() => _filesRepository.getFileRepoPath();
   Future<void> deleteDocumentFolder(String documentName) =>
       _filesRepository.deleteDocument(documentName);
-  
+
   //event
   final eventProvider = EventProvider();
-  
+
   Future<List<Event>> getAllEvents() => eventProvider.getEvents();
 
-   Future<List<Event>> getEvents(
+  Future<List<Event>> getEvents(
           {String? byInfoContainsString,
           DateTime? byDateAfter,
           DateTime? byDateBefore,
           int? maxDocsInRequest,
+          List<String>? byTags,
           String? byEventNotCheckedByUser}) =>
       eventProvider.getEvents(
           byInfoContainsString: byInfoContainsString,
           byDateAfter: byDateAfter,
           byDateBefore: byDateAfter,
           maxEventsInRequest: maxDocsInRequest,
-          byEventNotCheckedByUser:byEventNotCheckedByUser );
+          byTags: byTags,
+          byEventNotCheckedByUser: byEventNotCheckedByUser);
 
-  Future<Event> getEvent(int eventId) =>
-      eventProvider.getEvent(eventId);
+  Future<Event> getEvent(int eventId) => eventProvider.getEvent(eventId);
 
   Future<List<Company>> getCompanies({String? byCompanyContainsString}) =>
-      eventProvider.getCompanies(byCompanyContainsString:byCompanyContainsString );
-  
+      eventProvider.getCompanies(
+          byCompanyContainsString: byCompanyContainsString);
+
   Future<List<EventType>> getEventTypes({String? byEventTypeContainsString}) =>
-      eventProvider.getEventTypes(byEventTypeContainsString:byEventTypeContainsString );
+      eventProvider.getEventTypes(
+          byEventTypeContainsString: byEventTypeContainsString);
 
-  Future<void> addEvent(Event event) =>
-      eventProvider.addEvent(event);
+  Future<void> addEvent(Event event) => eventProvider.addEvent(event);
 
-  Future<void> deleteEvent(int eventId) =>
-      eventProvider.deleteEvent(eventId);
+  Future<void> deleteEvent(int eventId) => eventProvider.deleteEvent(eventId);
 
   Future<void> updateEvent(Event newEventValue) =>
       eventProvider.updateEvent(newEventValue);
 
+    void saveSelectedEventTableTags(List<String> tags) =>
+      localSettingStorage.saveSelectedEventTableTags(tags);
+
+  Future<List<String>?> loadSelectedEventTableTags() =>
+      localSettingStorage.loadSelectedEventTableTags();
+
+  Future<void> addEventFilter(String eventFilter) =>
+      eventProvider.addEventFilter(eventFilter);
+
+  Future<List<String>> getEventTags() => eventProvider.getEventTags();
+
+  Future<bool> checkEventFilterExist(String eventFilter) =>
+      eventProvider.checkEventFilterExist(eventFilter);
 }

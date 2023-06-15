@@ -41,9 +41,14 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   FutureOr<void> _onGetAllDocsRequested(DocumentTableGetAllDocsRequested event,
       Emitter<DocumentTableState> emit) async {
     //TODO: обработать состояние failure
-    List<String> tags = await _dataRepository.getDocumentTags();
-    emit(state.copyWith(tags: tags));
+    await updateTags(emit);
     await updateDocuments(emit);
+  }
+
+  Future<void> updateTags(Emitter<DocumentTableState> emit) async {
+    List<String> tags = await _dataRepository.getDocumentTags();
+    List<String>? selectedTagsMemory = await _dataRepository.loadSelectedDocumentTableTags();
+    emit(state.copyWith(tags: tags, tagsSelected: selectedTagsMemory));
   }
 
   Future<void> updateDocuments(Emitter<DocumentTableState> emit) async {
@@ -311,6 +316,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   }
 
   FutureOr<void> _onDocumentTableChangeSelectedTags(DocumentTableChangeSelectedTags event, Emitter<DocumentTableState> emit) {
+  _dataRepository.saveSelectedDocumentTableTags(event.tagsSelected);
   emit(state.copyWith(
       tagsSelected: event.tagsSelected,
     ));

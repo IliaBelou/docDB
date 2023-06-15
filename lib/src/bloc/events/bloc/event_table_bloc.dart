@@ -23,6 +23,7 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
     on<EventTableSort>(_onEventTableSort);
     on<EventTableDeleted>(_onEventTableDeleted);
     on<EventTableChecked>(_onEventTableChecked);
+    on<EventTableChangeSelectedTags>(_onEventTableChangeSelectedTags);
   }
 
   final Repository _dataRepository;
@@ -30,13 +31,20 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
   FutureOr<void> _onEventTableGetAllEventsRequested(
       EventTableGetAllEventsRequested event,
       Emitter<EventTableState> emit) async {
-    await updateEvents(emit);
+    //await updateEvents(emit);
+    await updateTags(emit);
     await updateEventsWithoutLoading(emit);
+  }
+
+  Future<void> updateTags(Emitter<EventTableState> emit) async {
+    List<String> tags = await _dataRepository.getEventTags();
+    List<String>? selectedTagsMemory = await _dataRepository.loadSelectedEventTableTags();
+    emit(state.copyWith(tags: tags, tagsSelected: selectedTagsMemory));
   }
 
   Future<void> updateEvents(Emitter<EventTableState> emit) async {
     emit(state.copyWith(status: () => EventTableStatus.loading));
-    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName );
+    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName,byTags: state.tagsSelected );
     for (int index = 0; index < eventsModel.length; index++) {
       if (eventsModel[index]
           .viewedByEmployee
@@ -54,7 +62,7 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
   }
 
   Future<void> updateEventsWithoutLoading(Emitter<EventTableState> emit) async {
-    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName );
+    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName,byTags: state.tagsSelected );
     for (int index = 0; index < eventsModel.length; index++) {
       if (eventsModel[index]
           .viewedByEmployee
@@ -147,6 +155,13 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
       await _dataRepository.updateEvent(eventToDB);
       await updateEventsWithoutLoading(emit);
     }
+  }
+
+  FutureOr<void> _onEventTableChangeSelectedTags(EventTableChangeSelectedTags event, Emitter<EventTableState> emit) {
+  _dataRepository.saveSelectedEventTableTags(event.tagsSelected);
+  emit(state.copyWith(
+      tagsSelected: event.tagsSelected,
+    ));
   }
 }
 
