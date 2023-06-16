@@ -50,3 +50,10 @@ class EventTableChangeSelectedTags extends EventTableEvent {
 
   final List<String> tagsSelected;
 }
+
+class EventTableChangeFocus extends EventTableEvent {
+  const EventTableChangeFocus(this.indexPressed,{this.isNextEvent = false});
+
+  final int indexPressed;
+  final bool isNextEvent;
+}

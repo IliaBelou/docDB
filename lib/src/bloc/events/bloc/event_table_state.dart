@@ -10,7 +10,7 @@ class EventTableState extends Equatable {
     this.events = const [],
     this.filteredEvents = const [],
     this.lastDeletedEvent, 
-    this.parentIndex = -1,
+    this.focusIndex = -1,
     this.eventToFindStr = '',
     this.ascending = false,
     this.columnIndex = 0,
@@ -23,7 +23,7 @@ class EventTableState extends Equatable {
   final List<Event> events;
   final List<Event> filteredEvents; 
   final Event? lastDeletedEvent;
-  final int parentIndex; 
+  final int focusIndex; 
   final String eventToFindStr;
   final bool ascending;
   final int columnIndex;
@@ -35,7 +35,7 @@ class EventTableState extends Equatable {
     List<Event> Function()? events,
     List<Event> Function()? filteredEvents,
     Event? Function()? lastDeletedEvent,
-    int? parentIndex,
+    int? focusIndex,
     String? eventToFindStr,
     bool? ascending,
     int? columnIndex,
@@ -49,7 +49,7 @@ class EventTableState extends Equatable {
       lastDeletedEvent: lastDeletedEvent != null
           ? lastDeletedEvent()
           : this.lastDeletedEvent,
-      parentIndex: parentIndex ?? this.parentIndex,
+      focusIndex: focusIndex ?? this.focusIndex,
       eventToFindStr: eventToFindStr ?? this.eventToFindStr,
       ascending: ascending ?? this.ascending,
       columnIndex: columnIndex ?? this.columnIndex,
@@ -65,7 +65,7 @@ class EventTableState extends Equatable {
         events,
         filteredEvents,
         lastDeletedEvent,
-        parentIndex,
+        focusIndex,
         eventToFindStr,
         ascending,
         columnIndex,

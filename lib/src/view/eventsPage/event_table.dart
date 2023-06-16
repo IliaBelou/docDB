@@ -31,9 +31,10 @@ class EventTableView extends StatelessWidget {
 
   int? columnIndexvalue = 1;
   bool sortAscending = true;
+  final eventPaginatedDatatablKey = GlobalKey<PaginatedDataTableState>();
 
-  Future<List<String>> openTagsDialog(
-      List<String> tagslist,List<String> tagListMemory, BuildContext context) async {
+  Future<List<String>> openTagsDialog(List<String> tagslist,
+      List<String> tagListMemory, BuildContext context) async {
     List<String> tags = tagslist.map((tag) => tag.toString()).toList();
     List<String> tagListSelected = const [];
     await FilterListDialog.display<String>(
@@ -82,6 +83,7 @@ class EventTableView extends StatelessWidget {
                 TextEditingController(text: state.eventToFindStr);
             if (state.status == EventTableStatus.success) {
               return PaginatedDataTable(
+                key: eventPaginatedDatatablKey,
                 header: TextField(
                   controller: eventToFindController,
                   onChanged: (findStr) => {
@@ -101,11 +103,13 @@ class EventTableView extends StatelessWidget {
                     icon: const Icon(Icons.find_in_page),
                     tooltip: 'Поиск событий',
                   ),
-                  
                   IconButton(
                     onPressed: () async {
-                      await openTagsDialog(state.tags,state.tagsSelected, context);
-                      context.read<EventTableBloc>().add(const EventTableGetAllEventsRequested());
+                      await openTagsDialog(
+                          state.tags, state.tagsSelected, context);
+                      context
+                          .read<EventTableBloc>()
+                          .add(const EventTableGetAllEventsRequested());
                     },
                     icon: const Icon(Icons.tag),
                     tooltip: 'Поиск по тэгам',
@@ -137,10 +141,10 @@ class EventTableView extends StatelessWidget {
                 sortColumnIndex: columnIndexvalue,
                 sortAscending: sortAscending,
                 source: EventTableData(
-                  events: state.filteredEvents,
-                  context: context,
-                  state: state,
-                ),
+                    events: state.filteredEvents,
+                    context: context,
+                    state: state,
+                    tableKey: eventPaginatedDatatablKey),
                 columns: [
                   DataColumn(
                     onSort: (columnIndex, ascending) {
@@ -285,10 +289,14 @@ class EventTableView extends StatelessWidget {
 
 class EventTableData extends DataTableSource {
   EventTableData(
-      {required this.events, required this.context, required this.state});
+      {required this.events,
+      required this.context,
+      required this.state,
+      required this.tableKey});
   final List<Event> events;
   final BuildContext context;
   final EventTableState state;
+   final GlobalKey<PaginatedDataTableState> tableKey;
 
   @override
   bool get isRowCountApproximate => false;
@@ -339,7 +347,7 @@ class EventTableData extends DataTableSource {
       default:
     }
     return DataRow(
-      color: state.parentIndex == index
+      color: state.focusIndex == index
           ? MaterialStateColor.resolveWith(
               (states) => Color.fromARGB(58, 103, 117, 103))
           : MaterialStateColor.resolveWith(
@@ -420,7 +428,32 @@ class EventTableData extends DataTableSource {
               ],
             ))),
         // Событие до
-        DataCell(Center(child: Text(events[index].prevEventId.toString()))),
+        DataCell(TextButton(
+            onPressed: () {
+              int focusIndex = state.filteredEvents.indexWhere((element) =>
+                  element.info ==
+                  (state.filteredEvents[index].prevEvent ?? ''));
+              context
+                  .read<EventTableBloc>()
+                  .add(EventTableChangeFocus(index));
+              tableKey.currentState?.pageTo(focusIndex);
+            },
+            child: SizedBox(
+                width: 100,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 100,
+                      child: Tooltip(
+                        message: (events[index].prevEvent ?? ''),
+                        child: Text(
+                          (events[index].prevEvent ?? ''),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                )))),
 //Содержание
         DataCell(SizedBox(
             width: 250,
@@ -441,14 +474,42 @@ class EventTableData extends DataTableSource {
               ],
             ))),
         // Событие после
-        DataCell(Text(events[index].nextEventId.toString())),
+        DataCell(TextButton(
+            onPressed: () {
+              int focusIndex = state.filteredEvents.indexWhere((element) =>
+                  element.info ==
+                  (state.filteredEvents[index].nextEvent ?? ''));
+              context
+                  .read<EventTableBloc>()
+                  .add(EventTableChangeFocus(index,isNextEvent: true));
+              tableKey.currentState?.pageTo(focusIndex);
+            },
+            child: SizedBox(
+                width: 100,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 100,
+                      child: Tooltip(
+                        message: (events[index].nextEvent ?? ''),
+                        child: Text(
+                          (events[index].nextEvent ?? ''),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                )))),
         // Сотрудник
         DataCell(Text(events[index].creatorEmployeeName ?? '')),
         // Удалить
         DataCell(Center(
-          child: Checkbox(value:state.events[index].isViewed, onChanged:((value) => {
-            context.read<EventTableBloc>().add(EventTableChecked(state.events[index],value ?? false))
-          } )),
+          child: Checkbox(
+              value: state.events[index].isViewed,
+              onChanged: ((value) => {
+                    context.read<EventTableBloc>().add(
+                        EventTableChecked(state.events[index], value ?? false))
+                  })),
         ))
       ],
     );

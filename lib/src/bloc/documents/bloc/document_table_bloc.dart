@@ -41,8 +41,15 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   FutureOr<void> _onGetAllDocsRequested(DocumentTableGetAllDocsRequested event,
       Emitter<DocumentTableState> emit) async {
     //TODO: обработать состояние failure
+    parentIndexToInitial(emit);
     await updateTags(emit);
     await updateDocuments(emit);
+  }
+
+  void parentIndexToInitial(Emitter<DocumentTableState> emit) {
+     emit(state.copyWith(
+      parentIndex: -1,
+    ));
   }
 
   Future<void> updateTags(Emitter<DocumentTableState> emit) async {
@@ -76,11 +83,11 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
                 eventId: 0,
                 createDate: DateFormat(config.dateAndTimeFormat).format(DateTime.now()),
                 eventType: "Документ удален",
-                info: "",
+                info: "[Документ удален] ${event.document.name}",
                 attachedDocumentName: event.document.name,
                 attachedDocumentVersion: "",
-                nextEventId: 0,
-                prevEventId: 0,
+                nextEvent: '',
+                prevEvent: '',
                 companyName: event.document.companyName,
                 creatorEmployeeName: config.lastLoginName));
     await updateDocuments(emit);
@@ -150,6 +157,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   FutureOr<void> _onDocumentTableSort(
       DocumentTableSort event, Emitter<DocumentTableState> emit) {
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
+    parentIndexToInitial(emit);
     switch (event.columnIndex) {
       case 0:
         List<Document> documentsSorted = state.filteredDocuments;
@@ -272,6 +280,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     emit(state.copyWith(
       parentIndex: parentIndex,
     ));
+
   }
 
   FutureOr<void> _onDocumentTableChangedocToFindStr(

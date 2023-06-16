@@ -46,12 +46,13 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
         switch (event.eventType) {
           case RepositoryEventType.addEventFromDocCreated:
             {
-              state.copyWith(event: (() => state.event.copyWith(
-                createDate: (DateFormat(config.dateAndTimeFormat).format(DateTime.now())),
-                eventType: "Документ добавлен",
-                attachedDocumentName: event.docPayload?.name,
-                creatorEmployeeName: event.docPayload?.documentOwner
-              )));
+              state.copyWith(
+                  event: (() => state.event.copyWith(
+                      createDate: (DateFormat(config.dateAndTimeFormat)
+                          .format(DateTime.now())),
+                      eventType: "Документ добавлен",
+                      attachedDocumentName: event.docPayload?.name,
+                      creatorEmployeeName: event.docPayload?.documentOwner)));
               add(const EventEditFormAddEvent());
               return state;
             }
@@ -59,8 +60,7 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
             return state;
         }
       },
-      onError: (_, __) =>
-          state.copyWith(),
+      onError: (_, __) => state.copyWith(),
     );
   }
 
@@ -73,19 +73,36 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
       final regex = RegExp(r'^\[\s*(.+?)\]\s');
       final match = regex.firstMatch(state.event.info ?? "");
       if (match != null && match.groupCount > 0) {
-        if (!await _dataRepository.checkEventFilterExist(match.group(1) ?? "")) {
+        if (!await _dataRepository
+            .checkEventFilterExist(match.group(1) ?? "")) {
           _dataRepository.addEventFilter(match.group(1) ?? "");
         }
       }
+
       await _dataRepository
           .addEvent(state.event)
-          .whenComplete(() => emit(state.copyWith(
-                status: () => EventEditFormStatus.success,
-              )))
+          .whenComplete(() => {
+                emit(state.copyWith(
+                  status: () => EventEditFormStatus.success,
+                ))
+              })
           .onError((error, stackTrace) => emit(state.copyWith(
                 status: () => EventEditFormStatus.failure,
               )));
-      _dataRepository.addEventToBus(const RepositoryEvent(eventType: RepositoryEventType.updateDocsEvent));
+      if (state.event.prevEvent != "") {
+        Event eventToUpdate =
+            await _dataRepository.getEvent(eventInfo: state.event.prevEvent);
+        await _dataRepository
+            .updateEvent(eventToUpdate.copyWith(nextEvent: state.event.info))
+            .whenComplete(() => emit(state.copyWith(
+                  status: () => EventEditFormStatus.success,
+                )))
+            .onError((error, stackTrace) => emit(state.copyWith(
+                  status: () => EventEditFormStatus.failure,
+                )));
+      }
+      _dataRepository.addEventToBus(const RepositoryEvent(
+          eventType: RepositoryEventType.updateEventsEvent));
     }
   }
 
@@ -206,8 +223,8 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
     }
     if (filteredByInfoEvent.length == 1) {
       emit(state.copyWith(
-          event: () => state.event
-              .copyWith(prevEventId: filteredByInfoEvent.first.eventId),
+          event: () =>
+              state.event.copyWith(prevEvent: filteredByInfoEvent.first.info),
           prevEventIdOptions: () => prevEventIdOptionsNewValue));
     } else {
       emit(

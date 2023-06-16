@@ -153,7 +153,7 @@ class Repository {
           byTags: byTags,
           byEventNotCheckedByUser: byEventNotCheckedByUser);
 
-  Future<Event> getEvent(int eventId) => eventProvider.getEvent(eventId);
+  Future<Event> getEvent({String? eventInfo,int? eventId}) => eventProvider.getEvent(eventInfo:eventInfo,eventId: eventId);
 
   Future<List<Company>> getCompanies({String? byCompanyContainsString}) =>
       eventProvider.getCompanies(

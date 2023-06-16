@@ -21,23 +21,28 @@ class EventProvider {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
       String specialTag = 'Показывать прочитанные';
-      List<String> byTagsWithoutSpecialTag = List.from(byTags!);
+      List<String> byTagsWithoutSpecialTag = List.from((byTags == null) ? []:byTags);
       String tagsWhereQuery = "";
-      String notCheckedByUserWhereQuery = 'AND (event_model.viewedBy NOT LIKE \'%$byEventNotCheckedByUser%\' OR event_model.viewedBy IS NULL)';
-      if (byTags!.isNotEmpty) {
-                if (byTags.contains(specialTag)) {
-          notCheckedByUserWhereQuery = '';
-          byTagsWithoutSpecialTag.remove(specialTag);
+      String notCheckedByUserWhereQuery =
+          'AND (event_model.viewedBy NOT LIKE \'%$byEventNotCheckedByUser%\' OR event_model.viewedBy IS NULL)';
+      if (byTags != null) {
+        if (byTags.isNotEmpty) {
+          if (byTags.contains(specialTag)) {
+            notCheckedByUserWhereQuery = '';
+            byTagsWithoutSpecialTag.remove(specialTag);
+          }
         }
       }
-      if (byTagsWithoutSpecialTag!.isNotEmpty) {
+      if (byTagsWithoutSpecialTag != null) {
+        if (byTagsWithoutSpecialTag.isNotEmpty) {
           tagsWhereQuery = "AND ( ";
-        String tagsList = "";
-        for (var element in byTagsWithoutSpecialTag) {
+          String tagsList = "";
+          for (var element in byTagsWithoutSpecialTag) {
             tagsList = '$tagsList OR (event_model.info like (\'%$element%\')) ';
+          }
+          tagsList = tagsList.replaceFirst(r'OR', '');
+          tagsWhereQuery = '$tagsWhereQuery $tagsList )';
         }
-        tagsList = tagsList.replaceFirst(r'OR', '');
-        tagsWhereQuery = '$tagsWhereQuery $tagsList )';
       }
       String whereQuery;
       if (byInfoContainsString == null) {
@@ -45,11 +50,11 @@ class EventProvider {
 event_model.create_date >= DATETIME('$byDateAfterString')
       AND event_model.create_date < DATETIME('$byDateBeforeString')
       $notCheckedByUserWhereQuery
-      ${byTags.isEmpty ? "" : '$tagsWhereQuery'} 
+      ${(byTags == null) ? "" : (byTags.isEmpty ? "" : '$tagsWhereQuery')} 
       Limit $maxEventsInRequestQuery
       ''';
       } else {
-        whereQuery = ''' where event_model.info like '$byInfoContainsString%'  
+        whereQuery = ''' where event_model.info like '%$byInfoContainsString%'  
       AND event_model.create_date >= DATETIME('$byDateAfterString')
       AND event_model.create_date < DATETIME('$byDateBeforeString')
       $notCheckedByUserWhereQuery
@@ -90,14 +95,17 @@ event_model.create_date >= DATETIME('$byDateAfterString')
     }
   }
 
-  Future<Event> getEvent(int eventId) async {
+  Future<Event> getEvent({String? eventInfo = '',int? eventId = 0}) async {
     try {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
-
+      if (eventId != null && eventInfo != null) {
+        eventInfo = null;
+      }
       var rawQuery = '''SELECT *
               FROM event_model
-              Where event_id = '$eventId' ''';
+              ${(eventId == null) ? '' : (eventId == 0) ? '' : 'Where event_id = $eventId' }
+              ${(eventInfo == null) ? '' : (eventInfo == '') ? '' : 'Where info = \'$eventInfo\'' } ''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return List.generate(maps.length, (i) {
@@ -199,8 +207,8 @@ creator_employee_id = (SELECT employee_id FROM employee where  Employee_name = '
 info = '${newEventValue.info}',
 doc_Name = '${newEventValue.attachedDocumentName}',
 doc_version = '${newEventValue.attachedDocumentVersion}',
-next_event_id = ${newEventValue.nextEventId},
-prev_event_id = ${newEventValue.prevEventId},
+next_event_id = (SELECT event_id FROM event where  event.info = '${newEventValue.nextEvent}' ),
+prev_event_id = (SELECT event_id FROM event where  event.info = '${newEventValue.prevEvent}' ),
 company_id =  (SELECT company_id FROM company where  company_name = '${newEventValue.companyName}' ),
 viewedBy = '${newEventValue.viewedByEmployee}'
 where event_id = ${newEventValue.eventId} ''';
@@ -234,8 +242,8 @@ Values (
          '${event.info}',
          '${event.attachedDocumentName}',
          '${event.attachedDocumentVersion}',
-         '${event.nextEventId}',
-         '${event.prevEventId}',
+         '',
+         (SELECT event_id FROM event where  info = '${event.prevEvent}' ),
          (SELECT company_id FROM company where  company_name = '${event.companyName}' )
          )''';
       final List<Map<String, dynamic>> maps =

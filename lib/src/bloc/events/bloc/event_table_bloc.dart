@@ -24,6 +24,7 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
     on<EventTableDeleted>(_onEventTableDeleted);
     on<EventTableChecked>(_onEventTableChecked);
     on<EventTableChangeSelectedTags>(_onEventTableChangeSelectedTags);
+    on<EventTableChangeFocus>(_onEventTableChangeFocus);
   }
 
   final Repository _dataRepository;
@@ -38,13 +39,16 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
 
   Future<void> updateTags(Emitter<EventTableState> emit) async {
     List<String> tags = await _dataRepository.getEventTags();
-    List<String>? selectedTagsMemory = await _dataRepository.loadSelectedEventTableTags();
+    List<String>? selectedTagsMemory =
+        await _dataRepository.loadSelectedEventTableTags();
     emit(state.copyWith(tags: tags, tagsSelected: selectedTagsMemory));
   }
 
   Future<void> updateEvents(Emitter<EventTableState> emit) async {
     emit(state.copyWith(status: () => EventTableStatus.loading));
-    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName,byTags: state.tagsSelected );
+    List<Event> eventsModel = await _dataRepository.getEvents(
+        byEventNotCheckedByUser: config.lastLoginName,
+        byTags: state.tagsSelected);
     for (int index = 0; index < eventsModel.length; index++) {
       if (eventsModel[index]
           .viewedByEmployee
@@ -62,7 +66,9 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
   }
 
   Future<void> updateEventsWithoutLoading(Emitter<EventTableState> emit) async {
-    List<Event> eventsModel = await _dataRepository.getEvents(byEventNotCheckedByUser:config.lastLoginName,byTags: state.tagsSelected );
+    List<Event> eventsModel = await _dataRepository.getEvents(
+        byEventNotCheckedByUser: config.lastLoginName,
+        byTags: state.tagsSelected);
     for (int index = 0; index < eventsModel.length; index++) {
       if (eventsModel[index]
           .viewedByEmployee
@@ -134,8 +140,8 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
       EventTableChecked event, Emitter<EventTableState> emit) async {
     // Стобец viewedByEmployee хранит пользователей , кто отметил данное событие как просмотренное.
     // Формат Пользователь1;Пользователь2
-    Event eventFromDB =
-        await _dataRepository.getEvent(event.eventToModify.eventId ?? 0);
+    Event eventFromDB = await _dataRepository.getEvent(
+        eventId: event.eventToModify.eventId ?? 0);
     if (event.checkStatus == true &&
         !eventFromDB.viewedByEmployee
             .split(';')
@@ -150,17 +156,35 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
             .split(';')
             .contains(config.lastLoginName)) {
       Event eventToDB = eventFromDB.copyWith(
-          viewedByEmployee:
-              (eventFromDB.viewedByEmployee.replaceAll(';${config.lastLoginName!}', "")));
+          viewedByEmployee: (eventFromDB.viewedByEmployee
+              .replaceAll(';${config.lastLoginName!}', "")));
       await _dataRepository.updateEvent(eventToDB);
       await updateEventsWithoutLoading(emit);
     }
   }
 
-  FutureOr<void> _onEventTableChangeSelectedTags(EventTableChangeSelectedTags event, Emitter<EventTableState> emit) {
-  _dataRepository.saveSelectedEventTableTags(event.tagsSelected);
-  emit(state.copyWith(
+  FutureOr<void> _onEventTableChangeSelectedTags(
+      EventTableChangeSelectedTags event, Emitter<EventTableState> emit) {
+    _dataRepository.saveSelectedEventTableTags(event.tagsSelected);
+    emit(state.copyWith(
       tagsSelected: event.tagsSelected,
+    ));
+  }
+
+  FutureOr<void> _onEventTableChangeFocus(
+      EventTableChangeFocus event, Emitter<EventTableState> emit) {
+    int focusIndex;
+    if (event.isNextEvent == false) {
+      focusIndex = state.filteredEvents.indexWhere((element) =>
+          element.info ==
+          (state.filteredEvents[event.indexPressed].prevEvent ?? ''));
+    } else {
+      focusIndex = state.filteredEvents.indexWhere((element) =>
+          element.info ==
+          (state.filteredEvents[event.indexPressed].nextEvent ?? ''));
+    }
+    emit(state.copyWith(
+      focusIndex: focusIndex,
     ));
   }
 }
@@ -210,5 +234,9 @@ void sortEvents(List<Event> eventsSorted, bool ascending, int columnIndex) {
 }
 
 List<Event> filterEvents(List<Event> events, String strToFilter) {
-  return events.where((item) => item.info!.contains(strToFilter)).toList();
+  return events
+      .where((item) =>
+          (item.info!.contains(strToFilter)) ||
+          item.attachedDocumentName!.contains(strToFilter))
+      .toList();
 }

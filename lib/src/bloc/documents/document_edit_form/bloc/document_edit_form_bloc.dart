@@ -101,11 +101,11 @@ class DocumentEditFormBloc
                 eventId: 0,
                 createDate: state.document.createDate,
                 eventType: "Документ добавлен",
-                info: "Добавлен новый документ",
+                info: "[Добавлен новый документ] ${state.document.name}",
                 attachedDocumentName: state.document.name,
                 attachedDocumentVersion: "",
-                nextEventId: 0,
-                prevEventId: 0,
+                nextEvent: '',
+                prevEvent: '',
                 companyName: state.document.companyName,
                 creatorEmployeeName: state.document.documentOwner));
       }
@@ -129,11 +129,11 @@ class DocumentEditFormBloc
             eventId: 0,
             createDate: state.document.createDate,
             eventType: "Добавлена версия документа",
-            info: state.docVersion.info,
+            info: "[Добавлена версия документа] ${state.docVersion.name} ${state.docVersion.version}",
             attachedDocumentName: state.document.name,
             attachedDocumentVersion: state.docVersion.version,
-            nextEventId: 0,
-            prevEventId: 0,
+            nextEvent: '',
+            prevEvent: '',
             companyName: state.document.companyName,
             creatorEmployeeName: state.document.documentOwner));
     _dataRepository.addEventToBus(

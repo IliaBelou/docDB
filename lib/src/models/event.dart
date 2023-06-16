@@ -7,8 +7,8 @@ class Event extends Equatable {
   final String? info;
   final String? attachedDocumentName;
   final String? attachedDocumentVersion;
-  final int? nextEventId;
-  final int? prevEventId;
+  final String? nextEvent;
+  final String? prevEvent;
   final String? companyName;
   final String? creatorEmployeeName;
   final String viewedByEmployee;
@@ -21,8 +21,8 @@ class Event extends Equatable {
       required this.info,
       required this.attachedDocumentName,
       required this.attachedDocumentVersion,
-      required this.nextEventId,
-      required this.prevEventId,
+      required this.nextEvent,
+      required this.prevEvent,
       required this.companyName,
       required this.creatorEmployeeName,
       this.viewedByEmployee = "",
@@ -36,8 +36,8 @@ class Event extends Equatable {
         info: map['info'],
         attachedDocumentName: map['attached_document_name'],
         attachedDocumentVersion: map['attached_document_version'],
-        nextEventId: map['next_event_id'],
-        prevEventId: map['prev_event_id'],
+        nextEvent: map['next_event'],
+        prevEvent: map['prev_event'],
         companyName: map['company_name'],
         creatorEmployeeName: map['creator_employee_id'],
         viewedByEmployee: map['viewedBy'] ?? "",);
@@ -50,8 +50,8 @@ class Event extends Equatable {
     String? info,
     String? attachedDocumentName,
     String? attachedDocumentVersion,
-    int? nextEventId,
-    int? prevEventId,
+    String? nextEvent,
+    String? prevEvent,
     String? companyName,
     String? creatorEmployeeName,
     String? viewedByEmployee,
@@ -65,8 +65,8 @@ class Event extends Equatable {
         attachedDocumentName: attachedDocumentName ?? this.attachedDocumentName,
         attachedDocumentVersion:
             attachedDocumentVersion ?? this.attachedDocumentVersion,
-        nextEventId: nextEventId ?? this.nextEventId,
-        prevEventId: prevEventId ?? this.prevEventId,
+        nextEvent: nextEvent ?? this.nextEvent,
+        prevEvent: prevEvent ?? this.prevEvent,
         companyName: companyName ?? this.companyName,
         creatorEmployeeName: creatorEmployeeName ?? this.creatorEmployeeName,
         viewedByEmployee: viewedByEmployee ?? this.viewedByEmployee,
@@ -81,8 +81,8 @@ class Event extends Equatable {
         info,
         attachedDocumentName,
         attachedDocumentVersion,
-        nextEventId,
-        prevEventId,
+        nextEvent,
+        prevEvent,
         companyName,
         creatorEmployeeName,
         viewedByEmployee,

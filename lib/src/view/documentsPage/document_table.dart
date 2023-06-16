@@ -31,7 +31,9 @@ class DocumentTableView extends StatelessWidget {
   int? columnIndexvalue = 0;
   bool sortAscending = true;
   final Function(List<XFile>) openDocumentEdit;
+  final documentPaginatedDatatablKey = GlobalKey<PaginatedDataTableState>();
 
+  //Окно с выбором тэгов
   Future<List<String>> openTagsDialog(
       List<String> tagslist,List<String> tagListMemory, BuildContext context) async {
     List<String> tags = tagslist.map((tag) => tag.toString()).toList();
@@ -82,6 +84,7 @@ class DocumentTableView extends StatelessWidget {
                 TextEditingController(text: state.docToFindStr);
             if (state.status == DocumentTableStatus.success) {
               return PaginatedDataTable(
+                key: documentPaginatedDatatablKey,
                 header: TextField(
                   controller: docToFindController,
                   onChanged: (findStr) => {
@@ -128,7 +131,8 @@ class DocumentTableView extends StatelessWidget {
                     documents: state.filteredDocuments,
                     context: context,
                     state: state,
-                    openDocumentEdit: openDocumentEdit),
+                    openDocumentEdit: openDocumentEdit,
+                    tableKey: documentPaginatedDatatablKey),
                 columns: [
                   DataColumn(
                     onSort: (columnIndex, ascending) {
@@ -297,11 +301,14 @@ class DocumentTableData extends DataTableSource {
       {required this.documents,
       required this.context,
       required this.state,
-      required this.openDocumentEdit});
+      required this.openDocumentEdit,
+      required this.tableKey});
   final List<Document> documents;
   final BuildContext context;
   final DocumentTableState state;
   final Function(List<XFile>) openDocumentEdit;
+  final GlobalKey<PaginatedDataTableState> tableKey;
+
 
   @override
   bool get isRowCountApproximate => false;
@@ -408,9 +415,13 @@ class DocumentTableData extends DataTableSource {
         //Наследует
         DataCell(TextButton(
             onPressed: () {
+              int parentIndex = state.filteredDocuments.indexWhere((element) =>
+                  element.name ==
+                  (state.filteredDocuments[index].parentDocumentName ?? ''));
               context
                   .read<DocumentTableBloc>()
                   .add(DocumentTableChangeParentIndex(index));
+              tableKey.currentState?.pageTo(parentIndex);
             },
             child: SizedBox(
                 width: 150,

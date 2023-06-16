@@ -21,20 +21,23 @@ class DocumentProvider {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
       String tagsWhereQuery = "";
-      if (byTags!.isNotEmpty) {
-        tagsWhereQuery = "AND ( ";
-        String tagsList = "";
-        for (var element in byTags) {
-          tagsList = '$tagsList OR (document_model.name like (\'%$element%\')) ';
+      if (byTags != null) {
+        if (byTags.isNotEmpty) {
+          tagsWhereQuery = "AND ( ";
+          String tagsList = "";
+          for (var element in byTags) {
+            tagsList =
+                '$tagsList OR (document_model.name like (\'%$element%\')) ';
+          }
+          tagsList = tagsList.replaceFirst(r'OR', '');
+          tagsWhereQuery = '$tagsWhereQuery $tagsList )';
         }
-        tagsList = tagsList.replaceFirst(r'OR', '');
-        tagsWhereQuery = '$tagsWhereQuery $tagsList )';
       }
       String whereQuery =
-          ''' where ${(byNameContainsString == null) ? "" : "document_model.name like \'%$byNameContainsString%\' AND" }
+          ''' where ${(byNameContainsString == null) ? "" : "document_model.name like \'%$byNameContainsString%\' AND"}
       document_model.create_date >= DATETIME('$byDateAfterString')
       AND document_model.create_date < DATETIME('$byDateBeforeString')
-      ${byTags.isEmpty ? "" : '$tagsWhereQuery'}  
+      ${(byTags == null) ? "" : (byTags.isEmpty ? "" : '$tagsWhereQuery')}  
       Limit $maxDocsInRequestQuery
       ''';
       String rawQuery = '''SELECT *
