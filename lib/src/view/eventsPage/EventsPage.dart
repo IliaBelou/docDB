@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../documentsPage/document_edit_form.dart';
 import '/src/resources/repository.dart';
 import 'package:cross_file/cross_file.dart';
 import '/src/bloc/events/bloc/event_table_bloc.dart';
@@ -31,6 +32,20 @@ class EventView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
+        void documentDialogClosed() {
+      print("DocumentDialogClosed");
+    }
+
+    void showAddDocumentDialog(List<XFile> files) {
+      debugPrint("showAddDocumentDialog");
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+            return DocumentAddDialog(files,documentDialogClosed);
+      },
+    );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('События'),
@@ -43,7 +58,7 @@ class EventView extends StatelessWidget {
       body: Center(
         child: Column(
           children: [
-                Expanded(child: EventTable()),
+                Expanded(child: EventTable(openDocumentEdit: showAddDocumentDialog)),
                 const SizedBox(height: 10,),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,

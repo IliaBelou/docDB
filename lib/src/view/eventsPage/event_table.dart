@@ -8,10 +8,11 @@ import 'package:cross_file/cross_file.dart';
 import '/src/bloc/events/bloc/event_table_bloc.dart';
 import '/src/view/eventsPage/event_edit_form.dart';
 import 'package:filter_list/filter_list.dart';
+import '/src/view/documentsPage/document_version_list.dart';
 
 class EventTable extends StatelessWidget {
-  EventTable({super.key});
-
+  EventTable({super.key,required this.openDocumentEdit});
+  final Function(List<XFile>) openDocumentEdit;
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -21,16 +22,17 @@ class EventTable extends StatelessWidget {
         ..add(const EventTableGetAllEventsRequested())
         ..add(const EventTableGetUpdateAllEventSubscription())
         ..add(const EventTableSort(1, true)),
-      child: EventTableView(),
+      child: EventTableView(openDocumentEdit: openDocumentEdit),
     );
   }
 }
 
 class EventTableView extends StatelessWidget {
-  EventTableView({super.key});
+  EventTableView({super.key, required this.openDocumentEdit});
 
   int? columnIndexvalue = 1;
   bool sortAscending = true;
+  final Function(List<XFile>) openDocumentEdit;
   final eventPaginatedDatatablKey = GlobalKey<PaginatedDataTableState>();
 
   Future<List<String>> openTagsDialog(List<String> tagslist,
@@ -144,6 +146,7 @@ class EventTableView extends StatelessWidget {
                     events: state.filteredEvents,
                     context: context,
                     state: state,
+                    openDocumentEdit: openDocumentEdit,
                     tableKey: eventPaginatedDatatablKey),
                 columns: [
                   DataColumn(
@@ -292,10 +295,12 @@ class EventTableData extends DataTableSource {
       {required this.events,
       required this.context,
       required this.state,
+      required this.openDocumentEdit,
       required this.tableKey});
   final List<Event> events;
   final BuildContext context;
   final EventTableState state;
+  final Function(List<XFile>) openDocumentEdit;
    final GlobalKey<PaginatedDataTableState> tableKey;
 
   @override
@@ -384,15 +389,26 @@ class EventTableData extends DataTableSource {
         // Контрагент
         DataCell(Center(child: Text(events[index].companyName ?? ''))),
         //Документ
-        DataCell(SizedBox(
-            width: 250,
+        DataCell(TextButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return DocumentVersionList(
+                      documentName: (events[index].attachedDocumentName ?? ''),
+                      openDocumentEdit: openDocumentEdit);
+                },
+              );
+            },
+            child: SizedBox(
+            width: 200,
             child: Row(
               children: [
                 const SizedBox(
                   width: 10,
                 ),
                 SizedBox(
-                  width: 200,
+                  width: 150,
                   child: Center(
                     child: Tooltip(
                       message: events[index].attachedDocumentName ?? '',
@@ -404,7 +420,7 @@ class EventTableData extends DataTableSource {
                   ),
                 ),
               ],
-            ))),
+            )))),
         //Версия документа
         DataCell(SizedBox(
             width: 70,

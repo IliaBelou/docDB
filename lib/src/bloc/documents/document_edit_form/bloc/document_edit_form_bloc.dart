@@ -7,6 +7,7 @@ import 'package:docdb/src/models/document_version.dart';
 import 'package:docdb/src/models/event.dart';
 import 'package:docdb/src/models/company.dart';
 import '/src/resources/repository.dart';
+import 'package:flutter/src/foundation/print.dart';
 
 part 'document_edit_form_event.dart';
 part 'document_edit_form_state.dart';
@@ -51,9 +52,26 @@ class DocumentEditFormBloc
     on<DocumentEditFormDocVersionCreatorEmployeeChanged>(
         _onDocumentEditFormDocVersionCreatorEmployeeChanged);
     on<DocumentEditFormCompanyChanged>(_onDocumentEditFormCompanyChanged);
+    onCreate();
   }
 
   final Repository _dataRepository;
+
+   @override
+  void onEvent(DocumentEditFormEvent event) {
+    super.onEvent(event);
+    debugPrint("DocumentEditFormBloc[$hashCode] event ${event.runtimeType}");
+  }
+
+  void onCreate() {
+    debugPrint("DocumentEditFormBloc[$hashCode] created");
+  }
+
+   @override
+  Future<void> close() {
+    debugPrint("DocumentEditFormBloc[$hashCode] closed");
+    return super.close();
+  }
 
   FutureOr<void> _onDocumentEditFormIsDocExist(DocumentEditFormIsDocExist event,
       Emitter<DocumentEditFormState> emit) async {
@@ -138,6 +156,8 @@ class DocumentEditFormBloc
             creatorEmployeeName: state.document.documentOwner));
     _dataRepository.addEventToBus(
         const RepositoryEvent(eventType: RepositoryEventType.updateDocsEvent));
+    _dataRepository.addEventToBus(
+        const RepositoryEvent(eventType: RepositoryEventType.updateEventsEvent));
   }
 
   FutureOr<void> _onDocumentEditFormGetDoc(

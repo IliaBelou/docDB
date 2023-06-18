@@ -20,16 +20,19 @@ class EventProvider {
           .format(byDateBefore ?? DateTime.now());
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
-      String specialTag = 'Показывать прочитанные';
+      //Конструктор SQL запроса
+      //Спец тэги, логика которых отличается от стандартных.
+      String specialTagShowViewed = 'Показывать прочитанные';
       List<String> byTagsWithoutSpecialTag = List.from((byTags == null) ? []:byTags);
       String tagsWhereQuery = "";
       String notCheckedByUserWhereQuery =
           'AND (event_model.viewedBy NOT LIKE \'%$byEventNotCheckedByUser%\' OR event_model.viewedBy IS NULL)';
+      String tagsInEventTypesQuery = "";
       if (byTags != null) {
         if (byTags.isNotEmpty) {
-          if (byTags.contains(specialTag)) {
+          if (byTags.contains(specialTagShowViewed)) {
             notCheckedByUserWhereQuery = '';
-            byTagsWithoutSpecialTag.remove(specialTag);
+            byTagsWithoutSpecialTag.remove(specialTagShowViewed);
           }
         }
       }
@@ -38,7 +41,7 @@ class EventProvider {
           tagsWhereQuery = "AND ( ";
           String tagsList = "";
           for (var element in byTagsWithoutSpecialTag) {
-            tagsList = '$tagsList OR (event_model.info like (\'%$element%\')) ';
+            tagsList = '$tagsList OR (event_model.info like (\'%$element%\')) OR (event_model.event_Type = \'$element\') ';
           }
           tagsList = tagsList.replaceFirst(r'OR', '');
           tagsWhereQuery = '$tagsWhereQuery $tagsList )';
@@ -65,6 +68,7 @@ event_model.create_date >= DATETIME('$byDateAfterString')
       String rawQuery = '''SELECT *
               FROM event_model
               $whereQuery ''';
+      //Запрос в базу
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return List.generate(maps.length, (i) {

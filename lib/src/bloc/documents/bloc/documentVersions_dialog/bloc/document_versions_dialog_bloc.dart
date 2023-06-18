@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
+import 'package:flutter/src/foundation/print.dart';
 
 part 'document_versions_dialog_event.dart';
 part 'document_versions_dialog_state.dart';
@@ -24,9 +25,27 @@ class DocumentVersionDialogBloc
         _onDocumentVersionDialogCopyVersionToLocalRepository);
     on<DocumentVersionDialogShowDocumentInRepository>(
         _onDocumentVersionDialogShowDocumentInRepository);
+    on<DocumentVersionDialogSendEmail>(_onDocumentVersionDialogSendEmail);
+        onCreate();
   }
 
   final Repository _dataRepository;
+
+   @override
+  void onEvent(DocumentVersionDialogEvent event) {
+    super.onEvent(event);
+    debugPrint("DocumentVersionDialogBloc[$hashCode] event ${event.runtimeType}");
+  }
+
+  void onCreate() {
+    debugPrint("DocumentVersionDialogBloc[$hashCode] created");
+  }
+
+   @override
+  Future<void> close() {
+    debugPrint("DocumentVersionDialogBloc[$hashCode] closed");
+    return super.close();
+  }
 
   FutureOr<void> _onDocumentVersionDialogGetDocumentVersions(
       DocumentVersionDialogGetDocumentVersions event,
@@ -110,4 +129,22 @@ class DocumentVersionDialogBloc
       }
    }
   }
+
+  FutureOr<void> _onDocumentVersionDialogSendEmail(DocumentVersionDialogSendEmail event, Emitter<DocumentVersionDialogState> emit) {
+  Uri emailLaunchUri = Uri(
+    scheme: 'mailto',
+    path: 'smith@example.com',
+    query: encodeQueryParameters(<String, String>{
+      'subject': 'Example Subject & Symbols are allowed!',
+      'body': r'file///c:\smerfit - 21032023.txt'
+    }));
+    launchUrl(emailLaunchUri);
+  }
+}
+
+String? encodeQueryParameters(Map<String, String> params) {
+  return params.entries
+      .map((MapEntry<String, String> e) =>
+          '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+      .join('&');
 }

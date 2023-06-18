@@ -144,6 +144,15 @@ class DocumentVersionList extends StatelessWidget {
                         icon: const Icon(Icons.refresh),
                         tooltip: 'Обновить',
                       ),
+                      // IconButton(
+                      //   onPressed: () => {
+                      //     context.read<DocumentVersionDialogBloc>().add(
+                      //         DocumentVersionDialogSendEmail(
+                      //             documentName))
+                      //   },
+                      //   icon: const Icon(Icons.mail),
+                      //   tooltip: 'отправить по почте',
+                      // ),
                     ],
                   ),
                   const SizedBox(height: 20),

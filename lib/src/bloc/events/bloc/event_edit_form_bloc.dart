@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:docdb/src/models/event.dart';
@@ -34,8 +35,27 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
     on<EventEditFormInit>(_onEventEditFormInit);
     on<EventEditFormPrevEventIdChanged>(_onEventEditFormPrevEventIdChanged);
     on<EventEditFormAddEventSubscription>(_onEventEditFormAddEventSubscription);
+  
+    onCreate();
   }
+
   final Repository _dataRepository;
+
+   @override
+  void onEvent(EventEditFormEvent event) {
+    super.onEvent(event);
+    debugPrint("EventEditFormBloc[$hashCode] event ${event.runtimeType}");
+  }
+
+  void onCreate() {
+    debugPrint("EventEditFormBloc[$hashCode] created");
+  }
+
+   @override
+  Future<void> close() {
+    debugPrint("EventEditFormBloc[$hashCode] closed");
+    return super.close();
+  }
 
   FutureOr<void> _onEventEditFormAddEventSubscription(
       EventEditFormAddEventSubscription event,
@@ -189,17 +209,23 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
 
   FutureOr<void> _onEventEditFormInit(
       EventEditFormInit event, Emitter<EventEditFormState> emit) async {
+    // Список типов событий из репозитория
     List<EventType> eventTypes = await _dataRepository.getEventTypes();
+    // Список компания из репозитория
     List<Company> companies = await _dataRepository.getCompanies();
+    // Формируем список опций при всплывающем списке выбора типов событий в форме
     List<String> eventTypeOptionsNewValue = [];
     for (var eventType in eventTypes) {
       eventTypeOptionsNewValue.add(eventType.eventName ?? '');
     }
+    // Формируем список опций при всплывающем списке выбора компаний в форме
     List<String> companyNameOptionsNewValue = [];
     for (var company in companies) {
       companyNameOptionsNewValue.add(company.companyName ?? '');
     }
+    // Инициализуем bloc (приводим все значения состояния в исходный вид)
     emit(const EventEditFormState());
+    // Инициализурем bloc новыми значениями
     emit(state.copyWith(
       event: () => state.event.copyWith(
           eventType: eventTypeOptionsNewValue.first,
@@ -231,4 +257,6 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
           state.copyWith(prevEventIdOptions: () => prevEventIdOptionsNewValue));
     }
   }
+  
+  
 }

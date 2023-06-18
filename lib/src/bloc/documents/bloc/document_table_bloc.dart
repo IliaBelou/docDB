@@ -7,6 +7,7 @@ import 'package:docdb/src/models/document_version.dart';
 import 'package:docdb/src/models/event.dart';
 import '/src/global.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/src/foundation/print.dart';
 
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
@@ -33,9 +34,26 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     on<DocumentTableGetUpdateAllDocsSubscription>(
         onDocumentTableGetUpdateAllDocsSubscription);
     on<DocumentTableChangeSelectedTags>(_onDocumentTableChangeSelectedTags);
+    onCreate();
   }
 
   final Repository _dataRepository;
+
+   @override
+  void onEvent(DocumentTableEvent event) {
+    super.onEvent(event);
+    debugPrint("DocumentTableBloc[$hashCode] event ${event.runtimeType}");
+  }
+
+  void onCreate() {
+    debugPrint("DocumentTableBloc[$hashCode] created");
+  }
+
+   @override
+  Future<void> close() {
+    debugPrint("DocumentTableBloc[$hashCode] closed");
+    return super.close();
+  }
 
   //Вызываем методы _dataRepository, и новые состояния Bloc через emit
   FutureOr<void> _onGetAllDocsRequested(DocumentTableGetAllDocsRequested event,

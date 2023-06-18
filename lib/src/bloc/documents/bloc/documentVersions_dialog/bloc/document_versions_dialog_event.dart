@@ -32,4 +32,10 @@ class DocumentVersionDialogShowDocumentInRepository extends  DocumentVersionDial
   final String docName;
 }
 
+class DocumentVersionDialogSendEmail extends  DocumentVersionDialogEvent {
+  const DocumentVersionDialogSendEmail(this.mailTo);
+
+  final String mailTo;
+}
+
 

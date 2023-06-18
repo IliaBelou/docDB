@@ -1,10 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:docdb/src/models/event.dart';
 import 'package:equatable/equatable.dart';
-import '/src/resources/repository.dart';
+import 'package:flutter/src/foundation/print.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:docdb/src/models/event.dart';
+
 import '/src/global.dart';
+import '/src/resources/repository.dart';
 
 part 'event_table_event.dart';
 part 'event_table_state.dart';
@@ -25,9 +28,26 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
     on<EventTableChecked>(_onEventTableChecked);
     on<EventTableChangeSelectedTags>(_onEventTableChangeSelectedTags);
     on<EventTableChangeFocus>(_onEventTableChangeFocus);
+    onCreate();
   }
 
   final Repository _dataRepository;
+
+   @override
+  void onEvent(EventTableEvent event) {
+    super.onEvent(event);
+    debugPrint("EventTableBloc[$hashCode] event ${event.runtimeType}");
+  }
+
+  void onCreate() {
+    debugPrint("EventTableBloc[$hashCode] created");
+  }
+
+   @override
+  Future<void> close() {
+    debugPrint("EventTableBloc[$hashCode] closed");
+    return super.close();
+  }
 
   FutureOr<void> _onEventTableGetAllEventsRequested(
       EventTableGetAllEventsRequested event,
