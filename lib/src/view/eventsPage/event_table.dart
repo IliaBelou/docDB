@@ -1,5 +1,7 @@
 import 'package:docdb/src/bloc/events/bloc/event_edit_form_bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:graphview/GraphView.dart';
 import '/src/models/event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '/src/resources/repository.dart';
@@ -9,9 +11,11 @@ import '/src/bloc/events/bloc/event_table_bloc.dart';
 import '/src/view/eventsPage/event_edit_form.dart';
 import 'package:filter_list/filter_list.dart';
 import '/src/view/documentsPage/document_version_list.dart';
+import '/src/widgets/graphView.dart';
+
 
 class EventTable extends StatelessWidget {
-  EventTable({super.key,required this.openDocumentEdit});
+  EventTable({super.key, required this.openDocumentEdit});
   final Function(List<XFile>) openDocumentEdit;
   @override
   Widget build(BuildContext context) {
@@ -127,6 +131,26 @@ class EventTableView extends StatelessWidget {
                     },
                     icon: const Icon(Icons.add_comment),
                     tooltip: 'Добавить событие',
+                  ),
+                  IconButton(
+                    onPressed: () => {
+                      if (state.dependencyGraphEvents.length < 2) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text(
+                                'У события нет зависимостей')),
+                      )
+                      }else {
+                      showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return TreeViewPage(
+                                events: state.dependencyGraphEvents);
+                          })
+                      }
+                    },
+                    icon: const Icon(Icons.auto_graph),
+                    tooltip: 'Граф',
                   ),
                   IconButton(
                     onPressed: () => {
@@ -271,6 +295,14 @@ class EventTableView extends StatelessWidget {
                       style: TextStyle(color: Colors.black45),
                       textAlign: TextAlign.center,
                     ),
+                  )),
+                  const DataColumn(
+                      label: Expanded(
+                    child: Text(
+                      'Граф',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
                   ))
                 ],
                 columnSpacing: 30,
@@ -301,7 +333,7 @@ class EventTableData extends DataTableSource {
   final BuildContext context;
   final EventTableState state;
   final Function(List<XFile>) openDocumentEdit;
-   final GlobalKey<PaginatedDataTableState> tableKey;
+  final GlobalKey<PaginatedDataTableState> tableKey;
 
   @override
   bool get isRowCountApproximate => false;
@@ -359,7 +391,9 @@ class EventTableData extends DataTableSource {
               (states) => Color.fromARGB(0, 255, 255, 255)),
       cells: [
         // Номер
-        DataCell(Center(child: Text(events[index].eventId.toString()))),
+        DataCell(SizedBox(
+            width: 25,
+            child: Center(child: Text(events[index].eventId.toString())))),
         // Дата
         DataCell(Center(child: Text(events[index].createDate ?? ''))),
         // Тип события
@@ -401,26 +435,26 @@ class EventTableData extends DataTableSource {
               );
             },
             child: SizedBox(
-            width: 200,
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: 10,
-                ),
-                SizedBox(
-                  width: 150,
-                  child: Center(
-                    child: Tooltip(
-                      message: events[index].attachedDocumentName ?? '',
-                      child: Text(
-                        events[index].attachedDocumentName ?? '',
-                        overflow: TextOverflow.ellipsis,
+                width: 140,
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 10,
+                    ),
+                    SizedBox(
+                      width: 130,
+                      child: Center(
+                        child: Tooltip(
+                          message: events[index].attachedDocumentName ?? '',
+                          child: Text(
+                            events[index].attachedDocumentName ?? '',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            )))),
+                  ],
+                )))),
         //Версия документа
         DataCell(SizedBox(
             width: 70,
@@ -444,39 +478,30 @@ class EventTableData extends DataTableSource {
               ],
             ))),
         // Событие до
-        DataCell(TextButton(
-            onPressed: () {
-              int focusIndex = state.filteredEvents.indexWhere((element) =>
-                  element.info ==
-                  (state.filteredEvents[index].prevEvent ?? ''));
-              context
-                  .read<EventTableBloc>()
-                  .add(EventTableChangeFocus(index));
-              tableKey.currentState?.pageTo(focusIndex);
-            },
-            child: SizedBox(
-                width: 100,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 100,
-                      child: Tooltip(
-                        message: (events[index].prevEvent ?? ''),
-                        child: Text(
-                          (events[index].prevEvent ?? ''),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ],
-                )))),
+        DataCell(
+          DropdownButtonHideUnderline(
+            child: DropdownButton(
+              isDense: true,
+              focusNode: FocusNode(
+                  canRequestFocus: false, descendantsAreFocusable: false),
+              focusColor: const Color.fromRGBO(0, 0, 0, 0.0),
+              hint: const Text("События до"),
+              items: (events[index].prevEvent?.split(';') ?? []).map((text) {
+                return eventButtonsPrevEvents(text, index);
+              }).toList(),
+              onChanged: (selectedValue) {
+                // Обработчик изменения выбранного значения
+              },
+            ),
+          ),
+        ),
 //Содержание
         DataCell(SizedBox(
-            width: 250,
+            width: 180,
             child: Row(
               children: [
                 SizedBox(
-                  width: 250,
+                  width: 180,
                   child: Center(
                     child: Tooltip(
                       message: events[index].info ?? '',
@@ -490,35 +515,26 @@ class EventTableData extends DataTableSource {
               ],
             ))),
         // Событие после
-        DataCell(TextButton(
-            onPressed: () {
-              int focusIndex = state.filteredEvents.indexWhere((element) =>
-                  element.info ==
-                  (state.filteredEvents[index].nextEvent ?? ''));
-              context
-                  .read<EventTableBloc>()
-                  .add(EventTableChangeFocus(index,isNextEvent: true));
-              tableKey.currentState?.pageTo(focusIndex);
-            },
-            child: SizedBox(
-                width: 100,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 100,
-                      child: Tooltip(
-                        message: (events[index].nextEvent ?? ''),
-                        child: Text(
-                          (events[index].nextEvent ?? ''),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ],
-                )))),
+        DataCell(
+          DropdownButtonHideUnderline(
+            child: DropdownButton(
+              isDense: true,
+              focusNode: FocusNode(
+                  canRequestFocus: false, descendantsAreFocusable: false),
+              focusColor: const Color.fromRGBO(0, 0, 0, 0.0),
+              hint: const Text("События после"),
+              items: (events[index].nextEvent?.split(';') ?? []).map((text) {
+                return eventButtonsNextEvents(text, index);
+              }).toList(),
+              onChanged: (selectedValue) {
+                // Обработчик изменения выбранного значения
+              },
+            ),
+          ),
+        ),
         // Сотрудник
         DataCell(Text(events[index].creatorEmployeeName ?? '')),
-        // Удалить
+        // Прочитано
         DataCell(Center(
           child: Checkbox(
               value: state.events[index].isViewed,
@@ -526,8 +542,88 @@ class EventTableData extends DataTableSource {
                     context.read<EventTableBloc>().add(
                         EventTableChecked(state.events[index], value ?? false))
                   })),
-        ))
+        )),
+        //Граф
+        DataCell(
+            const Tooltip(
+              message:"Данные для графа" ,
+              child: Center(
+                  child: Icon(
+                Icons.dashboard_outlined,
+                color: Colors.black45,
+              )),
+            ), onTap: () {
+          context
+              .read<EventTableBloc>()
+              .add(EventTableDependencyGraph(state.events[index].info ?? ""));
+        })
       ],
+    );
+  }
+
+  DropdownMenuItem<String> eventButtonsNextEvents(String text, int index) {
+    return DropdownMenuItem(
+      value: text,
+      child: TextButton(
+        onPressed: () {
+          int focusIndex = state.filteredEvents.indexWhere((element) =>
+              element.info == (text.replaceFirst(RegExp(r';'), '')));
+          context
+              .read<EventTableBloc>()
+              .add(EventTableChangeFocus(text, isNextEvent: true));
+          tableKey.currentState?.pageTo(focusIndex);
+        },
+        child: SizedBox(
+          width: 100,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 100,
+                child: Tooltip(
+                  message: (text.replaceFirst(RegExp(r';'), '')),
+                  child: Text(
+                    (text.replaceFirst(RegExp(r';'), '')),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  DropdownMenuItem<String> eventButtonsPrevEvents(String text, int index) {
+    return DropdownMenuItem(
+      value: text,
+      child: TextButton(
+        onPressed: () {
+          int focusIndex = state.filteredEvents.indexWhere((element) =>
+              element.info == (text.replaceFirst(RegExp(r';'), '')));
+          context
+              .read<EventTableBloc>()
+              .add(EventTableChangeFocus(text, isNextEvent: true));
+          tableKey.currentState?.pageTo(focusIndex);
+        },
+        child: SizedBox(
+          width: 100,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 100,
+                child: Tooltip(
+                  message: (text.replaceFirst(RegExp(r';'), '')),
+                  child: Text(
+                    (text.replaceFirst(RegExp(r';'), '')),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

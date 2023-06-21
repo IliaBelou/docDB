@@ -16,6 +16,7 @@ class EventTableState extends Equatable {
     this.columnIndex = 0,
         this.tags = const [],
     this.tagsSelected = const [],
+    this.dependencyGraphEvents = const [],
   });
 
   // Какие параметры хранит состояние
@@ -29,6 +30,7 @@ class EventTableState extends Equatable {
   final int columnIndex;
   final List<String> tags;
   final List<String> tagsSelected;
+  final List<Event> dependencyGraphEvents;
 
   EventTableState copyWith({
     EventTableStatus Function()? status,
@@ -41,6 +43,7 @@ class EventTableState extends Equatable {
     int? columnIndex,
         List<String>? tags,
     List<String>? tagsSelected,
+    List<Event>? dependencyGraphEvents,
   }) {
     return EventTableState(
       status: status != null ? status() : this.status,
@@ -55,6 +58,7 @@ class EventTableState extends Equatable {
       columnIndex: columnIndex ?? this.columnIndex,
             tags:tags ?? this.tags,
       tagsSelected: tagsSelected ?? this.tagsSelected,
+      dependencyGraphEvents: dependencyGraphEvents ?? this.dependencyGraphEvents,
     );
   }
 
@@ -71,5 +75,6 @@ class EventTableState extends Equatable {
         columnIndex,
                 tags,
         tagsSelected,
+        dependencyGraphEvents,
       ];
 }

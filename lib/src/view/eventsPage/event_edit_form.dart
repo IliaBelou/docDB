@@ -41,12 +41,9 @@ class _EventAddDialogState extends State<EventAddDialog> {
       create: (context) => EventEditFormBloc(
         dataRepository: context.read<Repository>(),
       )
-        ..add(const EventEditFormInit())
-        ..add(EventEditFormEventCreateDateChanged(
-            _eventCreateTimeController.text))
-        ..add(const EventEditFormAddEventSubscription())
-        ..add(EventEditFormCreatorEmployeeChanged(
-            (context.read<LoginBloc>().state.employee.name ?? ''))),
+        ..add(EventEditFormInit(_eventCreateTimeController.text,
+            context.read<LoginBloc>().state.employee.name ?? ''))
+        ..add(const EventEditFormAddEventSubscription()),
       child: BlocBuilder<EventEditFormBloc, EventEditFormState>(
         builder: (context, state) {
           if (state.status == EventEditFormStatus.initial) {
@@ -128,7 +125,7 @@ class AddEventForm extends StatelessWidget {
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(5)),
                     child: DropdownButton<String>(
-                      isExpanded: true,
+                        isExpanded: true,
                         hint: const Text("Тип события"),
                         focusNode: FocusNode(canRequestFocus: false),
                         value: state.event.eventType,
@@ -142,7 +139,7 @@ class AddEventForm extends StatelessWidget {
                   ),
                 ],
               ),
-              
+
               // Прикрепить документ
               SizedBox(
                 width: 300,
@@ -340,11 +337,12 @@ class AddEventForm extends StatelessWidget {
                     child: Tooltip(
                       message: "Компания",
                       child: DropdownButton<String>(
-                        isExpanded: true,
+                          isExpanded: true,
                           focusNode: FocusNode(canRequestFocus: false),
                           value: state.event.companyName,
-                          items: 
-                              state.companyNameOptions.map(buildMenuItem).toList(),
+                          items: state.companyNameOptions
+                              .map(buildMenuItem)
+                              .toList(),
                           onChanged: (companyName) => {
                                 context.read<EventEditFormBloc>().add(
                                     EventEditFormCompanyChanged(
@@ -362,13 +360,18 @@ class AddEventForm extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(),
             ),
             TextButton(
-              child: const Text('Сохранить'),
+              child: Text(state.canCreateEvent ? 'Сохранить' : 'Проверить'),
               onPressed: () {
                 // Действия при сохранении данных
                 context
                     .read<EventEditFormBloc>()
-                    .add(const EventEditFormAddEvent());
-                Navigator.of(context).pop();
+                    .add(const EventEditFormValidate());
+                if (state.canCreateEvent) {
+                  context
+                      .read<EventEditFormBloc>()
+                      .add(const EventEditFormAddEvent());
+                  Navigator.of(context).pop();
+                }
               },
             ),
           ],

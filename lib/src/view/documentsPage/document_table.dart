@@ -34,8 +34,8 @@ class DocumentTableView extends StatelessWidget {
   final documentPaginatedDatatablKey = GlobalKey<PaginatedDataTableState>();
 
   //Окно с выбором тэгов
-  Future<List<String>> openTagsDialog(
-      List<String> tagslist,List<String> tagListMemory, BuildContext context) async {
+  Future<List<String>> openTagsDialog(List<String> tagslist,
+      List<String> tagListMemory, BuildContext context) async {
     List<String> tags = tagslist.map((tag) => tag.toString()).toList();
     List<String> tagListSelected = const [];
     await FilterListDialog.display<String>(
@@ -107,8 +107,11 @@ class DocumentTableView extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () async {
-                      await openTagsDialog(state.tags,state.tagsSelected, context);
-                      context.read<DocumentTableBloc>().add(const DocumentTableGetAllDocsRequested());
+                      await openTagsDialog(
+                          state.tags, state.tagsSelected, context);
+                      context
+                          .read<DocumentTableBloc>()
+                          .add(const DocumentTableGetAllDocsRequested());
                     },
                     icon: const Icon(Icons.tag),
                     tooltip: 'Поиск по тэгам',
@@ -309,7 +312,6 @@ class DocumentTableData extends DataTableSource {
   final Function(List<XFile>) openDocumentEdit;
   final GlobalKey<PaginatedDataTableState> tableKey;
 
-
   @override
   bool get isRowCountApproximate => false;
   @override
@@ -454,7 +456,7 @@ class DocumentTableData extends DataTableSource {
               'Показать историю',
               style: TextStyle(color: Colors.black45, fontSize: 16),
             ))),
-        DataCell(const Icon(Icons.delete_sweep), onTap: () {
+        DataCell(const Center(child:Icon(Icons.delete_sweep)), onTap: () {
           context
               .read<DocumentTableBloc>()
               .add(DocumentTableDeleted(documents[index]));

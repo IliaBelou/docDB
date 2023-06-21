@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/print.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,6 +29,7 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
     on<EventTableChecked>(_onEventTableChecked);
     on<EventTableChangeSelectedTags>(_onEventTableChangeSelectedTags);
     on<EventTableChangeFocus>(_onEventTableChangeFocus);
+    on<EventTableDependencyGraph>(_onEventTableDependencyGraph);
     onCreate();
   }
 
@@ -193,19 +195,28 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
 
   FutureOr<void> _onEventTableChangeFocus(
       EventTableChangeFocus event, Emitter<EventTableState> emit) {
-    int focusIndex;
+    int focusIndex = 1;
     if (event.isNextEvent == false) {
       focusIndex = state.filteredEvents.indexWhere((element) =>
           element.info ==
-          (state.filteredEvents[event.indexPressed].prevEvent ?? ''));
+          (event.eventInfo));
     } else {
       focusIndex = state.filteredEvents.indexWhere((element) =>
           element.info ==
-          (state.filteredEvents[event.indexPressed].nextEvent ?? ''));
+          (event.eventInfo));
     }
     emit(state.copyWith(
       focusIndex: focusIndex,
     ));
+  }
+
+  FutureOr<void> _onEventTableDependencyGraph(EventTableDependencyGraph event, Emitter<EventTableState> emit) async {
+   List<Event> eventsGraph;
+   eventsGraph = await _dataRepository.getDependenciesTree(event.eventInfo);
+   emit(state.copyWith(
+      dependencyGraphEvents: eventsGraph,
+    ));
+
   }
 }
 

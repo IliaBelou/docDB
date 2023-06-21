@@ -35,13 +35,13 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
     on<EventEditFormInit>(_onEventEditFormInit);
     on<EventEditFormPrevEventIdChanged>(_onEventEditFormPrevEventIdChanged);
     on<EventEditFormAddEventSubscription>(_onEventEditFormAddEventSubscription);
-  
+    on<EventEditFormValidate>(_onEventEditFormValidate);
     onCreate();
   }
 
   final Repository _dataRepository;
 
-   @override
+  @override
   void onEvent(EventEditFormEvent event) {
     super.onEvent(event);
     debugPrint("EventEditFormBloc[$hashCode] event ${event.runtimeType}");
@@ -51,7 +51,7 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
     debugPrint("EventEditFormBloc[$hashCode] created");
   }
 
-   @override
+  @override
   Future<void> close() {
     debugPrint("EventEditFormBloc[$hashCode] closed");
     return super.close();
@@ -109,11 +109,13 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
           .onError((error, stackTrace) => emit(state.copyWith(
                 status: () => EventEditFormStatus.failure,
               )));
+      //Обновляем предыдущее событие, если оно было указано.
       if (state.event.prevEvent != "") {
         Event eventToUpdate =
             await _dataRepository.getEvent(eventInfo: state.event.prevEvent);
         await _dataRepository
-            .updateEvent(eventToUpdate.copyWith(nextEvent: state.event.info))
+            .updateEvent(eventToUpdate.copyWith(
+                nextEvent: '${eventToUpdate.nextEvent};${state.event.info}'))
             .whenComplete(() => emit(state.copyWith(
                   status: () => EventEditFormStatus.success,
                 )))
@@ -230,6 +232,7 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
       event: () => state.event.copyWith(
           eventType: eventTypeOptionsNewValue.first,
           companyName: companyNameOptionsNewValue.first,
+          creatorEmployeeName: event.creatorEmployee,
           createDate:
               DateFormat(config.dateAndTimeFormat).format(DateTime.now())),
     ));
@@ -257,6 +260,13 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
           state.copyWith(prevEventIdOptions: () => prevEventIdOptionsNewValue));
     }
   }
-  
-  
+
+  FutureOr<void> _onEventEditFormValidate(
+      EventEditFormValidate event, Emitter<EventEditFormState> emit) async {
+    if (!await _dataRepository.checkEventExist(state.event.info ?? "")) {
+      if (state.event.info != null && state.event.info != "") {
+        emit(state.copyWith(canCreateEvent: () => true));
+      }
+    }
+  }
 }

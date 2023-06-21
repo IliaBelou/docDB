@@ -52,8 +52,15 @@ class EventTableChangeSelectedTags extends EventTableEvent {
 }
 
 class EventTableChangeFocus extends EventTableEvent {
-  const EventTableChangeFocus(this.indexPressed,{this.isNextEvent = false});
+  const EventTableChangeFocus(this.eventInfo,{this.isNextEvent = false});
 
-  final int indexPressed;
+  final String eventInfo;
   final bool isNextEvent;
 }
+
+class EventTableDependencyGraph extends EventTableEvent {
+  const EventTableDependencyGraph(this.eventInfo);
+
+  final String eventInfo;
+}
+

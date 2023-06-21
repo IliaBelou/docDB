@@ -92,6 +92,13 @@ class EventEditFormCreatorEmployeeChanged extends EventEditFormEvent {
 
 
 class EventEditFormInit extends EventEditFormEvent {
-  const EventEditFormInit();
+  const EventEditFormInit(this.createDate,this.creatorEmployee);
+
+  final String createDate;
+  final String creatorEmployee;
+}
+
+class EventEditFormValidate extends EventEditFormEvent {
+  const EventEditFormValidate();
 
 }

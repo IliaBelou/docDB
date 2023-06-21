@@ -13,7 +13,7 @@ class EventProvider {
       List<String>? byTags = const [],
       String? byEventNotCheckedByUser = ''}) async {
     try {
-      int maxEventsInRequestQuery = maxEventsInRequest ?? 100;
+      int maxEventsInRequestQuery = maxEventsInRequest ?? 1000;
       String byDateAfterString = DateFormat(config.dateAndTimeFormat)
           .format(byDateAfter ?? DateTime(2023, 1, 1, 1, 1));
       String byDateBeforeString = DateFormat(config.dateAndTimeFormat)
@@ -74,6 +74,24 @@ event_model.create_date >= DATETIME('$byDateAfterString')
       return List.generate(maps.length, (i) {
         return Event.fromMap(maps[i]);
       });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  // Проверить существование события в базе
+  Future<bool> checkEventExist(String eventInfo) async {
+    try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery =
+          'SELECT EXISTS(SELECT * FROM event_model m  WHERE info = \'$eventInfo\') As value  ';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return (maps[0]['value'] == 1);
     } catch (e) {
       //ToDo:Обработать исключения, вывести в лог
       print('Ошибка при открытии или запросе в базу данных базы данных: $e');
@@ -205,17 +223,17 @@ WHERE event_id = $eventId
       var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery = '''UPDATE event
-SET create_date = '${newEventValue.createDate}',
-eventtype_id = (SELECT eventtype_id FROM eventtype where  eventname = '${newEventValue.eventType}' ),
-creator_employee_id = (SELECT employee_id FROM employee where  Employee_name = '${newEventValue.creatorEmployeeName}' ),
-info = '${newEventValue.info}',
-doc_Name = '${newEventValue.attachedDocumentName}',
-doc_version = '${newEventValue.attachedDocumentVersion}',
-next_event_id = (SELECT event_id FROM event where  event.info = '${newEventValue.nextEvent}' ),
-prev_event_id = (SELECT event_id FROM event where  event.info = '${newEventValue.prevEvent}' ),
-company_id =  (SELECT company_id FROM company where  company_name = '${newEventValue.companyName}' ),
-viewedBy = '${newEventValue.viewedByEmployee}'
-where event_id = ${newEventValue.eventId} ''';
+        SET create_date = '${newEventValue.createDate}',
+        eventtype_id = (SELECT eventtype_id FROM eventtype where  eventname = '${newEventValue.eventType}' ),
+        creator_employee_id = (SELECT employee_id FROM employee where  Employee_name = '${newEventValue.creatorEmployeeName}' ),
+        info = '${newEventValue.info}',
+        doc_Name = '${newEventValue.attachedDocumentName}',
+        doc_version = '${newEventValue.attachedDocumentVersion}',
+        next_event_list = '${newEventValue.nextEvent}' ,
+        prev_event_list = '${newEventValue.prevEvent}' ,
+        company_id =  (SELECT company_id FROM company where  company_name = '${newEventValue.companyName}' ),
+        viewedBy = '${newEventValue.viewedByEmployee}'
+        where event_id = ${newEventValue.eventId} ''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {
@@ -230,26 +248,39 @@ where event_id = ${newEventValue.eventId} ''';
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
       var rawQuery = '''INSERT into event (
-        create_date,
-        eventtype_id,
-        creator_employee_id,
-        info,
-        doc_name,
-        doc_version,
-        next_event_id,
-        prev_event_id,
-        company_id
-    )
-Values (
-         '${event.createDate}',(SELECT eventtype_id FROM eventtype where  eventname = '${event.eventType}' ),
-         (SELECT employee_id FROM employee where  Employee_name = '${event.creatorEmployeeName}' ),
-         '${event.info}',
-         '${event.attachedDocumentName}',
-         '${event.attachedDocumentVersion}',
-         '',
-         (SELECT event_id FROM event where  info = '${event.prevEvent}' ),
-         (SELECT company_id FROM company where  company_name = '${event.companyName}' )
-         )''';
+                create_date,
+                eventtype_id,
+                creator_employee_id,
+                info,
+                doc_name,
+                doc_version,
+                next_event_list,
+                prev_event_list,
+                company_id
+            )
+        Values (
+                '${event.createDate}',
+        (
+                    SELECT eventtype_id
+                    FROM eventtype
+                    where eventname = '${event.eventType}'
+                ),
+                (
+                    SELECT employee_id
+                    FROM employee
+                    where Employee_name = '${event.creatorEmployeeName}'
+                ),
+                '${event.info}',
+                '${event.attachedDocumentName}',
+                '${event.attachedDocumentVersion}',
+                '',
+                '${event.prevEvent}',
+                (
+                    SELECT company_id
+                    FROM company
+                    where company_name = '${event.companyName}'
+                )
+            )''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
     } catch (e) {
@@ -258,6 +289,43 @@ Values (
       throw Exception(e);
     }
   }
+  
+ Future<List<Event>> getDependenciesTree(String eventInfo) async {
+   try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+      var rawQuery = '''WITH RECURSIVE EventHierarchy AS (
+            SELECT *
+            FROM event_model
+            WHERE info = '$eventInfo'
+            UNION
+            SELECT em.*
+            FROM event_model em
+                JOIN EventHierarchy eh ON (
+                    em.info LIKE (';' || eh.prev_event || '%')
+                    OR eh.prev_event LIKE ('%' || em.info || '%')
+                )
+            UNION
+            SELECT em.*
+            FROM event_model em
+                JOIN EventHierarchy eh ON (
+                    em.info LIKE (';' || eh.next_event || '%')
+                    OR eh.next_event LIKE ('%' || em.info || '%')
+                )
+        )
+        SELECT *
+        FROM EventHierarchy''';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return List.generate(maps.length, (i) {
+        return Event.fromMap(maps[i]);
+      });
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+ }
 
   Future<List<String>> getEventTags() async {
     try {

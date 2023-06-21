@@ -5,6 +5,7 @@ import '/src/resources/repository.dart';
 import '/src/bloc/documents/bloc/documentVersions_dialog/bloc/document_versions_dialog_bloc.dart';
 import 'package:cross_file/cross_file.dart';
 import 'dart:io';
+import '/src/widgets/graphView.dart';
 
 class DocumentVersionList extends StatelessWidget {
   final String documentName;
@@ -144,15 +145,6 @@ class DocumentVersionList extends StatelessWidget {
                         icon: const Icon(Icons.refresh),
                         tooltip: 'Обновить',
                       ),
-                      // IconButton(
-                      //   onPressed: () => {
-                      //     context.read<DocumentVersionDialogBloc>().add(
-                      //         DocumentVersionDialogSendEmail(
-                      //             documentName))
-                      //   },
-                      //   icon: const Icon(Icons.mail),
-                      //   tooltip: 'отправить по почте',
-                      // ),
                     ],
                   ),
                   const SizedBox(height: 20),

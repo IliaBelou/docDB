@@ -153,7 +153,8 @@ class Repository {
           byTags: byTags,
           byEventNotCheckedByUser: byEventNotCheckedByUser);
 
-  Future<Event> getEvent({String? eventInfo,int? eventId}) => eventProvider.getEvent(eventInfo:eventInfo,eventId: eventId);
+  Future<Event> getEvent({String? eventInfo, int? eventId}) =>
+      eventProvider.getEvent(eventInfo: eventInfo, eventId: eventId);
 
   Future<List<Company>> getCompanies({String? byCompanyContainsString}) =>
       eventProvider.getCompanies(
@@ -170,7 +171,7 @@ class Repository {
   Future<void> updateEvent(Event newEventValue) =>
       eventProvider.updateEvent(newEventValue);
 
-    void saveSelectedEventTableTags(List<String> tags) =>
+  void saveSelectedEventTableTags(List<String> tags) =>
       localSettingStorage.saveSelectedEventTableTags(tags);
 
   Future<List<String>?> loadSelectedEventTableTags() =>
@@ -183,4 +184,9 @@ class Repository {
 
   Future<bool> checkEventFilterExist(String eventFilter) =>
       eventProvider.checkEventFilterExist(eventFilter);
+  Future<bool> checkEventExist(String eventInfo) =>
+      eventProvider.checkEventExist(eventInfo);
+
+  Future<List<Event>> getDependenciesTree(String eventInfo) =>
+      eventProvider.getDependenciesTree(eventInfo);
 }
