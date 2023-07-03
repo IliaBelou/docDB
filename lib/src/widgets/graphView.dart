@@ -3,6 +3,7 @@ import 'package:graphview/GraphView.dart';
 import '/src/models/event.dart';
 import 'dart:math';
 import 'dart:io';
+import 'package:flutter/services.dart';
 
 class IndexPair {
   const IndexPair(this.parent, this.child);
@@ -111,18 +112,36 @@ class _TreeViewPageState extends State<TreeViewPage> {
   Widget rectangleWidget(Event ctx) {
     return InkWell(
       onTap: () async {
-        print('clicked');
-        
-     },
-      child: Tooltip(
-        message: '''
+        Clipboard.setData(ClipboardData(text: '''
+${ctx.info}
 ${ctx.eventType ?? ""} 
 ${ctx.createDate ?? ""}
 ${ctx.creatorEmployeeName ?? ""}
 ${ctx.companyName ?? ""}
 ${ctx.attachedDocumentName ?? ""}
 ${ctx.attachedDocumentVersion ?? ""}
-''',
+'''));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Событие скопировано в буфер обмена')),
+        );
+      },
+      child: Tooltip(
+        richMessage: WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: Container(
+              padding: EdgeInsets.all(10),
+              constraints: const BoxConstraints(maxWidth: 300),
+              child: Text('''
+${ctx.info}
+${ctx.eventType ?? ""} 
+${ctx.createDate ?? ""}
+${ctx.creatorEmployeeName ?? ""}
+${ctx.companyName ?? ""}
+${ctx.attachedDocumentName ?? ""}
+${ctx.attachedDocumentVersion ?? ""}
+'''),
+            )),
         child: Container(
             width: 150,
             height: 100,

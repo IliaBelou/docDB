@@ -80,7 +80,7 @@ class DocumentProvider {
       var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery =
-          'SELECT EXISTS(SELECT * FROM tag t  WHERE tag_value = \'$documentFilter\' AND tag_table = \'document\')) As value  ';
+          'SELECT EXISTS(SELECT * FROM tag t  WHERE tag_value = \'$documentFilter\' AND tag_table = \'document\') As value  ';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return (maps[0]['value'] == 1);

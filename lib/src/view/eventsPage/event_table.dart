@@ -24,8 +24,7 @@ class EventTable extends StatelessWidget {
         dataRepository: context.read<Repository>(),
       )
         ..add(const EventTableGetAllEventsRequested())
-        ..add(const EventTableGetUpdateAllEventSubscription())
-        ..add(const EventTableSort(1, true)),
+        ..add(const EventTableGetUpdateAllEventSubscription()),
       child: EventTableView(openDocumentEdit: openDocumentEdit),
     );
   }
@@ -88,6 +87,8 @@ class EventTableView extends StatelessWidget {
             TextEditingController eventToFindController =
                 TextEditingController(text: state.eventToFindStr);
             if (state.status == EventTableStatus.success) {
+              columnIndexvalue = state.columnIndex;
+              sortAscending = state.ascending;
               return PaginatedDataTable(
                 key: eventPaginatedDatatablKey,
                 header: TextField(

@@ -83,6 +83,8 @@ class DocumentTableView extends StatelessWidget {
             TextEditingController docToFindController =
                 TextEditingController(text: state.docToFindStr);
             if (state.status == DocumentTableStatus.success) {
+              columnIndexvalue = state.columnIndex;
+              sortAscending = state.ascending;
               return PaginatedDataTable(
                 key: documentPaginatedDatatablKey,
                 header: TextField(

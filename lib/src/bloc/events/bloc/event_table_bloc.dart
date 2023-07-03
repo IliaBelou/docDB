@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/print.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '/src/resources/local_setting.dart';
 
 import 'package:docdb/src/models/event.dart';
 
@@ -88,6 +89,11 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
   }
 
   Future<void> updateEventsWithoutLoading(Emitter<EventTableState> emit) async {
+    SortParameters sortParameters = await _dataRepository.loadSortParametersEventTable();
+        emit(state.copyWith(
+      ascending: sortParameters.ascending,
+      columnIndex: sortParameters.columnIndex
+    ));
     List<Event> eventsModel = await _dataRepository.getEvents(
         byEventNotCheckedByUser: config.lastLoginName,
         byTags: state.tagsSelected);
@@ -144,6 +150,8 @@ class EventTableBloc extends Bloc<EventTableEvent, EventTableState> {
 
   FutureOr<void> _onEventTableSort(
       EventTableSort event, Emitter<EventTableState> emit) {
+        _dataRepository.saveSortParametersEventTable(SortParameters(event.ascending, event.columnIndex));
+    
     List<Event> sortedEvents = List.from(state.filteredEvents);
     sortEvents(sortedEvents, state.ascending, state.columnIndex);
     emit(state.copyWith(

@@ -84,9 +84,15 @@ class Repository {
 
   void saveSelectedDocumentTableTags(List<String> tags) =>
       localSettingStorage.saveSelectedDocumentTableTags(tags);
+  
+    void saveSortParametersDocumentTable(SortParameters sortParameters) =>
+      localSettingStorage.saveSortParametersDocumentTable(sortParameters);   
 
   Future<List<String>?> loadSelectedDocumentTableTags() =>
       localSettingStorage.loadSelectedDocumentTableTags();
+  
+     Future<SortParameters> loadSortParametersDocumentTable() =>
+      localSettingStorage.loadSortParametersDocumentTable();
 
   //DocumentVersion
   Future<void> deleteDocumentVersions(String documentName) =>
@@ -174,8 +180,14 @@ class Repository {
   void saveSelectedEventTableTags(List<String> tags) =>
       localSettingStorage.saveSelectedEventTableTags(tags);
 
+  void saveSortParametersEventTable(SortParameters sortParameters) =>
+      localSettingStorage.saveSortParametersEventTable(sortParameters);   
+
   Future<List<String>?> loadSelectedEventTableTags() =>
       localSettingStorage.loadSelectedEventTableTags();
+
+   Future<SortParameters> loadSortParametersEventTable() =>
+      localSettingStorage.loadSortParametersEventTable();
 
   Future<void> addEventFilter(String eventFilter) =>
       eventProvider.addEventFilter(eventFilter);

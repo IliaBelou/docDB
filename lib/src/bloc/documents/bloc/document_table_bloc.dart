@@ -8,6 +8,7 @@ import 'package:docdb/src/models/event.dart';
 import '/src/global.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/src/foundation/print.dart';
+import '/src/resources/local_setting.dart';
 
 import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
@@ -78,6 +79,11 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
 
   Future<void> updateDocuments(Emitter<DocumentTableState> emit) async {
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
+    SortParameters sortParameters = await _dataRepository.loadSortParametersDocumentTable();
+        emit(state.copyWith(
+      ascending: sortParameters.ascending,
+      columnIndex: sortParameters.columnIndex
+    ));
     List<Document> documentsModel = await _dataRepository.getDocuments(byTags: state.tagsSelected);
     List<Document> sortedDocuments = documentsModel;
     sortDocuments(sortedDocuments, state.ascending, state.columnIndex);
@@ -176,6 +182,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
       DocumentTableSort event, Emitter<DocumentTableState> emit) {
     emit(state.copyWith(status: () => DocumentTableStatus.loading));
     parentIndexToInitial(emit);
+    _dataRepository.saveSortParametersDocumentTable(SortParameters(event.ascending, event.columnIndex));
     switch (event.columnIndex) {
       case 0:
         List<Document> documentsSorted = state.filteredDocuments;

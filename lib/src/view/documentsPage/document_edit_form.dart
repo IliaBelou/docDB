@@ -137,6 +137,7 @@ class AddDocumentForm extends StatelessWidget {
                     .add(DocumentEditFormDocNameChanged(docName)),
               ),
               TextField(
+                readOnly: true,
                 controller: _lastModifiedController,
                 decoration: const InputDecoration(
                   labelText: 'Дата регистрации',
