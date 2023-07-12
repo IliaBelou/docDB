@@ -4,6 +4,8 @@ import '/src/models/event.dart';
 import 'dart:math';
 import 'dart:io';
 import 'package:flutter/services.dart';
+import 'package:cross_file/cross_file.dart';
+import '/src/view/documentsPage/document_version_list.dart';
 
 class IndexPair {
   const IndexPair(this.parent, this.child);
@@ -12,8 +14,8 @@ class IndexPair {
 }
 
 class TreeViewPage extends StatefulWidget {
-  const TreeViewPage({Key? key, required this.events}) : super(key: key);
-
+  const TreeViewPage({Key? key, required this.events,required this.openDocumentEdit}) : super(key: key);
+  final Function(List<XFile>) openDocumentEdit;
   final List<Event> events;
   @override
   _TreeViewPageState createState() => _TreeViewPageState();
@@ -97,7 +99,7 @@ class _TreeViewPageState extends State<TreeViewPage> {
                     builder: (Node node) {
                       // I can decide what widget should be shown here based on the id
                       var a = node.key?.value as Event;
-                      return rectangleWidget(a);
+                      return rectangleWidget(a,widget.openDocumentEdit);
                     },
                   )),
             ),
@@ -109,9 +111,17 @@ class _TreeViewPageState extends State<TreeViewPage> {
 
   Random r = Random();
 
-  Widget rectangleWidget(Event ctx) {
+  Widget rectangleWidget(Event ctx,Function(List<XFile>) openDocumentEdit) {
     return InkWell(
       onTap: () async {
+        showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return DocumentVersionList(
+                      documentName: (ctx.attachedDocumentName ?? ''),
+                      openDocumentEdit: openDocumentEdit);
+                },
+              );
         Clipboard.setData(ClipboardData(text: '''
 ${ctx.info}
 ${ctx.eventType ?? ""} 
@@ -156,7 +166,7 @@ ${ctx.attachedDocumentVersion ?? ""}
             ),
             child: Text(
               '${ctx.info}',
-              overflow: TextOverflow.ellipsis,
+              overflow: TextOverflow.fade,
               maxLines: 5,
             )),
       ),

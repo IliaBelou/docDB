@@ -13,7 +13,6 @@ import 'package:filter_list/filter_list.dart';
 import '/src/view/documentsPage/document_version_list.dart';
 import '/src/widgets/graphView.dart';
 
-
 class EventTable extends StatelessWidget {
   EventTable({super.key, required this.openDocumentEdit});
   final Function(List<XFile>) openDocumentEdit;
@@ -74,8 +73,28 @@ class EventTableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<EventTableBloc, EventTableState>(
+      listenWhen: (previous, current) {
+        debugPrint(listEquals(
+                previous.dependencyGraphEvents, current.dependencyGraphEvents)
+            .toString());
+        return listEquals(previous.dependencyGraphEvents,
+                current.dependencyGraphEvents) ==
+            false;
+      },
       listener: (context, state) {
-        // TODO: implement listener
+        if (state.dependencyGraphEvents.length < 2) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('У события нет зависимостей')),
+          );
+        } else {
+          showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return TreeViewPage(
+                    events: state.dependencyGraphEvents,
+                    openDocumentEdit: openDocumentEdit);
+              });
+        }
       },
       child: Scaffold(
         // appBar: AppBar(title: Text('My Data Table')),
@@ -135,20 +154,23 @@ class EventTableView extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => {
-                      if (state.dependencyGraphEvents.length < 2) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text(
-                                'У события нет зависимостей')),
-                      )
-                      }else {
-                      showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return TreeViewPage(
-                                events: state.dependencyGraphEvents);
-                          })
-                      }
+                      if (state.dependencyGraphEvents.length < 2)
+                        {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text('У события нет зависимостей')),
+                          )
+                        }
+                      else
+                        {
+                          showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return TreeViewPage(
+                                    events: state.dependencyGraphEvents,
+                                    openDocumentEdit: openDocumentEdit);
+                              })
+                        }
                     },
                     icon: const Icon(Icons.auto_graph),
                     tooltip: 'Граф',
@@ -547,7 +569,7 @@ class EventTableData extends DataTableSource {
         //Граф
         DataCell(
             const Tooltip(
-              message:"Данные для графа" ,
+              message: "Данные для графа",
               child: Center(
                   child: Icon(
                 Icons.dashboard_outlined,

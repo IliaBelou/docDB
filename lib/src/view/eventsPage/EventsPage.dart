@@ -5,6 +5,7 @@ import '/src/resources/repository.dart';
 import 'package:cross_file/cross_file.dart';
 import '/src/bloc/events/bloc/event_table_bloc.dart';
 import '/src/view/eventsPage/event_table.dart';
+import '../../widgets/desktop_drag_document_widget.dart';
 
 
 //Разделение на Page и View является хорошей практикой при построении приложений, основанных на паттерне Bloc во Flutter.
@@ -62,8 +63,8 @@ class EventView extends StatelessWidget {
                 const SizedBox(height: 10,),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: const [
-                    
+                  children:  [
+                    SizedBox(height:100,width:100,child: ExampleDragTarget(onDragDoneDialog: showAddDocumentDialog )),
                   ],
                 ),
           ],

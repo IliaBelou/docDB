@@ -45,7 +45,7 @@ class _ExampleDragTargetState extends State<ExampleDragTarget> {
             child: Column(mainAxisAlignment:MainAxisAlignment.center ,children: const [
               Text('Добавить документ',textAlign: TextAlign.center,style: TextStyle(color: Colors.black45),),
               SizedBox(height: 10,),
-              Icon(Icons.add_box_rounded)
+              Icon(Icons.add_box_rounded,color:Colors.black45,)
             ],),
             ),
         ),
