@@ -256,7 +256,8 @@ WHERE event_id = $eventId
                 doc_version,
                 next_event_list,
                 prev_event_list,
-                company_id
+                company_id,
+                notation
             )
         Values (
                 '${event.createDate}',
@@ -279,7 +280,8 @@ WHERE event_id = $eventId
                     SELECT company_id
                     FROM company
                     where company_name = '${event.companyName}'
-                )
+                ),
+                '${event.notation}'
             )''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());

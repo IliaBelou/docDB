@@ -11,7 +11,7 @@ import '/src/bloc/events/bloc/event_table_bloc.dart';
 import '/src/view/eventsPage/event_edit_form.dart';
 import 'package:filter_list/filter_list.dart';
 import '/src/view/documentsPage/document_version_list.dart';
-import '/src/widgets/graphView.dart';
+import '/src/view/eventsPage/eventDependecyGraph.dart';
 
 class EventTable extends StatelessWidget {
   EventTable({super.key, required this.openDocumentEdit});
@@ -72,169 +72,101 @@ class EventTableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<EventTableBloc, EventTableState>(
-      listenWhen: (previous, current) {
-        debugPrint(listEquals(
-                previous.dependencyGraphEvents, current.dependencyGraphEvents)
-            .toString());
-        return listEquals(previous.dependencyGraphEvents,
-                current.dependencyGraphEvents) ==
-            false;
-      },
-      listener: (context, state) {
-        if (state.dependencyGraphEvents.length < 2) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('У события нет зависимостей')),
-          );
-        } else {
-          showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return TreeViewPage(
-                    events: state.dependencyGraphEvents,
-                    openDocumentEdit: openDocumentEdit);
-              });
-        }
-      },
-      child: Scaffold(
-        // appBar: AppBar(title: Text('My Data Table')),
-        body: BlocBuilder<EventTableBloc, EventTableState>(
-          buildWhen: (previous, current) =>
-              previous != current &&
-              previous.eventToFindStr == current.eventToFindStr,
-          builder: (context, state) {
-            TextEditingController eventToFindController =
-                TextEditingController(text: state.eventToFindStr);
-            if (state.status == EventTableStatus.success) {
-              columnIndexvalue = state.columnIndex;
-              sortAscending = state.ascending;
-              return PaginatedDataTable(
-                key: eventPaginatedDatatablKey,
-                header: TextField(
-                  controller: eventToFindController,
-                  onChanged: (findStr) => {
+    return Scaffold(
+      // appBar: AppBar(title: Text('My Data Table')),
+      body: BlocBuilder<EventTableBloc, EventTableState>(
+        buildWhen: (previous, current) =>
+            previous != current &&
+            previous.eventToFindStr == current.eventToFindStr,
+        builder: (context, state) {
+          TextEditingController eventToFindController =
+              TextEditingController(text: state.eventToFindStr);
+          if (state.status == EventTableStatus.success) {
+            columnIndexvalue = state.columnIndex;
+            sortAscending = state.ascending;
+            return PaginatedDataTable(
+              key: eventPaginatedDatatablKey,
+              header: TextField(
+                controller: eventToFindController,
+                onChanged: (findStr) => {
+                  context
+                      .read<EventTableBloc>()
+                      .add(EventTableChangeEventToFindStr(findStr))
+                },
+                decoration: const InputDecoration(labelText: 'Найти событие'),
+              ),
+              actions: <IconButton>[
+                IconButton(
+                  onPressed: () => {
+                    context.read<EventTableBloc>().add(const EventTableFilter())
+                  },
+                  icon: const Icon(Icons.find_in_page),
+                  tooltip: 'Поиск событий',
+                ),
+                IconButton(
+                  onPressed: () async {
+                    await openTagsDialog(
+                        state.tags, state.tagsSelected, context);
                     context
                         .read<EventTableBloc>()
-                        .add(EventTableChangeEventToFindStr(findStr))
+                        .add(const EventTableGetAllEventsRequested());
                   },
-                  decoration: const InputDecoration(labelText: 'Найти событие'),
+                  icon: const Icon(Icons.tag),
+                  tooltip: 'Поиск по тэгам',
                 ),
-                actions: <IconButton>[
-                  IconButton(
-                    onPressed: () => {
-                      context
-                          .read<EventTableBloc>()
-                          .add(const EventTableFilter())
-                    },
-                    icon: const Icon(Icons.find_in_page),
-                    tooltip: 'Поиск событий',
-                  ),
-                  IconButton(
-                    onPressed: () async {
-                      await openTagsDialog(
-                          state.tags, state.tagsSelected, context);
-                      context
-                          .read<EventTableBloc>()
-                          .add(const EventTableGetAllEventsRequested());
-                    },
-                    icon: const Icon(Icons.tag),
-                    tooltip: 'Поиск по тэгам',
-                  ),
-                  IconButton(
-                    onPressed: () => {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return EventAddDialog();
-                        },
-                      )
-                    },
-                    icon: const Icon(Icons.add_comment),
-                    tooltip: 'Добавить событие',
-                  ),
-                  IconButton(
-                    onPressed: () => {
-                      if (state.dependencyGraphEvents.length < 2)
-                        {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('У события нет зависимостей')),
-                          )
-                        }
-                      else
-                        {
-                          showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return TreeViewPage(
-                                    events: state.dependencyGraphEvents,
-                                    openDocumentEdit: openDocumentEdit);
-                              })
-                        }
-                    },
-                    icon: const Icon(Icons.auto_graph),
-                    tooltip: 'Граф',
-                  ),
-                  IconButton(
-                    onPressed: () => {
-                      context
-                          .read<EventTableBloc>()
-                          .add(const EventTableGetAllEventsRequested())
-                    },
-                    icon: const Icon(Icons.refresh),
-                    tooltip: 'Обновить',
-                  ),
-                ],
-                //initialFirstRowIndex:
-                //    state.parentIndex == -1 ? 1 : state.parentIndex,
-                sortColumnIndex: columnIndexvalue,
-                sortAscending: sortAscending,
-                source: EventTableData(
-                    events: state.filteredEvents,
-                    context: context,
-                    state: state,
-                    openDocumentEdit: openDocumentEdit,
-                    tableKey: eventPaginatedDatatablKey),
-                columns: [
-                  DataColumn(
-                    onSort: (columnIndex, ascending) {
-                      sortAscending = !sortAscending;
-                      columnIndexvalue = columnIndex;
-                      context
-                          .read<EventTableBloc>()
-                          .add(EventTableSort(columnIndex, ascending));
-                    },
-                    label: const Expanded(
-                      child: Text(
-                        'Номер',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    numeric: true,
-                  ),
-                  DataColumn(
-                      onSort: (columnIndex, ascending) {
-                        sortAscending = !sortAscending;
-                        columnIndexvalue = columnIndex;
-                        context
-                            .read<EventTableBloc>()
-                            .add(EventTableSort(columnIndex, ascending));
+                IconButton(
+                  onPressed: () => {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return const EventAddDialog(
+                          parentEventName: "",
+                        );
                       },
-                      label: const Expanded(
-                          child: Text(
-                        'Дата',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ))),
-                  DataColumn(
-                    label: const Expanded(
-                      child: Text(
-                        'Тип события',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ),
+                    )
+                  },
+                  icon: const Icon(Icons.add_comment),
+                  tooltip: 'Добавить событие',
+                ),
+                IconButton(
+                  onPressed: () => {
+                    context
+                        .read<EventTableBloc>()
+                        .add(const EventTableGetAllEventsRequested())
+                  },
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'Обновить',
+                ),
+              ],
+              //initialFirstRowIndex:
+              //    state.parentIndex == -1 ? 1 : state.parentIndex,
+              sortColumnIndex: columnIndexvalue,
+              sortAscending: sortAscending,
+              source: EventTableData(
+                  events: state.filteredEvents,
+                  context: context,
+                  state: state,
+                  openDocumentEdit: openDocumentEdit,
+                  tableKey: eventPaginatedDatatablKey),
+              columns: [
+                DataColumn(
+                  onSort: (columnIndex, ascending) {
+                    sortAscending = !sortAscending;
+                    columnIndexvalue = columnIndex;
+                    context
+                        .read<EventTableBloc>()
+                        .add(EventTableSort(columnIndex, ascending));
+                  },
+                  label: const Expanded(
+                    child: Text(
+                      'Номер',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
                     ),
+                  ),
+                  numeric: true,
+                ),
+                DataColumn(
                     onSort: (columnIndex, ascending) {
                       sortAscending = !sortAscending;
                       columnIndexvalue = columnIndex;
@@ -242,104 +174,132 @@ class EventTableView extends StatelessWidget {
                           .read<EventTableBloc>()
                           .add(EventTableSort(columnIndex, ascending));
                     },
-                  ),
-                  DataColumn(
                     label: const Expanded(
-                      child: Text(
-                        'Организация',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ),
+                        child: Text(
+                      'Дата',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ))),
+                DataColumn(
+                  label: const Expanded(
+                    child: Text(
+                      'Тип события',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
                     ),
-                    onSort: (columnIndex, ascending) {
-                      sortAscending = !sortAscending;
-                      columnIndexvalue = columnIndex;
-                      context
-                          .read<EventTableBloc>()
-                          .add(EventTableSort(columnIndex, ascending));
-                    },
                   ),
-                  const DataColumn(
+                  onSort: (columnIndex, ascending) {
+                    sortAscending = !sortAscending;
+                    columnIndexvalue = columnIndex;
+                    context
+                        .read<EventTableBloc>()
+                        .add(EventTableSort(columnIndex, ascending));
+                  },
+                ),
+                DataColumn(
+                  label: const Expanded(
+                    child: Text(
+                      'Организация',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  onSort: (columnIndex, ascending) {
+                    sortAscending = !sortAscending;
+                    columnIndexvalue = columnIndex;
+                    context
+                        .read<EventTableBloc>()
+                        .add(EventTableSort(columnIndex, ascending));
+                  },
+                ),
+                const DataColumn(
+                  label: Expanded(
+                    child: Text(
+                      'Документ',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                const DataColumn(
+                  label: Expanded(
+                    child: Text(
+                      'Версия',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                const DataColumn(
+                  label: Center(
+                    child: Text(
+                      'Событие до',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                const DataColumn(
+                  label: Expanded(
+                    child: Text(
+                      'Имя',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                const DataColumn(
                     label: Expanded(
-                      child: Text(
-                        'Документ',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                  child: Text(
+                    'Добавить',
+                    style: TextStyle(color: Colors.black45),
+                    textAlign: TextAlign.center,
                   ),
-                  const DataColumn(
+                )),
+                const DataColumn(
                     label: Expanded(
-                      child: Text(
-                        'Версия',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                  child: Text(
+                    'Событие после',
+                    style: TextStyle(color: Colors.black45),
+                    textAlign: TextAlign.center,
                   ),
-                  const DataColumn(
-                    label: Center(
-                      child: Text(
-                        'Событие до',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  const DataColumn(
+                )),
+                const DataColumn(
                     label: Expanded(
-                      child: Text(
-                        'Содержание',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                  child: Text(
+                    'Сотрудник',
+                    style: TextStyle(color: Colors.black45),
+                    textAlign: TextAlign.center,
                   ),
-                  const DataColumn(
-                      label: Expanded(
-                    child: Text(
-                      'Событие после',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  )),
-                  const DataColumn(
-                      label: Expanded(
-                    child: Text(
-                      'Сотрудник',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  )),
-                  const DataColumn(
-                      label: Expanded(
-                    child: Text(
-                      'Прочитано',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  )),
-                  const DataColumn(
-                      label: Expanded(
-                    child: Text(
-                      'Граф',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  ))
-                ],
-                columnSpacing: 30,
-                horizontalMargin: 5,
-                rowsPerPage: 8,
-                showCheckboxColumn: false,
-              );
-            } else if (state.status == EventTableStatus.failure) {
-              return const Text('error');
-            } else {
-              return const Center(child: CircularProgressIndicator());
-            }
-          },
-        ),
+                )),
+                const DataColumn(
+                    label: Expanded(
+                  child: Text(
+                    'Прочитано',
+                    style: TextStyle(color: Colors.black45),
+                    textAlign: TextAlign.center,
+                  ),
+                )),
+                const DataColumn(
+                    label: Expanded(
+                  child: Text(
+                    'Граф',
+                    style: TextStyle(color: Colors.black45),
+                    textAlign: TextAlign.center,
+                  ),
+                ))
+              ],
+              columnSpacing: 30,
+              horizontalMargin: 5,
+              rowsPerPage: 8,
+              showCheckboxColumn: false,
+            );
+          } else if (state.status == EventTableStatus.failure) {
+            return const Text('error');
+          } else {
+            return const Center(child: CircularProgressIndicator());
+          }
+        },
       ),
     );
   }
@@ -421,7 +381,7 @@ class EventTableData extends DataTableSource {
         DataCell(Center(child: Text(events[index].createDate ?? ''))),
         // Тип события
         DataCell(SizedBox(
-            width: 250,
+            width: 170,
             child: Row(
               children: [
                 const SizedBox(
@@ -432,7 +392,7 @@ class EventTableData extends DataTableSource {
                   width: 10,
                 ),
                 SizedBox(
-                  width: 180,
+                  width: 100,
                   child: Tooltip(
                     message: events[index].eventType ?? '',
                     child: Text(
@@ -518,16 +478,18 @@ class EventTableData extends DataTableSource {
             ),
           ),
         ),
-//Содержание
+        //Имя
         DataCell(SizedBox(
-            width: 180,
+            width: 150,
             child: Row(
               children: [
                 SizedBox(
-                  width: 180,
+                  width: 150,
                   child: Center(
                     child: Tooltip(
-                      message: events[index].info ?? '',
+                      message: '''
+Имя: ${events[index].info ?? ''}
+Примечание: ${events[index].notation} ''',
                       child: Text(
                         events[index].info ?? '',
                         overflow: TextOverflow.ellipsis,
@@ -537,6 +499,26 @@ class EventTableData extends DataTableSource {
                 ),
               ],
             ))),
+
+        //Добавить
+        DataCell(
+            const Tooltip(
+              message: "Добавить наследованное событие",
+              child: Center(
+                  child: Icon(
+                Icons.add_comment,
+                color: Colors.black45,
+              )),
+            ), onTap: () {
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return EventAddDialog(
+                parentEventName: events[index].info ?? "",
+              );
+            },
+          );
+        }),
         // Событие после
         DataCell(
           DropdownButtonHideUnderline(
@@ -576,9 +558,13 @@ class EventTableData extends DataTableSource {
                 color: Colors.black45,
               )),
             ), onTap: () {
-          context
-              .read<EventTableBloc>()
-              .add(EventTableDependencyGraph(state.events[index].info ?? ""));
+          showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return TreeViewPage(
+                    selectedEventName: events[index].info ?? "",
+                    openDocumentEdit: openDocumentEdit);
+              });
         })
       ],
     );

@@ -92,13 +92,23 @@ class EventEditFormCreatorEmployeeChanged extends EventEditFormEvent {
 
 
 class EventEditFormInit extends EventEditFormEvent {
-  const EventEditFormInit(this.createDate,this.creatorEmployee);
+  const EventEditFormInit(this.createDate,this.creatorEmployee,this.prevEvent);
 
   final String createDate;
   final String creatorEmployee;
+  final String prevEvent;
 }
 
 class EventEditFormValidate extends EventEditFormEvent {
   const EventEditFormValidate();
 
+}
+
+class EventEditFormNotationChanged extends EventEditFormEvent {
+  const EventEditFormNotationChanged(this.notation);
+
+  final String notation;
+
+  @override
+  List<Object> get props => [notation];
 }

@@ -13,6 +13,7 @@ class Event extends Equatable {
   final String? creatorEmployeeName;
   final String viewedByEmployee;
   final bool isViewed;
+  final String? notation;
 
   const Event(
       {required this.eventId,
@@ -26,7 +27,8 @@ class Event extends Equatable {
       required this.companyName,
       required this.creatorEmployeeName,
       this.viewedByEmployee = "",
-      this.isViewed = false});
+      this.isViewed = false,
+      this.notation = ""});
 
   factory Event.fromMap(Map<String, dynamic> map) {
     return Event(
@@ -40,7 +42,8 @@ class Event extends Equatable {
         prevEvent: map['prev_event'],
         companyName: map['company_name'],
         creatorEmployeeName: map['creator_employee_id'],
-        viewedByEmployee: map['viewedBy'] ?? "",);
+        viewedByEmployee: map['viewedBy'] ?? "",
+        notation: map['notation'] ?? "");
   }
 
   Event copyWith({
@@ -56,6 +59,7 @@ class Event extends Equatable {
     String? creatorEmployeeName,
     String? viewedByEmployee,
     bool? isViewed,
+    String? notation,
   }) =>
       Event(
         eventId: eventId ?? this.eventId,
@@ -71,6 +75,7 @@ class Event extends Equatable {
         creatorEmployeeName: creatorEmployeeName ?? this.creatorEmployeeName,
         viewedByEmployee: viewedByEmployee ?? this.viewedByEmployee,
         isViewed: isViewed ?? this.isViewed,
+        notation: notation ?? this.notation,
       );
 
   @override
@@ -86,7 +91,8 @@ class Event extends Equatable {
         companyName,
         creatorEmployeeName,
         viewedByEmployee,
-        isViewed
+        isViewed,
+        notation
       ];
 }
 

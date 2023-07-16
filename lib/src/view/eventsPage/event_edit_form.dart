@@ -7,16 +7,18 @@ import '/src/global.dart';
 import '/src/bloc/events/bloc/event_edit_form_bloc.dart';
 
 class EventAddDialog extends StatefulWidget {
-  const EventAddDialog({super.key});
-
+  const EventAddDialog({super.key, required this.parentEventName});
+  final String parentEventName;
   @override
   _EventAddDialogState createState() => _EventAddDialogState();
 }
 
 class _EventAddDialogState extends State<EventAddDialog> {
   late TextEditingController _eventCreateTimeController;
-
+  late TextEditingController _eventParentController;
   late TextEditingController _infoController;
+  late TextEditingController _notationController;
+  bool initEventParentController = false;
 
   String lastEdit = '';
 
@@ -26,6 +28,9 @@ class _EventAddDialogState extends State<EventAddDialog> {
     _eventCreateTimeController = TextEditingController(
         text: DateFormat(config.dateAndTimeFormat).format(DateTime.now()));
     _infoController = TextEditingController(text: '');
+    _eventParentController =
+        TextEditingController(text: widget.parentEventName);
+    _notationController = TextEditingController(text: '');
   }
 
   @override
@@ -42,12 +47,14 @@ class _EventAddDialogState extends State<EventAddDialog> {
         dataRepository: context.read<Repository>(),
       )
         ..add(EventEditFormInit(_eventCreateTimeController.text,
-            context.read<LoginBloc>().state.employee.name ?? ''))
+            context.read<LoginBloc>().state.employee.name ?? '',_eventParentController.text))
         ..add(const EventEditFormAddEventSubscription()),
       child: BlocBuilder<EventEditFormBloc, EventEditFormState>(
+        buildWhen: (previous, current) => (current.status != previous.status),
         builder: (context, state) {
           if (state.status == EventEditFormStatus.initial) {
-            return AddEventForm(_eventCreateTimeController, _infoController);
+            return AddEventForm(_eventCreateTimeController, _infoController,
+                _eventParentController,_notationController,initEventParentController);
           } else if (state.status == EventEditFormStatus.sending) {
             return const Center(child: CircularProgressIndicator());
           } else if (state.status == EventEditFormStatus.failure) {
@@ -63,11 +70,14 @@ class _EventAddDialogState extends State<EventAddDialog> {
 
 class AddEventForm extends StatelessWidget {
   AddEventForm(this._eventCreateTimeController, this._infoController,
+      this.eventParentController,this._notationController,initEventParentController,
       {super.key});
 
   final TextEditingController _eventCreateTimeController;
-
+  final TextEditingController eventParentController;
   final TextEditingController _infoController;
+  final TextEditingController _notationController;
+  bool initEventParentController = false;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -87,10 +97,11 @@ class AddEventForm extends StatelessWidget {
                     const BoxConstraints(maxHeight: 100, maxWidth: 300),
                 child: SingleChildScrollView(
                   child: TextField(
+                    maxLength: 50,
                     maxLines: 1,
                     controller: _infoController,
                     decoration: const InputDecoration(
-                      labelText: 'Содержание',
+                      labelText: 'Имя',
                       icon: Icon(Icons.file_open),
                     ),
                     onChanged: (info) => context
@@ -306,7 +317,15 @@ class AddEventForm extends StatelessWidget {
                       TextEditingController textEditingController,
                       FocusNode focusNode,
                       VoidCallback onFieldSubmitted) {
+                    debugPrint("text: ${eventParentController.text}");
+                    if (initEventParentController == false) {
+                      debugPrint("initEventParentController${hashCode}${runtimeType}: ${initEventParentController.toString()}");
+                      textEditingController.text = eventParentController.text;
+                      initEventParentController = true;
+                      debugPrint("initEventParentControllerAfter${hashCode}${runtimeType}: ${initEventParentController.toString()}");
+                    }
                     return TextFormField(
+                      //initialValue: eventParentController.text,
                       controller: textEditingController,
                       focusNode: focusNode,
                       onFieldSubmitted: (_) => onFieldSubmitted(),
@@ -351,6 +370,24 @@ class AddEventForm extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              //Примечание
+              Container(
+                constraints:
+                    const BoxConstraints(maxHeight: 100, maxWidth: 300),
+                child: SingleChildScrollView(
+                  child: TextField(
+                    maxLines: 1,
+                    controller: _notationController,
+                    decoration: const InputDecoration(
+                      labelText: 'Примечание',
+                      icon: Icon(Icons.file_open),
+                    ),
+                    onChanged: (notation) => context
+                        .read<EventEditFormBloc>()
+                        .add(EventEditFormNotationChanged(notation)),
+                  ),
+                ),
               ),
             ],
           ),

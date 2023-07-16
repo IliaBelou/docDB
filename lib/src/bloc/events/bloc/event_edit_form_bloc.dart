@@ -36,6 +36,7 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
     on<EventEditFormPrevEventIdChanged>(_onEventEditFormPrevEventIdChanged);
     on<EventEditFormAddEventSubscription>(_onEventEditFormAddEventSubscription);
     on<EventEditFormValidate>(_onEventEditFormValidate);
+    on<EventEditFormNotationChanged>(_onEventEditFormNotationChanged);
     onCreate();
   }
 
@@ -125,6 +126,8 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
       }
       _dataRepository.addEventToBus(const RepositoryEvent(
           eventType: RepositoryEventType.updateEventsEvent));
+            _dataRepository.addEventToBus(const RepositoryEvent(
+          eventType: RepositoryEventType.updateEventDependencyGraph));
     }
   }
 
@@ -234,7 +237,8 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
           companyName: companyNameOptionsNewValue.first,
           creatorEmployeeName: event.creatorEmployee,
           createDate:
-              DateFormat(config.dateAndTimeFormat).format(DateTime.now())),
+              DateFormat(config.dateAndTimeFormat).format(DateTime.now()),
+          prevEvent: event.prevEvent),
     ));
     emit(state.copyWith(
         eventTypeOptions: () => eventTypeOptionsNewValue,
@@ -268,5 +272,12 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
         emit(state.copyWith(canCreateEvent: () => true));
       }
     }
+  }
+
+  FutureOr<void> _onEventEditFormNotationChanged(
+      EventEditFormNotationChanged event, Emitter<EventEditFormState> emit) {
+    emit(state.copyWith(
+      event: () => state.event.copyWith(notation: event.notation),
+    ));
   }
 }

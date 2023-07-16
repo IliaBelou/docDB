@@ -16,6 +16,7 @@ enum RepositoryEventType {
   updateEventsEvent,
   addEventFromDocCreated,
   addEventFromDocVersionCreated,
+  updateEventDependencyGraph,
 }
 
 class RepositoryEvent {
