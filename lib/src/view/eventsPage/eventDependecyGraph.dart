@@ -24,6 +24,10 @@ class TreeViewPage extends StatefulWidget {
 }
 
 class _TreeViewPageState extends State<TreeViewPage> {
+  
+  Graph graph = Graph()..isTree = true;
+  BuchheimWalkerConfiguration builder = BuchheimWalkerConfiguration();
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -36,6 +40,7 @@ class _TreeViewPageState extends State<TreeViewPage> {
         builder: (context, state) {
           if (state.status == EventDependencyGraphStatus.success) {
             //Вершина графа
+            graph = Graph()..isTree = true;
             List<Node> nodes = [];
             if (state.dependencyGraphPairs.isNotEmpty &&
                 state.dependencyGraphEvents.isNotEmpty) {
@@ -226,8 +231,6 @@ class _TreeViewPageState extends State<TreeViewPage> {
     );
   }
 
-  final Graph graph = Graph()..isTree = true;
-  BuchheimWalkerConfiguration builder = BuchheimWalkerConfiguration();
 }
 
 Widget createNode(String nodeText) {

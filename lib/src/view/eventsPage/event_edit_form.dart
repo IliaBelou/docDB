@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '/src/resources/repository.dart';
 import '/src/global.dart';
 import '/src/bloc/events/bloc/event_edit_form_bloc.dart';
+import '/src/widgets/date_picker_text_field.dart';
 
 class EventAddDialog extends StatefulWidget {
   const EventAddDialog({super.key, required this.parentEventName});
@@ -83,6 +84,12 @@ class AddEventForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+          //callback functions
+    void onDatePicked(DateTime dateAndTime) {
+      context.read<EventEditFormBloc>().add(
+          EventEditFormEventCreateDateChanged(
+              DateFormat(config.dateAndTimeFormat).format(dateAndTime)));
+    }
     return BlocBuilder<EventEditFormBloc, EventEditFormState>(
       builder: (context, state) {
         return AlertDialog(
@@ -110,15 +117,7 @@ class AddEventForm extends StatelessWidget {
                   ),
                 ),
               ),
-              // Дата регистрации события
-              TextField(
-                controller: _eventCreateTimeController,
-                decoration: const InputDecoration(
-                  labelText: 'Дата регистрации',
-                  icon: Icon(Icons.calendar_today),
-                ),
-                readOnly: true,
-              ),
+              DatePickerTextField(onDatePicked: onDatePicked, descriptionText: "Дата регистрации",),
               //Тип события
               Row(
                 children: [

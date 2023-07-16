@@ -57,7 +57,7 @@ class DocumentEditFormBloc
 
   final Repository _dataRepository;
 
-   @override
+  @override
   void onEvent(DocumentEditFormEvent event) {
     super.onEvent(event);
     debugPrint("DocumentEditFormBloc[$hashCode] event ${event.runtimeType}");
@@ -67,7 +67,7 @@ class DocumentEditFormBloc
     debugPrint("DocumentEditFormBloc[$hashCode] created");
   }
 
-   @override
+  @override
   Future<void> close() {
     debugPrint("DocumentEditFormBloc[$hashCode] closed");
     return super.close();
@@ -98,7 +98,8 @@ class DocumentEditFormBloc
       final regex = RegExp(r'^\[\s*(.+?)\]\s');
       final match = regex.firstMatch(state.document.name ?? "");
       if (match != null && match.groupCount > 0) {
-        if (!await _dataRepository.checkDocumentFilterExist(match.group(1) ?? "")) {
+        if (!await _dataRepository
+            .checkDocumentFilterExist(match.group(1) ?? "")) {
           _dataRepository.addDocumentFilter(match.group(1) ?? "");
         }
       }
@@ -147,7 +148,8 @@ class DocumentEditFormBloc
             eventId: 0,
             createDate: state.document.createDate,
             eventType: "Добавлена версия документа",
-            info: "[Добавлена версия документа] ${state.docVersion.name} ${state.docVersion.version}",
+            info:
+                "[Добавлена версия документа] ${state.docVersion.name} ${state.docVersion.version}",
             attachedDocumentName: state.document.name,
             attachedDocumentVersion: state.docVersion.version,
             nextEvent: '',
@@ -156,8 +158,8 @@ class DocumentEditFormBloc
             creatorEmployeeName: state.document.documentOwner));
     _dataRepository.addEventToBus(
         const RepositoryEvent(eventType: RepositoryEventType.updateDocsEvent));
-    _dataRepository.addEventToBus(
-        const RepositoryEvent(eventType: RepositoryEventType.updateEventsEvent));
+    _dataRepository.addEventToBus(const RepositoryEvent(
+        eventType: RepositoryEventType.updateEventsEvent));
   }
 
   FutureOr<void> _onDocumentEditFormGetDoc(
@@ -201,6 +203,21 @@ class DocumentEditFormBloc
 
   FutureOr<void> _onDocumentEditFormInit(
       DocumentEditFormInit event, Emitter<DocumentEditFormState> emit) async {
+    emit(state.copyWith(
+      status: () => DocumentEditFormStatus.sending,
+    ));
+    //Последняя версия документа (если существует)
+    String docversionInitValue = "0.0.0";
+    if (await _dataRepository.checkDocumentAnyVersionExist(event.docName)) {
+      DocumentVersion latestVersionWithoutFormatCheck =
+          await _dataRepository.getDocumentLatestVersion(event.docName);
+      final regex = RegExp(r'^\d+\.\d+\.\d+$');
+      if (regex.hasMatch(latestVersionWithoutFormatCheck.version ?? "")) {
+        docversionInitValue =
+            incrementVersion(latestVersionWithoutFormatCheck.version ?? "");
+      }
+    }
+    //Список компаний
     List<Company> companies = await _dataRepository.getCompanies();
     List<String> companyNameOptionsNewValue = [];
     for (var company in companies) {
@@ -219,9 +236,20 @@ class DocumentEditFormBloc
           name: event.docName,
           createDate: event.docVersionCreateDate,
           creatorEmployee: event.docOwner,
-          path: event.docVersionPath),
+          path: event.docVersionPath,
+          version: docversionInitValue),
       companyNameOptions: () => companyNameOptionsNewValue,
     ));
+
+    if (await _dataRepository.checkDocumentExist(event.docName)) {
+      emit(state.copyWith(
+        status: () => DocumentEditFormStatus.documentVersionAdd,
+      ));
+    } else {
+      emit(state.copyWith(
+        status: () => DocumentEditFormStatus.documentAdd,
+      ));
+    }
   }
 
   FutureOr<void> _onDocumentEditFormDocParentNameChanged(
@@ -314,4 +342,29 @@ class DocumentEditFormBloc
       document: () => state.document.copyWith(companyName: event.company),
     ));
   }
+}
+
+String incrementVersion(String version) {
+  List<String> parts = version.split('.');
+
+  int x = int.parse(parts[0]);
+  int y = int.parse(parts[1]);
+  int z = int.parse(parts[2]);
+
+  z++;
+
+  if (z > 9) {
+    z = 0;
+    y++;
+  }
+
+  if (y > 9) {
+    y = 0;
+    x++;
+    if (x > 9) {
+      x = 9;
+    }
+  }
+
+  return '$x.$y.$z';
 }

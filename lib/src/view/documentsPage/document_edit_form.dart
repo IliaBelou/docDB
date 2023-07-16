@@ -65,8 +65,7 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
             docVersionCreatorEmployee:
                 (context.read<LoginBloc>().state.employee.name ?? ''),
             docVersionDocName: widget._files[0].name,
-            docVersionPath: widget._files[0].path))
-        ..add(DocumentEditFormIsDocExist(widget._files[0].name)),
+            docVersionPath: widget._files[0].path)),
       child: BlocBuilder<DocumentEditFormBloc, DocumentEditFormState>(
         builder: (context, state) {
           if (state.status == DocumentEditFormStatus.documentAdd) {
@@ -80,8 +79,8 @@ class _DocumentAddDialogState extends State<DocumentAddDialog> {
                 .read<DocumentEditFormBloc>()
                 .add(DocumentEditFormDocVersionCreateDateChanged(lastEdit));
             return AddDocumentVersionForm(
-                path: widget._files[0].path, lastModified: lastEdit);
-          } else if (state.status == DocumentEditFormStatus.sending) {
+                path: widget._files[0].path, lastModified: lastEdit,latestVersion: state.docVersion.version ?? "",);
+          } else if (state.status == DocumentEditFormStatus.sending ) {
             return const Center(child: CircularProgressIndicator());
           } else if (state.status == DocumentEditFormStatus.failure) {
             return const Text('error');
@@ -147,7 +146,7 @@ class AddDocumentForm extends StatelessWidget {
                     .read<DocumentEditFormBloc>()
                     .add(DocumentEditFormDocCreateDateChanged(docCreateDate)),
               ),
-              DatePickerTextField(onDatePicked: onDatePicked),
+              DatePickerTextField(onDatePicked: onDatePicked,descriptionText: "Завершить документ"),
               Autocomplete<String>(
                 onSelected: (docParentName) => context
                     .read<DocumentEditFormBloc>()
@@ -266,14 +265,16 @@ class AddDocumentVersionForm extends StatelessWidget {
     super.key,
     required String path,
     required String lastModified,
+    required String latestVersion,
   })  : _path = path,
-        _lastModifiedController = TextEditingController(text: lastModified);
+        _lastModifiedController = TextEditingController(text: lastModified),
+        _versionController = TextEditingController(text: latestVersion) ;
 
   final String _path;
   TextEditingController? _infoController;
   final TextEditingController _lastModifiedController;
   TextEditingController? _inheritsFromController;
-  TextEditingController? _versionController;
+  final TextEditingController? _versionController;
   final _formKey = GlobalKey<FormState>();
 
   @override

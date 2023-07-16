@@ -112,3 +112,5 @@ class EventEditFormNotationChanged extends EventEditFormEvent {
   @override
   List<Object> get props => [notation];
 }
+
+

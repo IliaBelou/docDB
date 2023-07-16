@@ -96,6 +96,9 @@ class Repository {
       localSettingStorage.loadSortParametersDocumentTable();
 
   //DocumentVersion
+    Future<bool> checkDocumentAnyVersionExist(String documentName) =>
+      documentProvider.checkDocumentExist(documentName);
+
   Future<void> deleteDocumentVersions(String documentName) =>
       documentProvider.deleteDocumentVersions(documentName);
 
@@ -126,6 +129,9 @@ class Repository {
 
   Future<void> updateDocument(Document newDocumentValue) =>
       documentProvider.updateDocument(newDocumentValue);
+
+  Future<DocumentVersion> getDocumentLatestVersion(String documentName) =>
+      documentProvider.getDocumentLatestVersion(documentName);
 
   //Employee
   final employeeProvider = EmployeeProvider();

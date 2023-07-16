@@ -303,17 +303,11 @@ WHERE event_id = $eventId
             UNION
             SELECT em.*
             FROM event_model em
-                JOIN EventHierarchy eh ON (
-                    em.info LIKE (';' || eh.prev_event || '%')
-                    OR eh.prev_event LIKE ('%' || em.info || '%')
-                )
+                JOIN EventHierarchy eh ON (eh.prev_event LIKE em.info)
             UNION
             SELECT em.*
             FROM event_model em
-                JOIN EventHierarchy eh ON (
-                    em.info LIKE (';' || eh.next_event || '%')
-                    OR eh.next_event LIKE ('%' || em.info || '%')
-                )
+                JOIN EventHierarchy eh ON (eh.next_event LIKE ('%' || em.info || ';%') OR eh.next_event LIKE ('%;' || em.info ))
         )
         SELECT *
         FROM EventHierarchy''';

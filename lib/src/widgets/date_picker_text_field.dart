@@ -3,9 +3,10 @@ import 'package:intl/intl.dart';
 import '/src/global.dart';
 
 class DatePickerTextField extends StatefulWidget {
-  const DatePickerTextField({Key? key,required this.onDatePicked}) : super(key: key);
+  const DatePickerTextField({Key? key,required this.onDatePicked,required this.descriptionText}) : super(key: key);
 
   final Function(DateTime) onDatePicked;
+  final String descriptionText;
 
   @override
   _DatePickerTextFieldState createState() => _DatePickerTextFieldState();
@@ -32,9 +33,9 @@ class _DatePickerTextFieldState extends State<DatePickerTextField> {
     return TextField(
       controller: _textEditingController,
       readOnly: true,
-      decoration: const InputDecoration(
-        icon: Icon(Icons.calendar_today),
-        labelText: 'завершить документ',
+      decoration: InputDecoration(
+        icon: const Icon(Icons.calendar_today),
+        labelText: widget.descriptionText,
       ),
       onTap: () async {
         final DateTime? picked = await showDatePicker(

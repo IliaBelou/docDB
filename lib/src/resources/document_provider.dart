@@ -214,14 +214,34 @@ where document.name = '${newDocumentValue.name}' ''';
     }
   }
 
-  // Получить последнюю версию документа
-  Future<DocumentVersion> getDocumentLatestVersion(String documentName) async {
+  // Проверить существование документа в базе
+  Future<bool> checkDocumentVersionExist(String documentName) async {
     try {
       var databaseFactory = databaseFactoryFfi;
       var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery =
-          'SELECT d.docvers_id ,d.create_date ,d2.name ,d.version ,d.approved_flag ,d.approved_emloyee_id ,d."path" ,d.parent_docvers_id ,d.info from docvers d Left join document d2 On d.document_id = d2.document_id WHERE  d2.name = \'$documentName\'';
+          'SELECT * FROM docvers_model dm  WHERE document_name = \'$documentName\') As value  ';
+      final List<Map<String, dynamic>> maps =
+          await db.rawQuery(rawQuery).whenComplete(() => db.close());
+      return (maps[0]['value'] == 1);
+    } catch (e) {
+      //ToDo:Обработать исключения, вывести в лог
+      print('Ошибка при открытии или запросе в базу данных базы данных: $e');
+      throw Exception(e);
+    }
+  }
+
+  // Получить последнюю версию документа
+  Future<DocumentVersion> getDocumentLatestVersion(String documentName) async {
+        try {
+      var databaseFactory = databaseFactoryFfi;
+      var db = await databaseFactory.openDatabase(config.pathToDb);
+
+      var rawQuery =
+          '''
+Select * from docvers_model dm where document_name  = '$documentName' AND version = (SELECT MAX(version) FROM docvers_model where document_name  = '$documentName' )
+''';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return List.generate(maps.length, (i) {
@@ -232,6 +252,7 @@ where document.name = '${newDocumentValue.name}' ''';
       print('Ошибка при открытии или запросе в базу данных базы данных: $e');
       throw Exception(e);
     }
+
   }
 
   Future<List<String>> getDocumentTags() async {
