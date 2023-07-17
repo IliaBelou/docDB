@@ -64,15 +64,17 @@ class _ProjectDropDownMenuState extends State<ProjectDropDownMenu> {
           onChanged: (value) => setState(
                 () => {
                   this.value = value,
-                  if (value == items[1])
+                  if (value == items[0])
                     {
                       config.pathToDb = config.pathToDb1,
-                      config.projectName = config.projectName1
+                      config.projectName = config.projectName1,
+                      config.fileFolder = config.fileFolder1
                     }
                   else
                     {
                       config.pathToDb = config.pathToDb2,
-                      config.projectName = config.projectName2
+                      config.projectName = config.projectName2,
+                      config.fileFolder = config.fileFolder2
                     }
                 },
               )),

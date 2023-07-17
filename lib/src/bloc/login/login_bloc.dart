@@ -32,10 +32,12 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           if (employees.first.passwordHash == state.employee.passwordHash) {
             config.lastLoginName = employees.first.name ?? '';
             config.toFile();
+            await _dataRepository.changeFileRepositoryPath(config.fileFolder);
             emit(state.copyWith(status: () => LoginStatus.authenticated));
           } else {
             if (employees.first.passwordHash == (0).toString()) {
               await _dataRepository.setEmployeePasswordHash(state.employee.name!, state.employee.passwordHash!);
+              await _dataRepository.changeFileRepositoryPath(config.fileFolder);
               emit(state.copyWith(status: () => LoginStatus.authenticated));
             } else {
               emit(state.copyWith(status: () => LoginStatus.passwordError));
@@ -49,7 +51,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   FutureOr<void> _onLogOut(LoginOut event, Emitter<LoginState> emit) {
     emit(
       state.copyWith(
-        employee: () => state.employee.copyWith(name: '',passwordHash: '',role: 0),
+        employee: () => state.employee.copyWith(name: '${config.lastLoginName}',passwordHash: '',role: 0),
         status: () => LoginStatus.unauthenticated,
       )
       );

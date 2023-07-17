@@ -221,7 +221,7 @@ where document.name = '${newDocumentValue.name}' ''';
       var db = await databaseFactory.openDatabase(config.pathToDb);
 
       var rawQuery =
-          'SELECT * FROM docvers_model dm  WHERE document_name = \'$documentName\') As value  ';
+          'SELECT EXISTS(SELECT * FROM docvers_model dm  WHERE document_name = \'$documentName\') As value  ';
       final List<Map<String, dynamic>> maps =
           await db.rawQuery(rawQuery).whenComplete(() => db.close());
       return (maps[0]['value'] == 1);

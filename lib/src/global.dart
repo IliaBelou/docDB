@@ -12,6 +12,8 @@ class Config {
   String projectName2;
   String dateAndTimeFormat;
   String fileFolder;
+   String fileFolder1;
+    String fileFolder2;
   String? lastLoginName;
 
   Config({
@@ -24,6 +26,8 @@ class Config {
     this.dateAndTimeFormat = '',
     this.fileFolder = '',
     this.lastLoginName = '',
+    this.fileFolder1 = '',
+    this.fileFolder2 = '',
   });
 
   factory Config.fromJson(Map<String, dynamic> json) {
@@ -37,6 +41,8 @@ class Config {
       dateAndTimeFormat: json['dateAndTimeFormat'],
       fileFolder: json['fileFolder'],
       lastLoginName: json['lastLoginName'],
+      fileFolder1: json['fileFolder1'],
+      fileFolder2: json['fileFolder2'],
     );
   }
 
@@ -51,6 +57,8 @@ class Config {
      'dateAndTimeFormat': dateAndTimeFormat,
      'fileFolder': fileFolder,
      'lastLoginName': lastLoginName ?? '',
+     'fileFolder1' : fileFolder1,
+     'fileFolder2' : fileFolder2,
      };
   }
 

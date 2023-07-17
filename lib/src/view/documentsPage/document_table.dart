@@ -372,21 +372,25 @@ class DocumentTableData extends DataTableSource {
         // Дата регистрации
         DataCell(Text(documents[index].createDate ?? '')),
         // Дата выполнения
-        DataCell(Text(
-          documents[index].expectedCompletionDate ?? '',
-          style: TextStyle(
-              color: (DateTime.parse(documents[index].expectedCompletionDate ??
-                          (documents[index].createDate ?? ''))
-                      .isAfter(DateTime.now())
-                  ? Colors.blue
-                  : (documents[index].isCompleted == false
-                      ? Colors.red
-                      : Colors.green))),
+        DataCell(Row(
+          children: [
+            Text(
+              documents[index].expectedCompletionDate ?? '',
+            ),
+            const SizedBox(width: 5,),
+            Icon(Icons.circle,color:(DateTime.parse(documents[index].expectedCompletionDate ??
+                              (documents[index].createDate ?? ''))
+                          .isAfter(DateTime.now())
+                      ? Colors.blue
+                      : (documents[index].isCompleted == false
+                          ? Colors.red
+                          : Colors.green)),size: 15 ,),
+          ],
         )),
         // Дата последнего изменения
         DataCell(Container(
-          child: Text(documents[index].lastChangedDate ?? ''),
           alignment: Alignment.center,
+          child: Text('${documents[index].lastChangedDate}\t(${getDaysDifference(documents[index].lastChangedDate ?? "")} дн.)'),
         )),
         // Выполнено
         DataCell(TextButton(
@@ -466,4 +470,18 @@ class DocumentTableData extends DataTableSource {
       ],
     );
   }
+}
+
+String getDaysDifference(String lastChangedDate) {
+  DateTime currentDate = DateTime.now();
+  DateTime lastDate;
+  try {
+  lastDate = DateTime.parse(lastChangedDate);
+  } catch (e) {
+    lastDate = currentDate;
+  }
+  Duration difference = currentDate.difference(lastDate);
+  int daysDifference = difference.inDays;
+
+  return daysDifference.toString();
 }

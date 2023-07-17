@@ -2,8 +2,12 @@ import 'dart:io';
 import 'package:path/path.dart' as path;
 
 class FileRepository {
-  const FileRepository({required this.pathToRepository});
-  final String pathToRepository;
+  FileRepository({required this.pathToRepository});
+  String pathToRepository;
+
+  Future<void> changePathToRepository(String newPathToRepository) async  {
+    pathToRepository = newPathToRepository;
+  }
 
   Future<String> addFile(String? pathToFile, String? version) async {
     if ((pathToFile == null) | (version == null)) {

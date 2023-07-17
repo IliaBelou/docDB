@@ -207,7 +207,7 @@ class DocumentEditFormBloc
       status: () => DocumentEditFormStatus.sending,
     ));
     //Последняя версия документа (если существует)
-    String docversionInitValue = "0.0.0";
+    String docversionInitValue = "0.0.1";
     if (await _dataRepository.checkDocumentAnyVersionExist(event.docName)) {
       DocumentVersion latestVersionWithoutFormatCheck =
           await _dataRepository.getDocumentLatestVersion(event.docName);

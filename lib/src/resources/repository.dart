@@ -97,7 +97,7 @@ class Repository {
 
   //DocumentVersion
     Future<bool> checkDocumentAnyVersionExist(String documentName) =>
-      documentProvider.checkDocumentExist(documentName);
+      documentProvider.checkDocumentVersionExist(documentName);
 
   Future<void> deleteDocumentVersions(String documentName) =>
       documentProvider.deleteDocumentVersions(documentName);
@@ -145,6 +145,7 @@ class Repository {
   String getFileRepoPath() => _filesRepository.getFileRepoPath();
   Future<void> deleteDocumentFolder(String documentName) =>
       _filesRepository.deleteDocument(documentName);
+  Future<void> changeFileRepositoryPath(String newPath) => _filesRepository.changePathToRepository(newPath);
 
   //event
   final eventProvider = EventProvider();
