@@ -57,6 +57,10 @@ class DocumentEditFormBloc
 
   final Repository _dataRepository;
 
+ 
+
+
+
   @override
   void onEvent(DocumentEditFormEvent event) {
     super.onEvent(event);
@@ -72,6 +76,7 @@ class DocumentEditFormBloc
     debugPrint("DocumentEditFormBloc[$hashCode] closed");
     return super.close();
   }
+
 
   FutureOr<void> _onDocumentEditFormIsDocExist(DocumentEditFormIsDocExist event,
       Emitter<DocumentEditFormState> emit) async {
@@ -250,6 +255,7 @@ class DocumentEditFormBloc
         status: () => DocumentEditFormStatus.documentAdd,
       ));
     }
+   
   }
 
   FutureOr<void> _onDocumentEditFormDocParentNameChanged(
@@ -368,3 +374,5 @@ String incrementVersion(String version) {
 
   return '$x.$y.$z';
 }
+
+

@@ -378,14 +378,14 @@ class EventTableData extends DataTableSource {
             width: 25,
             child: Center(child: Text(events[index].eventId.toString())))),
         // Дата
-        DataCell(Center(child: Text(events[index].createDate ?? ''))),
+        DataCell(Center(child: Text('${events[index].createDate}\t(${getDaysDifference(events[index].createDate ?? "")} дн.)'))),
         // Тип события
         DataCell(SizedBox(
-            width: 170,
+            width: 155,
             child: Row(
               children: [
                 const SizedBox(
-                  width: 25,
+                  width: 20,
                 ),
                 nameIcon,
                 const SizedBox(
@@ -418,14 +418,14 @@ class EventTableData extends DataTableSource {
               );
             },
             child: SizedBox(
-                width: 140,
+                width: 130,
                 child: Row(
                   children: [
                     const SizedBox(
                       width: 10,
                     ),
                     SizedBox(
-                      width: 130,
+                      width: 120,
                       child: Center(
                         child: Tooltip(
                           message: events[index].attachedDocumentName ?? '',
@@ -440,7 +440,7 @@ class EventTableData extends DataTableSource {
                 )))),
         //Версия документа
         DataCell(SizedBox(
-            width: 70,
+            width: 55,
             child: Row(
               children: [
                 const SizedBox(
@@ -635,4 +635,18 @@ class EventTableData extends DataTableSource {
       ),
     );
   }
+}
+
+String getDaysDifference(String lastChangedDate) {
+  DateTime currentDate = DateTime.now();
+  DateTime lastDate;
+  try {
+  lastDate = DateTime.parse(lastChangedDate);
+  } catch (e) {
+    lastDate = currentDate;
+  }
+  Duration difference = currentDate.difference(lastDate);
+  int daysDifference = difference.inDays;
+
+  return daysDifference.toString();
 }

@@ -133,8 +133,8 @@ class DocumentVersionList extends StatelessWidget {
                       IconButton(
                         onPressed: () =>
                             {openDocumentEdit(getFile(documentName))},
-                        icon: const Icon(Icons.file_download),
-                        tooltip: 'Создать новую версию документа',
+                        icon: state.newVersionInRepo == false ? const Icon(Icons.file_download_done) :const Icon(Icons.file_download_sharp,color: Colors.lightGreen,) ,
+                        tooltip: state.newVersionInRepo == false ? 'Создать новую версию документа: в репозитории нет новой версии' : 'Создать новую версию документа: в репозитории новая версия ${state.newVersionLastModified}',
                       ),
                       IconButton(
                         onPressed: () => {

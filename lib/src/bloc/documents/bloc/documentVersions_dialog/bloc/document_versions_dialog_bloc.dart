@@ -6,6 +6,8 @@ import 'package:equatable/equatable.dart';
 import '/src/resources/repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
+import '/src/global.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/src/foundation/print.dart';
 
 part 'document_versions_dialog_event.dart';
@@ -26,24 +28,29 @@ class DocumentVersionDialogBloc
     on<DocumentVersionDialogShowDocumentInRepository>(
         _onDocumentVersionDialogShowDocumentInRepository);
     on<DocumentVersionDialogSendEmail>(_onDocumentVersionDialogSendEmail);
-        onCreate();
+    on<DocumentVersionDialogVersionStateInRepo>(_onDocumentVersionDialogVersionStateInRepo);
+    onCreate();
   }
 
   final Repository _dataRepository;
+  final Ticker _ticker = const Ticker();
+  StreamSubscription<int>? _tickerSubscription;
 
-   @override
+  @override
   void onEvent(DocumentVersionDialogEvent event) {
     super.onEvent(event);
-    debugPrint("DocumentVersionDialogBloc[$hashCode] event ${event.runtimeType}");
+    debugPrint(
+        "DocumentVersionDialogBloc[$hashCode] event ${event.runtimeType}");
   }
 
   void onCreate() {
     debugPrint("DocumentVersionDialogBloc[$hashCode] created");
   }
 
-   @override
+  @override
   Future<void> close() {
     debugPrint("DocumentVersionDialogBloc[$hashCode] closed");
+    _tickerSubscription?.cancel();
     return super.close();
   }
 
@@ -56,6 +63,33 @@ class DocumentVersionDialogBloc
     emit(state.copyWith(
         documentsVersionOfSelectedDoc: () => documentVesions,
         status: () => DocumentVersionDialogStatus.success));
+    //periodic event
+    _tickerSubscription?.cancel();
+    _tickerSubscription = _ticker
+        .tick(ticks: 30)
+        .listen((duration) => (checkFileVersionInRepo()));
+  }
+
+  void checkFileVersionInRepo() async {
+
+    Directory current = Directory.current;
+    String repoName = "localRepository";
+    String path =
+        '${current.path}${Platform.pathSeparator}$repoName${Platform.pathSeparator}${state.documentsVersions.first.name}';
+    if (await File(path).exists()) {
+      DateTime lastmodified = await File(path).lastModified();
+      bool newVersionInRepo = true;
+      for (var docVers in state.documentsVersions) {
+        if (docVers.createDate ==
+            DateFormat(config.dateAndTimeFormat).format(lastmodified)) {
+          newVersionInRepo = false;
+        }
+      }
+      add(DocumentVersionDialogVersionStateInRepo(newVersionInRepo,DateFormat(config.dateAndTimeFormat).format(lastmodified)));
+      if (newVersionInRepo) {
+          debugPrint("${state.documentsVersions.first.name} new version");
+      }
+    }
   }
 
   FutureOr<void> _onDocumentVersionDialogFileShow(
@@ -104,7 +138,7 @@ class DocumentVersionDialogBloc
     Directory current = Directory.current;
 
     String separator, separatorWithQuoting;
-     if (Platform.isWindows) {
+    if (Platform.isWindows) {
       separator = r'\';
       separatorWithQuoting = '\\';
     } else {
@@ -112,33 +146,38 @@ class DocumentVersionDialogBloc
       separatorWithQuoting = '/';
     }
     String repoName = "localRepository";
-    String path = '${current.path}$separator$repoName$separator${event.docName}'; 
-     if (event.docName.isEmpty) {
+    String path =
+        '${current.path}$separator$repoName$separator${event.docName}';
+    if (event.docName.isEmpty) {
       path = path.replaceAll("/", "\\"); // necessary for Windows
       await Process.start('explorer', [path]);
-    } 
-    else {
+    } else {
       //TODO: написать кроссплатформенный вариант
-      ProcessResult result = await 
-        Process.run('cmd', ['/c', 'start', '', path]);
+      ProcessResult result =
+          await Process.run('cmd', ['/c', 'start', '', path]);
       if (result.exitCode == 0) {
         // good
-      } 
-      else {
+      } else {
         // bad
       }
-   }
+    }
   }
 
-  FutureOr<void> _onDocumentVersionDialogSendEmail(DocumentVersionDialogSendEmail event, Emitter<DocumentVersionDialogState> emit) {
-  Uri emailLaunchUri = Uri(
-    scheme: 'mailto',
-    path: 'smith@example.com',
-    query: encodeQueryParameters(<String, String>{
-      'subject': 'Example Subject & Symbols are allowed!',
-      'body': r'file///c:\smerfit - 21032023.txt'
-    }));
+  FutureOr<void> _onDocumentVersionDialogSendEmail(
+      DocumentVersionDialogSendEmail event,
+      Emitter<DocumentVersionDialogState> emit) {
+    Uri emailLaunchUri = Uri(
+        scheme: 'mailto',
+        path: 'smith@example.com',
+        query: encodeQueryParameters(<String, String>{
+          'subject': 'Example Subject & Symbols are allowed!',
+          'body': r'file///c:\smerfit - 21032023.txt'
+        }));
     launchUrl(emailLaunchUri);
+  }
+
+  FutureOr<void> _onDocumentVersionDialogVersionStateInRepo(DocumentVersionDialogVersionStateInRepo event, Emitter<DocumentVersionDialogState> emit)  {
+  emit(state.copyWith(newVersionInRepo: () => event.versionState,newVersionLastModified: () => event.lastModified));
   }
 }
 
@@ -147,4 +186,11 @@ String? encodeQueryParameters(Map<String, String> params) {
       .map((MapEntry<String, String> e) =>
           '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
       .join('&');
+}
+
+class Ticker {
+  const Ticker();
+  Stream<int> tick({required int ticks}) {
+    return Stream.periodic(const Duration(seconds: 1), (x) => ticks);
+  }
 }

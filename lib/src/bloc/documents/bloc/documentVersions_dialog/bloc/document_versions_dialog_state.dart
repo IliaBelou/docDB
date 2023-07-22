@@ -7,11 +7,15 @@ class DocumentVersionDialogState extends Equatable {
   const DocumentVersionDialogState({
     this.status = DocumentVersionDialogStatus.initial,
     this.documentsVersions = const [],
+    this.newVersionInRepo = false,
+    this.newVersionLastModified = "",
   });
 
   // Какие параметры хранит состояние
   final DocumentVersionDialogStatus status;
   final List<DocumentVersion> documentsVersions;
+  final bool newVersionInRepo;
+  final String newVersionLastModified;
 
 //////////////////////////////////////////////CopyWith//////////////////////////////////////////////////////////
 // Q: Зачем нужен метод CopyWith?
@@ -55,12 +59,16 @@ class DocumentVersionDialogState extends Equatable {
   DocumentVersionDialogState copyWith({
     DocumentVersionDialogStatus Function()? status,
     List<DocumentVersion> Function()? documentsVersionOfSelectedDoc,
+    bool Function()? newVersionInRepo,
+    String Function()? newVersionLastModified,
   }) {
     return DocumentVersionDialogState(
       status: status != null ? status() : this.status,
       documentsVersions: documentsVersionOfSelectedDoc != null
           ? documentsVersionOfSelectedDoc()
           : this.documentsVersions,
+      newVersionInRepo: newVersionInRepo != null ? newVersionInRepo() : this.newVersionInRepo,
+      newVersionLastModified: newVersionLastModified != null ? newVersionLastModified() : this.newVersionLastModified,
     );
   }
 
@@ -69,5 +77,7 @@ class DocumentVersionDialogState extends Equatable {
   List<Object?> get props => [
         status,
         documentsVersions,
+        newVersionInRepo,
+        newVersionLastModified,
       ];
 }

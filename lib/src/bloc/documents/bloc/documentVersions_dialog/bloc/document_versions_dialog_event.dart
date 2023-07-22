@@ -38,4 +38,11 @@ class DocumentVersionDialogSendEmail extends  DocumentVersionDialogEvent {
   final String mailTo;
 }
 
+class DocumentVersionDialogVersionStateInRepo extends  DocumentVersionDialogEvent {
+  const DocumentVersionDialogVersionStateInRepo(this.versionState,this.lastModified );
+
+  final bool versionState;
+  final String lastModified;
+}
+
 
