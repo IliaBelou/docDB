@@ -5,7 +5,8 @@ import '/src/resources/repository.dart';
 import '/src/bloc/documents/bloc/documentVersions_dialog/bloc/document_versions_dialog_bloc.dart';
 import 'package:cross_file/cross_file.dart';
 import 'dart:io';
-import '/src/widgets/graphView.dart';
+import 'package:simple_icons/simple_icons.dart';
+import 'package:timelines/timelines.dart';
 
 class DocumentVersionList extends StatelessWidget {
   final String documentName;
@@ -37,17 +38,37 @@ class DocumentVersionList extends StatelessWidget {
     return BlocProvider(
       create: (context) => DocumentVersionDialogBloc(
         dataRepository: context.read<Repository>(),
-      )..add(DocumentVersionDialogGetDocumentVersions(documentName)),
+      )
+        ..add(DocumentVersionDialogGetDocumentVersions(documentName))
+        ..add(const DocumentVersionDialogUpdateAllVersionSubscription()),
       child: BlocBuilder<DocumentVersionDialogBloc, DocumentVersionDialogState>(
         builder: (context, state) {
           if (state.status == DocumentVersionDialogStatus.success) {
+            String? documentExtension = documentName.split(r'.').last;
+            Icon documentIcon = Icon(Icons.edit_document);
+            switch (documentExtension) {
+              case 'docx':
+                documentIcon = const Icon(SimpleIcons.microsoftword);
+                break;
+              case 'doc':
+                documentIcon = const Icon(SimpleIcons.microsoftword);
+                break;
+              case 'xlsx':
+                documentIcon = const Icon(SimpleIcons.microsoftexcel);
+                break;
+              case 'jpg':
+                documentIcon = const Icon(SimpleIcons.jpeg);
+                break;
+              default:
+            }
             if (state.documentsVersions.isEmpty) {
               return AlertDialog(
+                alignment: Alignment.topRight,
                 title: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: 200,
+                      width: 450,
                       child: Tooltip(
                         message: documentName,
                         child: Text(
@@ -85,134 +106,189 @@ class DocumentVersionList extends StatelessWidget {
               );
             }
             return AlertDialog(
-              title: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: 200,
-                    child: Tooltip(
-                      message: documentName,
-                      child: Text(
-                        documentName,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  IconButton(
-                    icon: const Icon(Icons.copy),
-                    iconSize: 20,
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: documentName));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                            content: Text(
-                                'Скопировано в буфер обмена: $documentName')),
-                      );
-                    },
-                  ),
-                ],
-              ),
-              scrollable: true,
-              content: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              alignment: Alignment.topRight,
+              title: Column(
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      IconButton(
-                        onPressed: () => {
-                          context.read<DocumentVersionDialogBloc>().add(
-                              DocumentVersionDialogShowDocumentInRepository(
-                                  documentName))
+                      SizedBox(
+                        width: 400,
+                        child: Tooltip(
+                          message: documentName,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                documentName,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                              ),
+                               IconButton(
+                        icon: const Icon(Icons.copy),
+                        iconSize: 20,
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: documentName));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                                content: Text(
+                                    'Скопировано в буфер обмена: $documentName')),
+                          );
                         },
-                        icon: const Icon(Icons.file_open),
-                        tooltip: 'Открыть документ из локального репозитория',
                       ),
-                      IconButton(
-                        onPressed: () =>
-                            {openDocumentEdit(getFile(documentName))},
-                        icon: state.newVersionInRepo == false ? const Icon(Icons.file_download_done) :const Icon(Icons.file_download_sharp,color: Colors.lightGreen,) ,
-                        tooltip: state.newVersionInRepo == false ? 'Создать новую версию документа: в репозитории нет новой версии' : 'Создать новую версию документа: в репозитории новая версия ${state.newVersionLastModified}',
+                            ],
+                          ),
+                        ),
                       ),
-                      IconButton(
-                        onPressed: () => {
-                          context.read<DocumentVersionDialogBloc>().add(
-                              DocumentVersionDialogGetDocumentVersions(
-                                  documentName))
-                        },
-                        icon: const Icon(Icons.refresh),
-                        tooltip: 'Обновить',
-                      ),
+                      const SizedBox(width: 20),
+                     
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  SingleChildScrollView(
-                    child: Column(
-                      children: state.documentsVersions
-                          .map((documentVersion) {
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SizedBox(
-                                  width: 150,
-                                  child: SelectableText(
-                                    'Версия: ${documentVersion.version}',
-                                    style: const TextStyle(fontSize: 16.0),
-                                  ),
+                  const SizedBox(height: 15),
+                   Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        IconButton(
+                          onPressed: () => {
+                            context.read<DocumentVersionDialogBloc>().add(
+                                DocumentVersionDialogShowDocumentInRepository(
+                                    documentName))
+                          },
+                          icon: const Icon(Icons.file_open),
+                          tooltip: 'Открыть документ из локального репозитория',
+                        ),
+                        IconButton(
+                          onPressed: () =>
+                              {openDocumentEdit(getFile(documentName))},
+                          icon: state.newVersionInRepo == false
+                              ? const Icon(Icons.file_download_done)
+                              : const Icon(
+                                  Icons.file_download_sharp,
+                                  color: Colors.lightGreen,
                                 ),
-                                const SizedBox(width: 16.0),
-                                SizedBox(
-                                  width: 250,
-                                  child: SelectableText(
-                                    'Создано: ${documentVersion.createDate}',
-                                    style: const TextStyle(fontSize: 16.0),
-                                  ),
-                                ),
-                                const SizedBox(width: 16.0),
-                                SizedBox(
-                                  width: 250,
-                                  child: SelectableText(
-                                    'Примечание: ${documentVersion.info}',
-                                    style: const TextStyle(fontSize: 16.0),
-                                  ),
-                                ),
-                                const SizedBox(width: 16.0),
-                                SizedBox(
-                                  width: 250,
-                                  child: SelectableText(
-                                    'сотрудник: ${documentVersion.creatorEmployee}',
-                                    style: const TextStyle(fontSize: 16.0),
-                                  ),
-                                ),
-                                const SizedBox(width: 16.0),
-                                ElevatedButton(
-                                  onPressed: () => context
-                                      .read<DocumentVersionDialogBloc>()
-                                      .add(DocumentVersionDialogFileShow(
-                                          documentVersion)),
-                                  child: const Text('Открыть файл'),
-                                ),
-                                const SizedBox(height: 50.0),
-                                const SizedBox(width: 20.0),
-                                ElevatedButton(
-                                  onPressed: () => {
-                                    context.read<DocumentVersionDialogBloc>().add(
-                                        DocumentVersionDialogCopyVersionToLocalRepository(
-                                            documentVersion))
-                                  },
-                                  child: const Text('В репозиторий'),
-                                ),
-                              ],
-                            );
-                          })
-                          .toList()
-                          .reversed
-                          .toList(),
+                          tooltip: state.newVersionInRepo == false
+                              ? 'Создать новую версию документа: в репозитории нет новой версии'
+                              : 'Создать новую версию документа: в репозитории новая версия ${state.newVersionLastModified}',
+                        ),
+                        IconButton(
+                          onPressed: () => {
+                            context.read<DocumentVersionDialogBloc>().add(
+                                DocumentVersionDialogGetDocumentVersions(
+                                    documentName))
+                          },
+                          icon: const Icon(Icons.refresh),
+                          tooltip: 'Обновить',
+                        ),
+                      ],
                     ),
-                  ),
                 ],
+              ),
+              scrollable: false,
+              content: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 15),
+                    SingleChildScrollView(
+                      child: Column(
+                        children: state.documentsVersions
+                            .map((documentVersion) {
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  //
+                                  Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          documentIcon,
+                                          const SizedBox(width: 30,),
+                                          Column(
+                                            children: [
+                                              SizedBox(
+                                                width: 250,
+                                                child: SelectableText(
+                                                  '${documentVersion.info}',
+                                                  style: const TextStyle(
+                                                      fontSize: 16.0),
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                width: 250,
+                                                child: SelectableText(
+                                                  'Изменено: ${documentVersion.createDate}',
+                                                  style: const TextStyle(
+                                                      fontSize: 16.0,color: Colors.black45,),
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                width: 250,
+                                                child: SelectableText(
+                                                  '${documentVersion.creatorEmployee}',
+                                                  style: const TextStyle(
+                                                      fontSize: 16.0,color: Colors.black45,),
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                width: 250,
+                                                child: SelectableText(
+                                                  'Версия: ${documentVersion.version}',
+                                                  style: const TextStyle(
+                                                      fontSize: 16.0,color: Colors.black45,),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          IconButton(
+                                            onPressed: () => {
+                                              context
+                                                  .read<
+                                                      DocumentVersionDialogBloc>()
+                                                  .add(
+                                                      DocumentVersionDialogFileShow(
+                                                          documentVersion))
+                                            },
+                                            icon: const Icon(
+                                              Icons.file_open_outlined,
+                                              color: Colors.black45,
+                                            ),
+                                            tooltip: 'Открыть файл',
+                                          ),
+                                          const SizedBox(
+                                            width: 15,
+                                          ),
+                                          IconButton(
+                                            onPressed: () => {
+                                              context
+                                                  .read<
+                                                      DocumentVersionDialogBloc>()
+                                                  .add(
+                                                      DocumentVersionDialogCopyVersionToLocalRepository(
+                                                          documentVersion))
+                                            },
+                                            icon: const Icon(
+                                              Icons.file_copy_outlined,
+                                              color: Colors.black45,
+                                            ),
+                                            tooltip: 'Копировать версию на локальный репозиторий',
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(
+                                        height: 15,
+                                      )
+                                    ],
+                                  )
+                                ],
+                              );
+                            })
+                            .toList()
+                            .reversed
+                            .toList(),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               actions: [
                 Center(
