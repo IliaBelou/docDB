@@ -28,6 +28,7 @@ dependencies:
   simple_icons: ^7.10.0
   simple_sidebar: ^0.0.7
   sqflite_common_ffi: ^2.2.1+1
+  timelines: ^0.1.0
   url_launcher: ^6.1.10
 
 dev_dependencies:

@@ -14,6 +14,7 @@ import '/src/global.dart';
 enum RepositoryEventType {
   updateDocsEvent,
   updateEventsEvent,
+  updateDocVersionEvent,
   addEventFromDocCreated,
   addEventFromDocVersionCreated,
   updateEventDependencyGraph,

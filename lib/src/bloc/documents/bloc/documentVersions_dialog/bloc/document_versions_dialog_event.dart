@@ -14,35 +14,42 @@ class DocumentVersionDialogGetDocumentVersions
   final String docName;
 }
 
-class DocumentVersionDialogFileShow extends  DocumentVersionDialogEvent {
+class DocumentVersionDialogUpdateAllVersionSubscription
+    extends DocumentVersionDialogEvent {
+  const DocumentVersionDialogUpdateAllVersionSubscription();
+}
+
+class DocumentVersionDialogFileShow extends DocumentVersionDialogEvent {
   const DocumentVersionDialogFileShow(this.documentVersion);
 
   final DocumentVersion documentVersion;
 }
 
-class DocumentVersionDialogCopyVersionToLocalRepository extends  DocumentVersionDialogEvent {
+class DocumentVersionDialogCopyVersionToLocalRepository
+    extends DocumentVersionDialogEvent {
   const DocumentVersionDialogCopyVersionToLocalRepository(this.documentVersion);
 
   final DocumentVersion documentVersion;
 }
 
-class DocumentVersionDialogShowDocumentInRepository extends  DocumentVersionDialogEvent {
+class DocumentVersionDialogShowDocumentInRepository
+    extends DocumentVersionDialogEvent {
   const DocumentVersionDialogShowDocumentInRepository(this.docName);
 
   final String docName;
 }
 
-class DocumentVersionDialogSendEmail extends  DocumentVersionDialogEvent {
+class DocumentVersionDialogSendEmail extends DocumentVersionDialogEvent {
   const DocumentVersionDialogSendEmail(this.mailTo);
 
   final String mailTo;
 }
 
-class DocumentVersionDialogVersionStateInRepo extends  DocumentVersionDialogEvent {
-  const DocumentVersionDialogVersionStateInRepo(this.versionState,this.lastModified );
+class DocumentVersionDialogVersionStateInRepo
+    extends DocumentVersionDialogEvent {
+  const DocumentVersionDialogVersionStateInRepo(
+      this.versionState, this.lastModified);
 
   final bool versionState;
   final String lastModified;
 }
-
-

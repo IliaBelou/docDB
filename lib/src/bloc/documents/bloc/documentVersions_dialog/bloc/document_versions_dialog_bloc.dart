@@ -28,7 +28,10 @@ class DocumentVersionDialogBloc
     on<DocumentVersionDialogShowDocumentInRepository>(
         _onDocumentVersionDialogShowDocumentInRepository);
     on<DocumentVersionDialogSendEmail>(_onDocumentVersionDialogSendEmail);
-    on<DocumentVersionDialogVersionStateInRepo>(_onDocumentVersionDialogVersionStateInRepo);
+    on<DocumentVersionDialogVersionStateInRepo>(
+        _onDocumentVersionDialogVersionStateInRepo);
+    on<DocumentVersionDialogUpdateAllVersionSubscription>(
+        _onDocumentVersionDialogUpdateAllVersionSubscription);
     onCreate();
   }
 
@@ -54,6 +57,25 @@ class DocumentVersionDialogBloc
     return super.close();
   }
 
+  FutureOr<void> _onDocumentVersionDialogUpdateAllVersionSubscription(
+      DocumentVersionDialogUpdateAllVersionSubscription event,
+      Emitter<DocumentVersionDialogState> emit) async {
+    await emit.forEach<RepositoryEvent>(
+      _dataRepository.eventStream,
+      onData: (eventName) {
+        if (eventName.eventType == RepositoryEventType.updateDocVersionEvent) {
+          add(DocumentVersionDialogGetDocumentVersions(
+              state.documentsVersions.first.name ?? ""));
+          return state;
+        } else {
+          return state;
+        }
+      },
+      onError: (_, __) =>
+          state.copyWith(status: () => DocumentVersionDialogStatus.failure),
+    );
+  }
+
   FutureOr<void> _onDocumentVersionDialogGetDocumentVersions(
       DocumentVersionDialogGetDocumentVersions event,
       Emitter<DocumentVersionDialogState> emit) async {
@@ -71,23 +93,27 @@ class DocumentVersionDialogBloc
   }
 
   void checkFileVersionInRepo() async {
-
     Directory current = Directory.current;
     String repoName = "localRepository";
-    String path =
-        '${current.path}${Platform.pathSeparator}$repoName${Platform.pathSeparator}${state.documentsVersions.first.name}';
-    if (await File(path).exists()) {
-      DateTime lastmodified = await File(path).lastModified();
-      bool newVersionInRepo = true;
-      for (var docVers in state.documentsVersions) {
-        if (docVers.createDate ==
-            DateFormat(config.dateAndTimeFormat).format(lastmodified)) {
-          newVersionInRepo = false;
+    String path;
+    if (state.documentsVersions.isNotEmpty) {
+      path =
+          '${current.path}${Platform.pathSeparator}$repoName${Platform.pathSeparator}${state.documentsVersions.first.name}';
+
+      if (await File(path).exists()) {
+        DateTime lastmodified = await File(path).lastModified();
+        bool newVersionInRepo = true;
+        for (var docVers in state.documentsVersions) {
+          if (docVers.createDate ==
+              DateFormat(config.dateAndTimeFormat).format(lastmodified)) {
+            newVersionInRepo = false;
+          }
         }
-      }
-      add(DocumentVersionDialogVersionStateInRepo(newVersionInRepo,DateFormat(config.dateAndTimeFormat).format(lastmodified)));
-      if (newVersionInRepo) {
+        add(DocumentVersionDialogVersionStateInRepo(newVersionInRepo,
+            DateFormat(config.dateAndTimeFormat).format(lastmodified)));
+        if (newVersionInRepo) {
           debugPrint("${state.documentsVersions.first.name} new version");
+        }
       }
     }
   }
@@ -176,8 +202,12 @@ class DocumentVersionDialogBloc
     launchUrl(emailLaunchUri);
   }
 
-  FutureOr<void> _onDocumentVersionDialogVersionStateInRepo(DocumentVersionDialogVersionStateInRepo event, Emitter<DocumentVersionDialogState> emit)  {
-  emit(state.copyWith(newVersionInRepo: () => event.versionState,newVersionLastModified: () => event.lastModified));
+  FutureOr<void> _onDocumentVersionDialogVersionStateInRepo(
+      DocumentVersionDialogVersionStateInRepo event,
+      Emitter<DocumentVersionDialogState> emit) {
+    emit(state.copyWith(
+        newVersionInRepo: () => event.versionState,
+        newVersionLastModified: () => event.lastModified));
   }
 }
 

@@ -165,6 +165,8 @@ class DocumentEditFormBloc
         const RepositoryEvent(eventType: RepositoryEventType.updateDocsEvent));
     _dataRepository.addEventToBus(const RepositoryEvent(
         eventType: RepositoryEventType.updateEventsEvent));
+    _dataRepository.addEventToBus(const RepositoryEvent(
+        eventType: RepositoryEventType.updateDocVersionEvent));
   }
 
   FutureOr<void> _onDocumentEditFormGetDoc(
