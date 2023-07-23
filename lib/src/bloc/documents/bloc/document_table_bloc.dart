@@ -226,19 +226,6 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
       case 3:
         List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
-          documentsSorted.sort((a, b) => (a.expectedCompletionDate ?? ' ')
-              .compareTo(b.expectedCompletionDate ?? ''));
-        } else {
-          documentsSorted.sort((a, b) => -(a.expectedCompletionDate ?? ' ')
-              .compareTo(b.expectedCompletionDate ?? ''));
-        }
-        emit(state.copyWith(
-          documents: () => documentsSorted,
-        ));
-        break;
-      case 4:
-        List<Document> documentsSorted = state.filteredDocuments;
-        if (event.ascending) {
           documentsSorted.sort((a, b) => (a.lastChangedDate ?? ' ')
               .compareTo(b.lastChangedDate ?? ''));
         } else {
@@ -249,7 +236,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
           documents: () => documentsSorted,
         ));
         break;        
-      case 5:
+      case 4:
         List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted.sort((a, b) {
@@ -276,7 +263,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
           documents: () => documentsSorted,
         ));
         break;
-      case 6:
+      case 5:
         List<Document> documentsSorted = state.filteredDocuments;
         if (event.ascending) {
           documentsSorted.sort((a, b) =>
@@ -388,15 +375,6 @@ void sortDocuments(
       break;
     case 3:
       if (ascending) {
-        documentsSorted.sort((a, b) => (a.expectedCompletionDate ?? ' ')
-            .compareTo(b.expectedCompletionDate ?? ''));
-      } else {
-        documentsSorted.sort((a, b) => -(a.expectedCompletionDate ?? ' ')
-            .compareTo(b.expectedCompletionDate ?? ''));
-      }
-      break;
-    case 4:
-      if (ascending) {
         documentsSorted.sort((a, b) => (a.lastChangedDate ?? ' ')
             .compareTo(b.lastChangedDate ?? ''));
       } else {
@@ -404,7 +382,7 @@ void sortDocuments(
             .compareTo(b.lastChangedDate ?? ''));
       }
       break;      
-    case 5:
+    case 4:
       if (ascending) {
         documentsSorted.sort((a, b) {
           if (a.isCompleted == true && b.isCompleted == false) {
@@ -427,7 +405,7 @@ void sortDocuments(
         });
       }
       break;
-    case 6:
+    case 5:
       if (ascending) {
         documentsSorted.sort((a, b) =>
             (a.documentOwner ?? ' ').compareTo(b.documentOwner ?? ''));
