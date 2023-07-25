@@ -37,6 +37,8 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
     on<EventEditFormAddEventSubscription>(_onEventEditFormAddEventSubscription);
     on<EventEditFormValidate>(_onEventEditFormValidate);
     on<EventEditFormNotationChanged>(_onEventEditFormNotationChanged);
+    on<EventEditFormAttachedDocumentExternalFlag>(
+        _onEventEditFormAttachedDocumentExternalFlag);
     onCreate();
   }
 
@@ -67,14 +69,8 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
         switch (event.eventType) {
           case RepositoryEventType.addEventFromDocCreated:
             {
-              state.copyWith(
-                  event: (() => state.event.copyWith(
-                      createDate: (DateFormat(config.dateAndTimeFormat)
-                          .format(DateTime.now())),
-                      eventType: "Документ добавлен",
-                      attachedDocumentName: event.docPayload?.name,
-                      creatorEmployeeName: event.docPayload?.documentOwner)));
-              add(const EventEditFormAddEvent());
+              add(EventEditFormAttachedDocumentNameChanged(
+                  event.docPayload!.name ?? "", true));
               return state;
             }
           default:
@@ -126,7 +122,7 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
       }
       _dataRepository.addEventToBus(const RepositoryEvent(
           eventType: RepositoryEventType.updateEventsEvent));
-            _dataRepository.addEventToBus(const RepositoryEvent(
+      _dataRepository.addEventToBus(const RepositoryEvent(
           eventType: RepositoryEventType.updateEventDependencyGraph));
     }
   }
@@ -145,6 +141,9 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
             .copyWith(attachedDocumentName: event.attachedDocumentName),
         attachedDocumentNameOptions: () =>
             attachedDocumentNameOptionsNewValue));
+    if (event.external == true) {
+      add(const EventEditFormAttachedDocumentExternalFlag(true));
+    }
   }
 
   FutureOr<void> _onEventEditFormAttachedDocumentVersionChanged(
@@ -278,6 +277,14 @@ class EventEditFormBloc extends Bloc<EventEditFormEvent, EventEditFormState> {
       EventEditFormNotationChanged event, Emitter<EventEditFormState> emit) {
     emit(state.copyWith(
       event: () => state.event.copyWith(notation: event.notation),
+    ));
+  }
+
+  FutureOr<void> _onEventEditFormAttachedDocumentExternalFlag(
+      EventEditFormAttachedDocumentExternalFlag event,
+      Emitter<EventEditFormState> emit) {
+    emit(state.copyWith(
+      attachedNameFromExternal: (() => event.external),
     ));
   }
 }

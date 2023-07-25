@@ -240,7 +240,7 @@ void sortEvents(List<Event> eventsSorted, bool ascending, int columnIndex) {
       }
       break;
     // колонка дата
-    case 1:
+    case 3:
       if (ascending) {
         eventsSorted.sort(
             (a, b) => (a.createDate ?? ' ').compareTo(b.createDate ?? ''));
@@ -249,8 +249,8 @@ void sortEvents(List<Event> eventsSorted, bool ascending, int columnIndex) {
             (a, b) => -(a.createDate ?? ' ').compareTo(b.createDate ?? ''));
       }
       break;
-    // колонка Тип события
-    case 2:
+    // колонка Событие
+    case 1:
       if (ascending) {
         eventsSorted
             .sort((a, b) => (a.eventType ?? ' ').compareTo(b.eventType ?? ''));
@@ -260,7 +260,7 @@ void sortEvents(List<Event> eventsSorted, bool ascending, int columnIndex) {
       }
       break;
     // Контрагент
-    case 3:
+    case 4:
       if (ascending) {
         eventsSorted.sort(
             (a, b) => (a.companyName ?? ' ').compareTo(b.companyName ?? ''));

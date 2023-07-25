@@ -128,10 +128,13 @@ class DocumentVersionList extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                documentName,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
+                              SizedBox(
+                                width: 300,
+                                child: Text(
+                                  documentName,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                               IconButton(
                                 icon: const Icon(Icons.copy),

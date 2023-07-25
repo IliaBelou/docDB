@@ -64,7 +64,7 @@ class EventView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children:  [
-                    SizedBox(height:100,width:100,child: ExampleDragTarget(onDragDoneDialog: showAddDocumentDialog )),
+                    
                   ],
                 ),
           ],

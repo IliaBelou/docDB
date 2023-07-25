@@ -135,6 +135,8 @@ class DocumentEditFormBloc
       }
       _dataRepository.addEventToBus(const RepositoryEvent(
           eventType: RepositoryEventType.updateDocsEvent));
+            _dataRepository.addEventToBus(RepositoryEvent(
+          eventType: RepositoryEventType.addEventFromDocCreated,docPayload: state.document));
     }
   }
 

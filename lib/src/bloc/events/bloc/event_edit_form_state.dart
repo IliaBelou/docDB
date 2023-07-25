@@ -31,6 +31,7 @@ class EventEditFormState extends Equatable {
     this.prevEventIdOptions = const [],
     this.companyNameOptions = const [],
     this.canCreateEvent = false,
+    this.attachedNameFromExternal = false,
   });
 
   // Какие параметры хранит состояние
@@ -42,6 +43,7 @@ class EventEditFormState extends Equatable {
   final List<String> prevEventIdOptions;
   final List<String> companyNameOptions;
   final bool canCreateEvent;
+  final bool attachedNameFromExternal;
 
   EventEditFormState copyWith({
     EventEditFormStatus Function()? status,
@@ -52,6 +54,7 @@ class EventEditFormState extends Equatable {
     List<String> Function()? prevEventIdOptions,
     List<String> Function()? companyNameOptions,
     bool Function()? canCreateEvent,
+    bool Function()? attachedNameFromExternal,
   }) {
     return EventEditFormState(
         status: status != null ? status() : this.status,
@@ -73,7 +76,10 @@ class EventEditFormState extends Equatable {
             : this.companyNameOptions,
         canCreateEvent: canCreateEvent != null
             ? canCreateEvent()
-            : this.canCreateEvent);
+            : this.canCreateEvent,
+            attachedNameFromExternal: attachedNameFromExternal != null
+            ? attachedNameFromExternal()
+            : this.attachedNameFromExternal);
   }
 
   @override
@@ -85,6 +91,7 @@ class EventEditFormState extends Equatable {
         attachedDocumentVersionOptions,
         prevEventIdOptions,
         companyNameOptions,
-        canCreateEvent
+        canCreateEvent,
+        attachedNameFromExternal
       ];
 }

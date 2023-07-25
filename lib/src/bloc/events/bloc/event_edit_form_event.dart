@@ -46,18 +46,20 @@ class EventEditFormCompanyChanged extends EventEditFormEvent {
 }
 
 class EventEditFormAttachedDocumentNameChanged extends EventEditFormEvent {
-  const EventEditFormAttachedDocumentNameChanged(this.attachedDocumentName);
+  const EventEditFormAttachedDocumentNameChanged(this.attachedDocumentName,this.external);
 
   final String attachedDocumentName;
+  final bool external;
 
   @override
   List<Object> get props => [attachedDocumentName];
 }
 
 class EventEditFormAttachedDocumentVersionChanged extends EventEditFormEvent {
-  const EventEditFormAttachedDocumentVersionChanged(this.attachedDocumentVersion);
+  const EventEditFormAttachedDocumentVersionChanged(this.attachedDocumentVersion,this.external);
 
   final String attachedDocumentVersion;
+  final bool external;
 
   @override
   List<Object> get props => [attachedDocumentVersion];
@@ -111,6 +113,15 @@ class EventEditFormNotationChanged extends EventEditFormEvent {
 
   @override
   List<Object> get props => [notation];
+}
+
+class EventEditFormAttachedDocumentExternalFlag extends EventEditFormEvent {
+  const EventEditFormAttachedDocumentExternalFlag(this.external);
+
+  final bool external;
+
+  @override
+  List<Object> get props => [external];
 }
 
 

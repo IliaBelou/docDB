@@ -188,7 +188,7 @@ class _TreeViewPageState extends State<TreeViewPage> {
             context: context,
             builder: (BuildContext context) {
               return EventAddDialog(
-                parentEventName: ctx.info ?? "",
+                parentEventName: ctx.info ?? "",openDocumentEdit: openDocumentEdit,
               );
             },
           );

@@ -6,10 +6,16 @@ import '/src/resources/repository.dart';
 import '/src/global.dart';
 import '/src/bloc/events/bloc/event_edit_form_bloc.dart';
 import '/src/widgets/date_picker_text_field.dart';
+import 'package:cross_file/cross_file.dart';
+import '../../widgets/desktop_drag_document_widget.dart';
 
 class EventAddDialog extends StatefulWidget {
-  const EventAddDialog({super.key, required this.parentEventName});
+  const EventAddDialog(
+      {super.key,
+      required this.parentEventName,
+      required this.openDocumentEdit});
   final String parentEventName;
+  final Function(List<XFile>) openDocumentEdit;
   @override
   _EventAddDialogState createState() => _EventAddDialogState();
 }
@@ -47,15 +53,22 @@ class _EventAddDialogState extends State<EventAddDialog> {
       create: (context) => EventEditFormBloc(
         dataRepository: context.read<Repository>(),
       )
-        ..add(EventEditFormInit(_eventCreateTimeController.text,
-            context.read<LoginBloc>().state.employee.name ?? '',_eventParentController.text))
+        ..add(EventEditFormInit(
+            _eventCreateTimeController.text,
+            context.read<LoginBloc>().state.employee.name ?? '',
+            _eventParentController.text))
         ..add(const EventEditFormAddEventSubscription()),
       child: BlocBuilder<EventEditFormBloc, EventEditFormState>(
         buildWhen: (previous, current) => (current.status != previous.status),
         builder: (context, state) {
           if (state.status == EventEditFormStatus.initial) {
-            return AddEventForm(_eventCreateTimeController, _infoController,
-                _eventParentController,_notationController,initEventParentController);
+            return AddEventForm(
+                _eventCreateTimeController,
+                _infoController,
+                _eventParentController,
+                _notationController,
+                initEventParentController,
+                widget.openDocumentEdit);
           } else if (state.status == EventEditFormStatus.sending) {
             return const Center(child: CircularProgressIndicator());
           } else if (state.status == EventEditFormStatus.failure) {
@@ -70,28 +83,36 @@ class _EventAddDialogState extends State<EventAddDialog> {
 }
 
 class AddEventForm extends StatelessWidget {
-  AddEventForm(this._eventCreateTimeController, this._infoController,
-      this.eventParentController,this._notationController,initEventParentController,
+  AddEventForm(
+      this._eventCreateTimeController,
+      this._infoController,
+      this.eventParentController,
+      this._notationController,
+      initEventParentController,
+      this.openDocumentEdit,
       {super.key});
 
   final TextEditingController _eventCreateTimeController;
   final TextEditingController eventParentController;
   final TextEditingController _infoController;
   final TextEditingController _notationController;
+  final Function(List<XFile>) openDocumentEdit;
   bool initEventParentController = false;
+  bool initAttachedDocument = false;
 
   final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-          //callback functions
+    //callback functions
     void onDatePicked(DateTime dateAndTime) {
-      context.read<EventEditFormBloc>().add(
-          EventEditFormEventCreateDateChanged(
-              DateFormat(config.dateAndTimeFormat).format(dateAndTime)));
+      context.read<EventEditFormBloc>().add(EventEditFormEventCreateDateChanged(
+          DateFormat(config.dateAndTimeFormat).format(dateAndTime)));
     }
+
     return BlocBuilder<EventEditFormBloc, EventEditFormState>(
       builder: (context, state) {
+        debugPrint("AddEventFormRebuild");
         return AlertDialog(
           title: const Text('Добавить событие'),
           content: Column(
@@ -108,7 +129,7 @@ class AddEventForm extends StatelessWidget {
                     maxLines: 1,
                     controller: _infoController,
                     decoration: const InputDecoration(
-                      labelText: 'Имя',
+                      labelText: 'Название',
                       icon: Icon(Icons.file_open),
                     ),
                     onChanged: (info) => context
@@ -117,7 +138,10 @@ class AddEventForm extends StatelessWidget {
                   ),
                 ),
               ),
-              DatePickerTextField(onDatePicked: onDatePicked, descriptionText: "Дата регистрации",),
+              DatePickerTextField(
+                onDatePicked: onDatePicked,
+                descriptionText: "Дата регистрации",
+              ),
               //Тип события
               Row(
                 children: [
@@ -157,11 +181,11 @@ class AddEventForm extends StatelessWidget {
                   onSelected: (attachedDocumentName) => context
                       .read<EventEditFormBloc>()
                       .add(EventEditFormAttachedDocumentNameChanged(
-                          attachedDocumentName)),
+                          attachedDocumentName,false)),
                   optionsBuilder: (TextEditingValue textEditingValue) {
                     context.read<EventEditFormBloc>().add(
                         EventEditFormAttachedDocumentNameChanged(
-                            textEditingValue.text));
+                            textEditingValue.text,false));
                     if (textEditingValue.text == '') {
                       return const Iterable<String>.empty();
                     }
@@ -198,6 +222,13 @@ class AddEventForm extends StatelessWidget {
                       TextEditingController textEditingController,
                       FocusNode focusNode,
                       VoidCallback onFieldSubmitted) {
+                    if (state.attachedNameFromExternal == true) {
+                      textEditingController.text =
+                          state.event.attachedDocumentName!;
+                      context.read<EventEditFormBloc>().add(
+                        const EventEditFormAttachedDocumentExternalFlag(
+                            false));
+                    }
                     return TextFormField(
                       controller: textEditingController,
                       focusNode: focusNode,
@@ -217,11 +248,11 @@ class AddEventForm extends StatelessWidget {
                   onSelected: (attachedDocumentVersion) => context
                       .read<EventEditFormBloc>()
                       .add(EventEditFormAttachedDocumentVersionChanged(
-                          attachedDocumentVersion)),
+                          attachedDocumentVersion,false)),
                   optionsBuilder: (TextEditingValue textEditingValue) {
                     context.read<EventEditFormBloc>().add(
                         EventEditFormAttachedDocumentVersionChanged(
-                            textEditingValue.text));
+                            textEditingValue.text,false));
                     if (textEditingValue.text == '') {
                       return const Iterable<String>.empty();
                     }
@@ -316,12 +347,9 @@ class AddEventForm extends StatelessWidget {
                       TextEditingController textEditingController,
                       FocusNode focusNode,
                       VoidCallback onFieldSubmitted) {
-                    debugPrint("text: ${eventParentController.text}");
                     if (initEventParentController == false) {
-                      debugPrint("initEventParentController${hashCode}${runtimeType}: ${initEventParentController.toString()}");
                       textEditingController.text = eventParentController.text;
                       initEventParentController = true;
-                      debugPrint("initEventParentControllerAfter${hashCode}${runtimeType}: ${initEventParentController.toString()}");
                     }
                     return TextFormField(
                       //initialValue: eventParentController.text,
@@ -388,6 +416,13 @@ class AddEventForm extends StatelessWidget {
                   ),
                 ),
               ),
+              SizedBox(
+                height: 15,
+              ),
+              SizedBox(
+                  height: 100,
+                  width: 100,
+                  child: ExampleDragTarget(onDragDoneDialog: openDocumentEdit))
             ],
           ),
           actions: [

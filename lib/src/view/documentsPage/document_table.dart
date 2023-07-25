@@ -70,6 +70,7 @@ class DocumentTableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    FocusNode searchField =FocusNode() ;
     return BlocListener<DocumentTableBloc, DocumentTableState>(
       listener: (context, state) {
         // TODO: implement listener
@@ -83,6 +84,7 @@ class DocumentTableView extends StatelessWidget {
           builder: (context, state) {
             TextEditingController docToFindController =
                 TextEditingController(text: state.docToFindStr);
+                docToFindController.selection = TextSelection.collapsed(offset: docToFindController.text.length);
             if (state.status == DocumentTableStatus.success) {
               columnIndexvalue = state.columnIndex;
               sortAscending = state.ascending;
@@ -90,10 +92,17 @@ class DocumentTableView extends StatelessWidget {
                 key: documentPaginatedDatatablKey,
                 header: TextField(
                   controller: docToFindController,
+                  focusNode: searchField,
                   onChanged: (findStr) => {
                     context
                         .read<DocumentTableBloc>()
                         .add(DocumentTableChangedocToFindStr(findStr))
+                  },
+                  onSubmitted: (value) => {
+                    context
+                          .read<DocumentTableBloc>()
+                          .add(const DocumentTableFilter()),
+                    searchField.requestFocus(),
                   },
                   decoration:
                       const InputDecoration(labelText: 'Найти документ'),
@@ -365,7 +374,7 @@ class DocumentTableData extends DataTableSource {
         )),
         //Название
         DataCell(SizedBox(
-            width: 250,
+            width: 350,
             child: Row(
               children: [
                 nameIcon,
@@ -373,7 +382,7 @@ class DocumentTableData extends DataTableSource {
                   width: 10,
                 ),
                 SizedBox(
-                  width: 200,
+                  width: 250,
                   child: Tooltip(
                     message: documents[index].name ?? '',
                     child: Text(

@@ -12,6 +12,7 @@ import '/src/view/eventsPage/event_edit_form.dart';
 import 'package:filter_list/filter_list.dart';
 import '/src/view/documentsPage/document_version_list.dart';
 import '/src/view/eventsPage/eventDependecyGraph.dart';
+import 'package:intl/intl.dart';
 
 class EventTable extends StatelessWidget {
   EventTable({super.key, required this.openDocumentEdit});
@@ -72,6 +73,7 @@ class EventTableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    FocusNode searchField =FocusNode() ;
     return Scaffold(
       // appBar: AppBar(title: Text('My Data Table')),
       body: BlocBuilder<EventTableBloc, EventTableState>(
@@ -81,6 +83,7 @@ class EventTableView extends StatelessWidget {
         builder: (context, state) {
           TextEditingController eventToFindController =
               TextEditingController(text: state.eventToFindStr);
+              eventToFindController.selection = TextSelection.collapsed(offset: eventToFindController.text.length);
           if (state.status == EventTableStatus.success) {
             columnIndexvalue = state.columnIndex;
             sortAscending = state.ascending;
@@ -88,11 +91,18 @@ class EventTableView extends StatelessWidget {
               key: eventPaginatedDatatablKey,
               header: TextField(
                 controller: eventToFindController,
+                focusNode: searchField,
                 onChanged: (findStr) => {
                   context
                       .read<EventTableBloc>()
                       .add(EventTableChangeEventToFindStr(findStr))
                 },
+                onSubmitted: (value) => {
+                    context
+                          .read<EventTableBloc>()
+                          .add(const EventTableFilter()),
+                    searchField.requestFocus(),
+                  },
                 decoration: const InputDecoration(labelText: 'Найти событие'),
               ),
               actions: <IconButton>[
@@ -119,8 +129,8 @@ class EventTableView extends StatelessWidget {
                     showDialog(
                       context: context,
                       builder: (BuildContext context) {
-                        return const EventAddDialog(
-                          parentEventName: "",
+                        return EventAddDialog(
+                          parentEventName: "",openDocumentEdit: openDocumentEdit,
                         );
                       },
                     )
@@ -149,7 +159,23 @@ class EventTableView extends StatelessWidget {
                   openDocumentEdit: openDocumentEdit,
                   tableKey: eventPaginatedDatatablKey),
               columns: [
+                const DataColumn(
+                    label: Expanded(
+                  child: Text(
+                    '',
+                    style: TextStyle(color: Colors.black45),
+                    textAlign: TextAlign.center,
+                  ),
+                )),
+
                 DataColumn(
+                  label: const Expanded(
+                    child: Text(
+                      'Cобытие',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                   onSort: (columnIndex, ascending) {
                     sortAscending = !sortAscending;
                     columnIndexvalue = columnIndex;
@@ -157,14 +183,15 @@ class EventTableView extends StatelessWidget {
                         .read<EventTableBloc>()
                         .add(EventTableSort(columnIndex, ascending));
                   },
-                  label: const Expanded(
+                ),
+                const DataColumn(
+                  label: Expanded(
                     child: Text(
-                      'Номер',
+                      'Название',
                       style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
+                      textAlign: TextAlign.start,
                     ),
                   ),
-                  numeric: true,
                 ),
                 DataColumn(
                     onSort: (columnIndex, ascending) {
@@ -183,22 +210,6 @@ class EventTableView extends StatelessWidget {
                 DataColumn(
                   label: const Expanded(
                     child: Text(
-                      'Тип события',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  onSort: (columnIndex, ascending) {
-                    sortAscending = !sortAscending;
-                    columnIndexvalue = columnIndex;
-                    context
-                        .read<EventTableBloc>()
-                        .add(EventTableSort(columnIndex, ascending));
-                  },
-                ),
-                DataColumn(
-                  label: const Expanded(
-                    child: Text(
                       'Организация',
                       style: TextStyle(color: Colors.black45),
                       textAlign: TextAlign.center,
@@ -213,58 +224,6 @@ class EventTableView extends StatelessWidget {
                   },
                 ),
                 const DataColumn(
-                  label: Expanded(
-                    child: Text(
-                      'Документ',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                const DataColumn(
-                  label: Expanded(
-                    child: Text(
-                      'Версия',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                const DataColumn(
-                  label: Center(
-                    child: Text(
-                      'Событие до',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                const DataColumn(
-                  label: Expanded(
-                    child: Text(
-                      'Имя',
-                      style: TextStyle(color: Colors.black45),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                const DataColumn(
-                    label: Expanded(
-                  child: Text(
-                    'Добавить',
-                    style: TextStyle(color: Colors.black45),
-                    textAlign: TextAlign.center,
-                  ),
-                )),
-                const DataColumn(
-                    label: Expanded(
-                  child: Text(
-                    'Событие после',
-                    style: TextStyle(color: Colors.black45),
-                    textAlign: TextAlign.center,
-                  ),
-                )),
-                const DataColumn(
                     label: Expanded(
                   child: Text(
                     'Сотрудник',
@@ -273,17 +232,54 @@ class EventTableView extends StatelessWidget {
                   ),
                 )),
                 const DataColumn(
+                  label: Expanded(
+                    child: Text(
+                      'Документ',
+                      style: TextStyle(color: Colors.black45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                // const DataColumn(
+                //   label: Expanded(
+                //     child: Text(
+                //       'Версия',
+                //       style: TextStyle(color: Colors.black45),
+                //       textAlign: TextAlign.center,
+                //     ),
+                //   ),
+                // ),
+                // const DataColumn(
+                //   label: Center(
+                //     child: Text(
+                //       'Событие до',
+                //       style: TextStyle(color: Colors.black45),
+                //       textAlign: TextAlign.center,
+                //     ),
+                //   ),
+                // ),
+
+                const DataColumn(
                     label: Expanded(
                   child: Text(
-                    'Прочитано',
+                    'Добавить',
                     style: TextStyle(color: Colors.black45),
                     textAlign: TextAlign.center,
                   ),
                 )),
+                // const DataColumn(
+                //     label: Expanded(
+                //   child: Text(
+                //     'Событие после',
+                //     style: TextStyle(color: Colors.black45),
+                //     textAlign: TextAlign.center,
+                //   ),
+                // )),
+
                 const DataColumn(
                     label: Expanded(
                   child: Text(
-                    'Граф',
+                    'Связи',
                     style: TextStyle(color: Colors.black45),
                     textAlign: TextAlign.center,
                   ),
@@ -373,26 +369,30 @@ class EventTableData extends DataTableSource {
           : MaterialStateColor.resolveWith(
               (states) => Color.fromARGB(0, 255, 255, 255)),
       cells: [
-        // Номер
-        DataCell(SizedBox(
-            width: 25,
-            child: Center(child: Text(events[index].eventId.toString())))),
-        // Дата
-        DataCell(Center(child: Text('${events[index].createDate}\t(${getDaysDifference(events[index].createDate ?? "")} дн.)'))),
+        // Прочитано
+        DataCell(Row(
+          children: [
+            SizedBox(width: 10,),
+            Checkbox(
+                value: state.events[index].isViewed,
+                onChanged: ((value) => {
+                      context.read<EventTableBloc>().add(EventTableChecked(
+                          state.events[index], value ?? false))
+                    })),
+          ],
+        )),
+
         // Тип события
         DataCell(SizedBox(
-            width: 155,
+            width: 170,
             child: Row(
               children: [
-                const SizedBox(
-                  width: 20,
-                ),
                 nameIcon,
                 const SizedBox(
                   width: 10,
                 ),
                 SizedBox(
-                  width: 100,
+                  width: 135,
                   child: Tooltip(
                     message: events[index].eventType ?? '',
                     child: Text(
@@ -403,8 +403,34 @@ class EventTableData extends DataTableSource {
                 ),
               ],
             ))),
+        //Имя
+        DataCell(SizedBox(
+            width: 150,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 150,
+                  child: Tooltip(
+                    message: '''
+Имя: ${events[index].info ?? ''}
+Примечание: ${events[index].notation} ''',
+                    child: Text(
+                      events[index].info ?? '',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ))),
+        // Дата
+        DataCell(Center(
+            child: Text(
+                '${stringDateToDisplayFormat(events[index].createDate ?? "")}\t(${getDaysDifference(events[index].createDate ?? "")} дн.)'))),
         // Контрагент
         DataCell(Center(child: Text(events[index].companyName ?? ''))),
+        // Сотрудник
+        DataCell(Text(events[index].creatorEmployeeName ?? '')),
         //Документ
         DataCell(TextButton(
             onPressed: () {
@@ -439,66 +465,45 @@ class EventTableData extends DataTableSource {
                   ],
                 )))),
         //Версия документа
-        DataCell(SizedBox(
-            width: 55,
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: 10,
-                ),
-                SizedBox(
-                  width: 45,
-                  child: Center(
-                    child: Tooltip(
-                      message: events[index].attachedDocumentVersion ?? '',
-                      child: Text(
-                        events[index].attachedDocumentVersion ?? '',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ))),
+        // DataCell(SizedBox(
+        //     width: 55,
+        //     child: Row(
+        //       children: [
+        //         const SizedBox(
+        //           width: 10,
+        //         ),
+        //         SizedBox(
+        //           width: 45,
+        //           child: Center(
+        //             child: Tooltip(
+        //               message: events[index].attachedDocumentVersion ?? '',
+        //               child: Text(
+        //                 events[index].attachedDocumentVersion ?? '',
+        //                 overflow: TextOverflow.ellipsis,
+        //               ),
+        //             ),
+        //           ),
+        //         ),
+        //       ],
+        //     ))),
         // Событие до
-        DataCell(
-          DropdownButtonHideUnderline(
-            child: DropdownButton(
-              isDense: true,
-              focusNode: FocusNode(
-                  canRequestFocus: false, descendantsAreFocusable: false),
-              focusColor: const Color.fromRGBO(0, 0, 0, 0.0),
-              hint: const Text("События до"),
-              items: (events[index].prevEvent?.split(';') ?? []).map((text) {
-                return eventButtonsPrevEvents(text, index);
-              }).toList(),
-              onChanged: (selectedValue) {
-                // Обработчик изменения выбранного значения
-              },
-            ),
-          ),
-        ),
-        //Имя
-        DataCell(SizedBox(
-            width: 150,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 150,
-                  child: Center(
-                    child: Tooltip(
-                      message: '''
-Имя: ${events[index].info ?? ''}
-Примечание: ${events[index].notation} ''',
-                      child: Text(
-                        events[index].info ?? '',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ))),
+        // DataCell(
+        //   DropdownButtonHideUnderline(
+        //     child: DropdownButton(
+        //       isDense: true,
+        //       focusNode: FocusNode(
+        //           canRequestFocus: false, descendantsAreFocusable: false),
+        //       focusColor: const Color.fromRGBO(0, 0, 0, 0.0),
+        //       hint: const Text("События до"),
+        //       items: (events[index].prevEvent?.split(';') ?? []).map((text) {
+        //         return eventButtonsPrevEvents(text, index);
+        //       }).toList(),
+        //       onChanged: (selectedValue) {
+        //         // Обработчик изменения выбранного значения
+        //       },
+        //     ),
+        //   ),
+        // ),
 
         //Добавить
         DataCell(
@@ -514,44 +519,34 @@ class EventTableData extends DataTableSource {
             context: context,
             builder: (BuildContext context) {
               return EventAddDialog(
-                parentEventName: events[index].info ?? "",
+                parentEventName: events[index].info ?? "",openDocumentEdit: openDocumentEdit,
               );
             },
           );
         }),
         // Событие после
-        DataCell(
-          DropdownButtonHideUnderline(
-            child: DropdownButton(
-              isDense: true,
-              focusNode: FocusNode(
-                  canRequestFocus: false, descendantsAreFocusable: false),
-              focusColor: const Color.fromRGBO(0, 0, 0, 0.0),
-              hint: const Text("События после"),
-              items: (events[index].nextEvent?.split(';') ?? []).map((text) {
-                return eventButtonsNextEvents(text, index);
-              }).toList(),
-              onChanged: (selectedValue) {
-                // Обработчик изменения выбранного значения
-              },
-            ),
-          ),
-        ),
-        // Сотрудник
-        DataCell(Text(events[index].creatorEmployeeName ?? '')),
-        // Прочитано
-        DataCell(Center(
-          child: Checkbox(
-              value: state.events[index].isViewed,
-              onChanged: ((value) => {
-                    context.read<EventTableBloc>().add(
-                        EventTableChecked(state.events[index], value ?? false))
-                  })),
-        )),
+        // DataCell(
+        //   DropdownButtonHideUnderline(
+        //     child: DropdownButton(
+        //       isDense: true,
+        //       focusNode: FocusNode(
+        //           canRequestFocus: false, descendantsAreFocusable: false),
+        //       focusColor: const Color.fromRGBO(0, 0, 0, 0.0),
+        //       hint: const Text("События после"),
+        //       items: (events[index].nextEvent?.split(';') ?? []).map((text) {
+        //         return eventButtonsNextEvents(text, index);
+        //       }).toList(),
+        //       onChanged: (selectedValue) {
+        //         // Обработчик изменения выбранного значения
+        //       },
+        //     ),
+        //   ),
+        // ),
+
         //Граф
         DataCell(
             const Tooltip(
-              message: "Данные для графа",
+              message: "Граф связей",
               child: Center(
                   child: Icon(
                 Icons.dashboard_outlined,
@@ -641,7 +636,7 @@ String getDaysDifference(String lastChangedDate) {
   DateTime currentDate = DateTime.now();
   DateTime lastDate;
   try {
-  lastDate = DateTime.parse(lastChangedDate);
+    lastDate = DateTime.parse(lastChangedDate);
   } catch (e) {
     lastDate = currentDate;
   }
@@ -649,4 +644,9 @@ String getDaysDifference(String lastChangedDate) {
   int daysDifference = difference.inDays;
 
   return daysDifference.toString();
+}
+
+String stringDateToDisplayFormat(String date) {
+  DateTime? formatDate = DateTime.tryParse(date);
+  return DateFormat("dd.MM.yyyy").format(formatDate!);
 }
