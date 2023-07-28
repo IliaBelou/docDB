@@ -7,6 +7,7 @@ import 'package:cross_file/cross_file.dart';
 import 'dart:io';
 import 'package:simple_icons/simple_icons.dart';
 import 'package:timelines/timelines.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 
 class DocumentVersionList extends StatelessWidget {
   final String documentName;
@@ -45,27 +46,45 @@ class DocumentVersionList extends StatelessWidget {
         builder: (context, state) {
           if (state.status == DocumentVersionDialogStatus.success) {
             String? documentExtension = documentName.split(r'.').last;
-            Icon documentIcon = Icon(Icons.edit_document);
+            Icon documentIcon = Icon(
+              Icons.edit_document,
+              color: Colors.black45,
+            );
             switch (documentExtension) {
               case 'docx':
-                documentIcon = const Icon(SimpleIcons.microsoftword);
+                documentIcon = const Icon(
+                  SimpleIcons.microsoftword,
+                  color: Colors.black45,
+                );
                 break;
               case 'doc':
-                documentIcon = const Icon(SimpleIcons.microsoftword);
+                documentIcon = const Icon(
+                  SimpleIcons.microsoftword,
+                  color: Colors.black45,
+                );
                 break;
               case 'xlsx':
-                documentIcon = const Icon(SimpleIcons.microsoftexcel);
+                documentIcon = const Icon(
+                  SimpleIcons.microsoftexcel,
+                  color: Colors.black45,
+                );
                 break;
               case 'jpg':
-                documentIcon = const Icon(SimpleIcons.jpeg);
+                documentIcon = const Icon(
+                  SimpleIcons.jpeg,
+                  color: Colors.black45,
+                );
                 break;
               default:
             }
             if (state.documentsVersions.isEmpty) {
               //Версии документов не найдено
-              return AlertDialog(
-                alignment: Alignment.topRight,
-                title:                   Row(
+              return Transform.scale(
+                origin: const Offset(650, 40),
+                scale: 0.75,
+                child: AlertDialog(
+                  alignment: Alignment.topRight,
+                  title: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(width: 20),
@@ -100,244 +119,185 @@ class DocumentVersionList extends StatelessWidget {
                       ),
                     ],
                   ),
-                content: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Text("Версий не найдено",
-                        style: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 15.0,
-                        ))
-                  ],
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Text("Версий не найдено",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 15.0,
+                          ))
+                    ],
+                  ),
                 ),
               );
             }
             // Версии документы найдены
-            return AlertDialog(
-              alignment: Alignment.topRight,
-              title: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(width: 20),
-                      SizedBox(
-                        width: 400,
-                        child: Tooltip(
-                          message: documentName,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 300,
-                                child: Text(
-                                  documentName,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
+            return Transform.scale(
+              origin: const Offset(650, 40),
+              scale: 0.75,
+              child: AlertDialog(
+                alignment: Alignment.topRight,
+                title: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(width: 20),
+                        SizedBox(
+                          width: 400,
+                          child: Tooltip(
+                            message: documentName,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 300,
+                                  child: Text(
+                                    documentName,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.copy),
-                                iconSize: 20,
-                                onPressed: () {
-                                  Clipboard.setData(
-                                      ClipboardData(text: documentName));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                        content: Text(
-                                            'Скопировано в буфер обмена: $documentName')),
-                                  );
-                                },
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            iconSize: 20,
-                            tooltip: 'Закрыть',
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 15),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      IconButton(
-                        onPressed: () => {
-                          context.read<DocumentVersionDialogBloc>().add(
-                              DocumentVersionDialogShowDocumentInRepository(
-                                  documentName))
-                        },
-                        icon: const Icon(Icons.file_open),
-                        tooltip: 'Открыть документ из локального репозитория',
-                      ),
-                      IconButton(
-                        onPressed: () =>
-                            {openDocumentEdit(getFile(documentName))},
-                        icon: state.newVersionInRepo == false
-                            ? const Icon(Icons.file_download_done)
-                            : const Icon(
-                                Icons.file_download_sharp,
-                                color: Colors.lightGreen,
-                              ),
-                        tooltip: state.newVersionInRepo == false
-                            ? 'Создать новую версию документа: в репозитории нет новой версии'
-                            : 'Создать новую версию документа: в репозитории новая версия ${state.newVersionLastModified}',
-                      ),
-                      IconButton(
-                        onPressed: () => {
-                          context.read<DocumentVersionDialogBloc>().add(
-                              DocumentVersionDialogGetDocumentVersions(
-                                  documentName))
-                        },
-                        icon: const Icon(Icons.refresh),
-                        tooltip: 'Обновить',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              scrollable: false,
-              content: SingleChildScrollView(
-                child: FixedTimeline.tileBuilder(
-                  theme: TimelineThemeData(nodePosition: 0.75),
-                  builder: TimelineTileBuilder.connectedFromStyle(
-                    contentsAlign: ContentsAlign.basic,
-                    oppositeContentsBuilder: (context, index) => Card(
-                      elevation: 1,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            Column(
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              iconSize: 20,
+                              tooltip: 'Закрыть',
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        IconButton(
+                          onPressed: () => {
+                            context.read<DocumentVersionDialogBloc>().add(
+                                DocumentVersionDialogShowDocumentInRepository(
+                                    documentName))
+                          },
+                          icon: const Icon(Icons.file_open),
+                          tooltip: 'Открыть документ в репозитории',
+                        ),
+                        IconButton(
+                          onPressed: () =>
+                              {openDocumentEdit(getFile(documentName))},
+                          icon: state.newVersionInRepo == false
+                              ? const Icon(Icons.file_download_done)
+                              : const Icon(
+                                  Icons.file_download_sharp,
+                                  color: Colors.lightGreen,
+                                ),
+                          tooltip: state.newVersionInRepo == false
+                              ? 'Создать новую версию документа: в репозитории нет новой версии'
+                              : 'Создать новую версию документа: в репозитории новая версия ${state.newVersionLastModified}',
+                        ),
+                        IconButton(
+                          onPressed: () => {
+                            context.read<DocumentVersionDialogBloc>().add(
+                                DocumentVersionDialogGetDocumentVersions(
+                                    documentName))
+                          },
+                          icon: const Icon(Icons.refresh),
+                          tooltip: 'Обновить',
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                scrollable: false,
+                content: SingleChildScrollView(
+                  child: FixedTimeline.tileBuilder(
+                    theme: TimelineThemeData(
+                        nodePosition: 0.17, indicatorPosition: 0.05),
+                    builder: TimelineTileBuilder.connectedFromStyle(
+                      contentsAlign: ContentsAlign.reverse,
+                      oppositeContentsBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.all(0.0),
+                        child: Column(
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                // documentIcon,
+                                const SizedBox(
+                                  width: 30,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    documentIcon,
-                                    const SizedBox(
-                                      width: 30,
+                                    SizedBox(
+                                      width: 250,
+                                      child: SelectableText(
+                                        '${state.documentsVersions[state.documentsVersions.length - index - 1].info}',
+                                        style: const TextStyle(fontSize: 16.0),
+                                      ),
                                     ),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        SizedBox(
-                                          width: 250,
-                                          child: SelectableText(
-                                            '${state.documentsVersions[state.documentsVersions.length - index - 1].info}',
-                                            style:
-                                                const TextStyle(fontSize: 16.0),
-                                          ),
+                                    SizedBox(
+                                      width: 250,
+                                      child: SelectableText(
+                                        'Изменено: ${state.documentsVersions[state.documentsVersions.length - index - 1].createDate}',
+                                        style: const TextStyle(
+                                          fontSize: 16.0,
+                                          color: Colors.black45,
                                         ),
-                                        SizedBox(
-                                          width: 250,
-                                          child: SelectableText(
-                                            'Изменено: ${state.documentsVersions[state.documentsVersions.length - index - 1].createDate}',
-                                            style: const TextStyle(
-                                              fontSize: 16.0,
-                                              color: Colors.black45,
-                                            ),
-                                          ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 250,
+                                      child: SelectableText(
+                                        '${state.documentsVersions[state.documentsVersions.length - index - 1].creatorEmployee}',
+                                        style: const TextStyle(
+                                          fontSize: 16.0,
+                                          color: Colors.black45,
                                         ),
-                                        SizedBox(
-                                          width: 250,
-                                          child: SelectableText(
-                                            '${state.documentsVersions[state.documentsVersions.length - index - 1].creatorEmployee}',
-                                            style: const TextStyle(
-                                              fontSize: 16.0,
-                                              color: Colors.black45,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          height: 15,
-                                        ),
-                                        Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            IconButton(
-                                              onPressed: () => {
-                                                context
-                                                    .read<
-                                                        DocumentVersionDialogBloc>()
-                                                    .add(DocumentVersionDialogFileShow(
-                                                        state.documentsVersions[
-                                                            state.documentsVersions
-                                                                    .length -
-                                                                index -
-                                                                1]))
-                                              },
-                                              icon: const Icon(
-                                                Icons.file_open_outlined,
-                                                color: Colors.black45,
-                                              ),
-                                              tooltip: 'Открыть файл',
-                                            ),
-                                            const SizedBox(
-                                              width: 15,
-                                            ),
-                                            IconButton(
-                                              onPressed: () => {
-                                                context
-                                                    .read<
-                                                        DocumentVersionDialogBloc>()
-                                                    .add(DocumentVersionDialogCopyVersionToLocalRepository(
-                                                        state.documentsVersions[
-                                                            state.documentsVersions
-                                                                    .length -
-                                                                index -
-                                                                1]))
-                                              },
-                                              icon: const Icon(
-                                                Icons.file_copy_outlined,
-                                                color: Colors.black45,
-                                              ),
-                                              tooltip:
-                                                  'Копировать версию на локальный репозиторий',
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      height: 15,
+                                    )
+                                  ],
+                                ),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    ColonButton(
+                                      state: state,
+                                      index: index,
                                     ),
                                   ],
                                 ),
-                                const SizedBox(
-                                  height: 15,
-                                )
                               ],
-                            )
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                    contentsBuilder: (context, index) => Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
+                      contentsBuilder: (context, index) => Container(
+                        alignment: Alignment.topCenter,
                         child: Text(state
                                 .documentsVersions[
                                     state.documentsVersions.length - index - 1]
                                 .version ??
                             ""),
                       ),
+                      connectorStyleBuilder: (context, index) =>
+                          ConnectorStyle.solidLine,
+                      indicatorStyleBuilder: (context, index) =>
+                          IndicatorStyle.dot,
+                      itemCount: state.documentsVersions.length,
                     ),
-                    connectorStyleBuilder: (context, index) =>
-                        ConnectorStyle.solidLine,
-                    indicatorStyleBuilder: (context, index) =>
-                        IndicatorStyle.dot,
-                    itemCount: state.documentsVersions.length,
                   ),
                 ),
               ),
@@ -350,5 +310,111 @@ class DocumentVersionList extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+class ColonButton extends StatelessWidget {
+  const ColonButton({
+    required this.state,
+    required this.index,
+    super.key,
+  });
+
+  final DocumentVersionDialogState state;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonHideUnderline(
+      child: DropdownButton2(
+        customButton: const Icon(
+          size: 32,
+          Icons.more_horiz,
+          color: Colors.black45,
+        ),
+        items: [
+          ...MenuItems.firstItems.map(
+            (item) => DropdownMenuItem<MenuItem>(
+              value: item,
+              child: MenuItems.buildItem(item),
+            ),
+          ),
+        ],
+        onChanged: (value) {
+          MenuItems.onChanged(context, value! as MenuItem, state, index);
+        },
+        dropdownStyleData:  DropdownStyleData(
+          width: 170,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(4),
+            color: Colors.white,
+          ),
+          offset: const Offset(0, 8),
+        ),
+        menuItemStyleData: MenuItemStyleData(
+          customHeights: [
+            ...List<double>.filled(MenuItems.firstItems.length, 40),
+          ],
+          padding: const EdgeInsets.only(left: 16, right: 16),
+        ),
+      ),
+    );
+  }
+}
+
+class MenuItem {
+  const MenuItem({
+    required this.text,
+    required this.icon,
+  });
+
+  final String text;
+  final IconData icon;
+}
+
+abstract class MenuItems {
+  static const List<MenuItem> firstItems = [open, copyToPC];
+  static const open = MenuItem(text: 'Открыть', icon: Icons.file_open);
+  static const copyToPC =
+      MenuItem(text: 'Копировать в репозиторий', icon: Icons.copy);
+
+  static Widget buildItem(MenuItem item) {
+    return Transform.scale(
+      scale: 0.75,
+      child: Row(
+        children: [
+          Icon(item.icon, color: Colors.black45, size: 22),
+          const SizedBox(
+            width: 10,
+          ),
+          Expanded(
+            child: Text(
+              item.text,
+              style: const TextStyle(
+                color: Colors.black54,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static void onChanged(BuildContext context, MenuItem item,
+      DocumentVersionDialogState state, int index) {
+    switch (item) {
+      case MenuItems.open:
+        context.read<DocumentVersionDialogBloc>().add(
+            DocumentVersionDialogFileShow(state.documentsVersions[
+                state.documentsVersions.length - index - 1]));
+        break;
+      case MenuItems.copyToPC:
+        context.read<DocumentVersionDialogBloc>().add(
+            DocumentVersionDialogCopyVersionToLocalRepository(
+                state.documentsVersions[
+                    state.documentsVersions.length - index - 1]));
+        break;
+    }
   }
 }
