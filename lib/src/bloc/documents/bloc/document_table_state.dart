@@ -18,6 +18,7 @@ class DocumentTableState extends Equatable {
     this.columnIndex = 0,
     this.tags = const [],
     this.tagsSelected = const [],
+    this.docNameToShort = false,
   });
 
   // Какие параметры хранит состояние
@@ -33,6 +34,7 @@ class DocumentTableState extends Equatable {
   final String docToFindStr;
   final bool ascending;
   final int columnIndex;
+  final bool docNameToShort;
 //////////////////////////////////////////////CopyWith//////////////////////////////////////////////////////////
 // Q: Зачем нужен метод CopyWith?
 // A: Метод позволяет создать копию объекта DocumentTableState с возможностью изменения только нужных полей, не трогая значения остальных полей.
@@ -85,6 +87,7 @@ class DocumentTableState extends Equatable {
     int? columnIndex,
     List<String>? tags,
     List<String>? tagsSelected,
+    bool? docNameToShort,
   }) {
     return DocumentTableState(
       status: status != null ? status() : this.status,
@@ -105,6 +108,7 @@ class DocumentTableState extends Equatable {
       columnIndex: columnIndex ?? this.columnIndex,
       tags:tags ?? this.tags,
       tagsSelected: tagsSelected ?? this.tagsSelected,
+      docNameToShort: docNameToShort ?? this.docNameToShort,
     );
   }
 
@@ -123,5 +127,6 @@ class DocumentTableState extends Equatable {
         columnIndex,
         tags,
         tagsSelected,
+        docNameToShort,
       ];
 }

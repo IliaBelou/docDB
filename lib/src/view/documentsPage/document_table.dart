@@ -70,7 +70,7 @@ class DocumentTableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    FocusNode searchField =FocusNode() ;
+    FocusNode searchField = FocusNode();
     return BlocListener<DocumentTableBloc, DocumentTableState>(
       listener: (context, state) {
         // TODO: implement listener
@@ -84,7 +84,8 @@ class DocumentTableView extends StatelessWidget {
           builder: (context, state) {
             TextEditingController docToFindController =
                 TextEditingController(text: state.docToFindStr);
-                docToFindController.selection = TextSelection.collapsed(offset: docToFindController.text.length);
+            docToFindController.selection = TextSelection.collapsed(
+                offset: docToFindController.text.length);
             if (state.status == DocumentTableStatus.success) {
               columnIndexvalue = state.columnIndex;
               sortAscending = state.ascending;
@@ -100,8 +101,8 @@ class DocumentTableView extends StatelessWidget {
                   },
                   onSubmitted: (value) => {
                     context
-                          .read<DocumentTableBloc>()
-                          .add(const DocumentTableFilter()),
+                        .read<DocumentTableBloc>()
+                        .add(const DocumentTableFilter()),
                     searchField.requestFocus(),
                   },
                   decoration:
@@ -127,6 +128,13 @@ class DocumentTableView extends StatelessWidget {
                     },
                     icon: const Icon(Icons.tag),
                     tooltip: 'Поиск по тэгам',
+                  ),
+                  IconButton(
+                    onPressed: ()  {
+                     context.read<DocumentTableBloc>().add(DocumentTableDocNamesToShort(!state.docNameToShort));
+                    },
+                    icon: state.docNameToShort ? Icon(Icons.label_off) : Icon(Icons.label) ,
+                    tooltip: 'отображение тэгов',
                   ),
                   IconButton(
                     onPressed: () => {
@@ -177,15 +185,17 @@ class DocumentTableView extends StatelessWidget {
                       },
                       label: Expanded(
                           child: Row(
-                            children: [
-                              SizedBox(width: 35,),
-                              Text(
-                        'Название',
-                        style: TextStyle(color: Colors.black45),
-                        textAlign: TextAlign.start,
-                      ),
-                            ],
-                          ))),
+                        children: [
+                          SizedBox(
+                            width: 35,
+                          ),
+                          Text(
+                            'Название',
+                            style: TextStyle(color: Colors.black45),
+                            textAlign: TextAlign.start,
+                          ),
+                        ],
+                      ))),
                   DataColumn(
                     label: const Expanded(
                       child: Text(
@@ -206,7 +216,7 @@ class DocumentTableView extends StatelessWidget {
 //                     label: const Expanded(
 //                       child: Text(
 //                         '''
-// Дата 
+// Дата
 // выполнения
 // ''',
 //                         style: TextStyle(color: Colors.black45),
@@ -386,7 +396,9 @@ class DocumentTableData extends DataTableSource {
                   child: Tooltip(
                     message: documents[index].name ?? '',
                     child: Text(
-                      documents[index].name ?? '',
+                      state.docNameToShort
+                          ? deleteTagFromDocName(documents[index].name ?? '')
+                          : documents[index].name ?? '',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -425,16 +437,16 @@ class DocumentTableData extends DataTableSource {
         DataCell(Container(
           alignment: Alignment.center,
           child: Text(
-              '\t(${getDaysDifference(documents[index].lastChangedDate ?? "",DateTime.now().toString())} дн.)'),
+              '\t(${getDaysDifference(documents[index].lastChangedDate ?? "", DateTime.now().toString())} дн.)'),
         )),
         // Выполнено
         DataCell(TextButton(
             style: TextButton.styleFrom(
-              fixedSize: Size(100,15),
+              fixedSize: Size(100, 15),
               // backgroundColor: documents[index].isCompleted == false
               //     ? Color.fromARGB(10, 33, 149, 243)
               //     : Color.fromARGB(10, 76, 175, 79),
-               elevation: 1,
+              elevation: 1,
               shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(5))),
             ),
@@ -446,7 +458,7 @@ class DocumentTableData extends DataTableSource {
             },
             child: Text(
               (documents[index].isCompleted == false
-                  ? '\t${getDaysDifference(documents[index].expectedCompletionDate ?? "",DateTime.now().toString())} дн.'
+                  ? '\t${getDaysDifference(documents[index].expectedCompletionDate ?? "", DateTime.now().toString())} дн.'
                   : 'Выполнено'),
               style: const TextStyle(
                 color: Colors.black54,
@@ -508,7 +520,7 @@ class DocumentTableData extends DataTableSource {
   }
 }
 
-String getDaysDifference(String firstDate,String secondDate) {
+String getDaysDifference(String firstDate, String secondDate) {
   DateTime secondDateDt;
   DateTime firstDateDt;
   try {
@@ -516,19 +528,22 @@ String getDaysDifference(String firstDate,String secondDate) {
   } catch (e) {
     firstDateDt = DateTime.now();
   }
-   try {
+  try {
     secondDateDt = DateTime.parse(secondDate);
   } catch (e) {
     secondDateDt = DateTime.now();
   }
   Duration difference = secondDateDt.difference(firstDateDt);
-  int daysDifference = difference.inDays < 0 ? 0 : difference.inDays ;
+  int daysDifference = difference.inDays < 0 ? 0 : difference.inDays;
 
   return daysDifference.toString();
 }
 
 String stringDateToDisplayFormat(String date) {
-   DateTime? formatDate = DateTime.tryParse(date);
-   return DateFormat("dd.MM.yyyy").format(formatDate!);
-   
+  DateTime? formatDate = DateTime.tryParse(date);
+  return DateFormat("dd.MM.yyyy").format(formatDate!);
+}
+
+String deleteTagFromDocName(String docName) {
+  return docName.replaceFirst(RegExp(r'^\[\s*(.+?)\]\s'), "");
 }

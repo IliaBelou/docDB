@@ -35,6 +35,7 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
     on<DocumentTableGetUpdateAllDocsSubscription>(
         onDocumentTableGetUpdateAllDocsSubscription);
     on<DocumentTableChangeSelectedTags>(_onDocumentTableChangeSelectedTags);
+    on<DocumentTableDocNamesToShort>(_onDocumentTableDocNamesToShort);
     onCreate();
   }
 
@@ -340,6 +341,12 @@ class DocumentTableBloc extends Bloc<DocumentTableEvent, DocumentTableState> {
   _dataRepository.saveSelectedDocumentTableTags(event.tagsSelected);
   emit(state.copyWith(
       tagsSelected: event.tagsSelected,
+    ));
+  }
+
+  FutureOr<void> _onDocumentTableDocNamesToShort(DocumentTableDocNamesToShort event, Emitter<DocumentTableState> emit) {
+     emit(state.copyWith(
+      docNameToShort: event.docNameToShort,
     ));
   }
 }

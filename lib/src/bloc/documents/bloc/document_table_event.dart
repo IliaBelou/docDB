@@ -86,3 +86,9 @@ class DocumentTableChangeSelectedTags extends DocumentTableEvent {
 
   final List<String> tagsSelected;
 }
+
+class DocumentTableDocNamesToShort extends DocumentTableEvent {
+  const DocumentTableDocNamesToShort(this.docNameToShort);
+
+  final bool docNameToShort;
+}
