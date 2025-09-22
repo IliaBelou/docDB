@@ -1,10 +1,10 @@
 name: docdb
-description: A new Flutter project.
+description: Manage documents versions with others with simple shared folder database.
 publish_to: 'none'
 version: 0.2.4
 
 environment:
-  sdk: '>=2.19.2 <3.0.0'
+  sdk: '>=3.0.0'
 
 dependencies:
   color: ^3.0.0
@@ -27,9 +27,9 @@ dependencies:
   rxdart: ^0.27.7
   shared_preferences: ^2.1.1
   simple_icons: ^7.10.0
-  simple_sidebar: ^0.0.7
+  simple_sidebar: ^0.0.8
   sqflite_common_ffi: ^2.2.1+1
-  timelines: ^0.1.0
+  timelines_plus: ^1.0.7
   url_launcher: ^6.1.10
 
 dev_dependencies:

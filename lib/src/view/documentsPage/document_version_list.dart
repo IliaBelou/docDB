@@ -6,7 +6,7 @@ import '/src/bloc/documents/bloc/documentVersions_dialog/bloc/document_versions_
 import 'package:cross_file/cross_file.dart';
 import 'dart:io';
 import 'package:simple_icons/simple_icons.dart';
-import 'package:timelines/timelines.dart';
+import 'package:timelines_plus/timelines_plus.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 
 class DocumentVersionList extends StatelessWidget {

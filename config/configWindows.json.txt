@@ -1,1 +1,13 @@
-{"pathToDb":"C:\\VS projects\\Flutter\\DBs\\SQlite\\docDB\\doc_dbDatabase.db","projectName":"ИСБУ-23900","pathToDb1":"C:\\VS projects\\Flutter\\DBs\\SQlite\\docDB\\doc_dbDatabase.db","projectName1":"ИСБУ-23900","pathToDb2":"C:\\VS projects\\Flutter\\DBs\\SQlite\\docDB\\doc_dbDatabaseNK.db","projectName2":"ИСБУ-НК","dateAndTimeFormat":"yyyy-MM-dd HH:mm:ss","fileFolder":"C:\\VS projects\\Flutter\\DocDB\\files\\","lastLoginName":"Белоусов И.А.","fileFolder1":"C:\\VS projects\\Flutter\\DocDB\\files\\","fileFolder2":"C:\\VS projects\\Flutter\\DocDB\\filesNK\\"}
+{
+    "pathToDb":"dbs\\doc_dbDatabase.db",
+    "projectName":"Project-1",
+    "pathToDb1":"dbs\\doc_dbDatabase.db",
+    "projectName1":"Project-1",
+    "pathToDb2":"dbs\\doc_dbDatabaseNK.db",
+    "projectName2":"Project-2",
+    "dateAndTimeFormat":"yyyy-MM-dd HH:mm:ss",
+    "fileFolder":"dbs\\files\\",
+    "lastLoginName":"USER A",
+    "fileFolder1":"dbs\\files\\",
+    "fileFolder2":"dbs\\filesNK\\"
+}

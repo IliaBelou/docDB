@@ -10,6 +10,8 @@
 .svn/
 migrate_working_dir/
 localRepository/
+*.docx
+*.doc
 
 # IntelliJ related
 *.iml
